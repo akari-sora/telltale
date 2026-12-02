@@ -4,7 +4,7 @@
   "audit_type": "dependency-graph-and-source-pattern-scan",
   "command": "flutter pub deps --style=compact",
   "tool_version": "Flutter 3.47.0 (Dart 3.13.0)",
-  "target_lock_sha256": "8cb7876cb7f2d393a9a65e56d365382cf0075922e8b76c0eed12390749910240",
+  "target_lock_sha256": "2ddd70226787106ee30f020d10df83627ff4eba2630dd17f0fd513c69b8257bb",
   "audited_roots": [
     "android/app/build.gradle.kts",
     "lib",
@@ -25,8 +25,8 @@
   "hits_count": 0,
   "findings": "zero-third-party-sdk-dependencies",
   "verified_zero_matches": true,
-  "scope_and_limitations": "Formal gate audit is bounded to 257 source file digests, pubspec.lock SHA-256 match, and 7 prohibited SDK pattern regex scans executed by tool/workshop/validate_privacy_contract.py. Unverified pub-deps string claims are excluded from gate acceptance evidence.",
-  "audited_sources_count": 257,
+  "scope_and_limitations": "Formal gate audit is bounded to 261 source file digests, pubspec.lock SHA-256 match, and 7 prohibited SDK pattern regex scans executed by tool/workshop/validate_privacy_contract.py. Unverified pub-deps string claims are excluded from gate acceptance evidence.",
+  "audited_sources_count": 261,
   "audited_sources": {
     "android/app/build.gradle.kts": "692faa168fb250cb81e7b90ce25a173084c774b0647daee57a5b2b02a99560c5",
     "lib/app.dart": "85b3eb8ac69bec4800f673f83f88b4a561f2f275dac5ec57c56f4b960cb765a1",
@@ -90,6 +90,10 @@
     "lib/diagnostics/uds/uds_transaction_engine.dart": "f8adc704e9fc0f98da4b06b5fb89d8d672a0378012f4a1e3b1f4988dd8a835fe",
     "lib/diagnostics/uds/uds_transaction_policy.dart": "ad507f348aa0fb4cb7c93087aee06f4bffba3bc75bbea5e1c2769a1bf4527d3a",
     "lib/diagnostics/uds/uds_transaction_types.dart": "e8ceff4e3a67715358231d24bcc22c8a4e18ea212f890519adb3a05a8f7f373e",
+    "lib/ecu_studio/core/adapter_byte_pipe.dart": "9bad3d1418116913196da2eb42769a0f793ed8917a0d2d3819b9a1c2a7c85961",
+    "lib/ecu_studio/core/address_interval.dart": "c744bd315942ed3852a0065caaa2baa8ebb77ad49f9b665a47509f18bbb9fef3",
+    "lib/ecu_studio/core/content_hash.dart": "135bb930e9144cb449a001104d34e10d210ef1666520123e4a9afe7a52614067",
+    "lib/ecu_studio/core/ecu_operation.dart": "ecfa8d730d00659d433dce6e6a4cac05ebc415308ee10fca135b96ae55970753",
     "lib/hud/hud_controller.dart": "52884c822d81e43e62be37cfd02473a6c14e6eb753d326852a12ec232b06614b",
     "lib/hud/hud_display_platform.dart": "d832aa5c5957e1528dbc5fef3c5124057e469a6cb88badb4cb589788224b23c7",
     "lib/hud/hud_display_session.dart": "d2857f74aeba140a649c6448298914b88790824dcc219d1fcd18da2f8eb602a2",
@@ -283,8 +287,8 @@
     "lib/ui/widgets/telemetry/telemetry_startup_recovery_notice.dart": "e2c33b63506f8390c4fdded18967fd777c8a0b418559ac30b90a6a4a66a75399",
     "lib/ui/widgets/telemetry/telemetry_status_copy.dart": "7d1b7898638cab522859f047103e27c0c098fe72539cffb69b5ed8e74fd92e34",
     "lib/ui/widgets/transcript_export.dart": "892ae443512db9278b4462f9c438a3b14a21b139ef99d960bd428a7fc8ae3bdb",
-    "pubspec.lock": "8cb7876cb7f2d393a9a65e56d365382cf0075922e8b76c0eed12390749910240",
-    "pubspec.yaml": "6d26b70c488701d2b5c96b423ce8b59341f386fffaa9f3b0eab5d584d976f7f8"
+    "pubspec.lock": "2ddd70226787106ee30f020d10df83627ff4eba2630dd17f0fd513c69b8257bb",
+    "pubspec.yaml": "d32a875747e1c4ac506dc2864117d3f17cc0bb0fe1aaa606e1372ad2ae2d0672"
   },
   "summary": "Verified zero third-party telemetry, tracking, advertising, analytics, or crash reporting dependencies across pubspec.yaml, pubspec.lock, lib, and build.gradle.kts."
 }

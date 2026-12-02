@@ -90,6 +90,15 @@ dependencies:
   # Opens the maintainer Shopee affiliate listing in the store app or browser.
   url_launcher: ^6.3.2
 
+  # ECU Studio (#135). Both were already in pubspec.lock as transitive
+  # dependencies at these versions; they are named here because lib/ecu_studio
+  # imports them directly.
+  #  - crypto: SHA-256 identity of ROM images, definitions and ECU profiles.
+  #  - xml: parsing user-supplied EcuFlash / RomRaider definition files. The
+  #    parser reads no DTD and resolves no external entity.
+  crypto: ^3.0.7
+  xml: ^6.6.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

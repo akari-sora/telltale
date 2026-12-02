@@ -910,7 +910,7 @@
         ],
         "audit_command": "flutter pub deps --style=compact",
         "receipt_file": "docs/privacy/sdk-audit-receipt.json",
-        "target_source_lock_sha256": "8cb7876cb7f2d393a9a65e56d365382cf0075922e8b76c0eed12390749910240",
+        "target_source_lock_sha256": "2ddd70226787106ee30f020d10df83627ff4eba2630dd17f0fd513c69b8257bb",
         "status": "PASS",
         "exit_code": 0,
         "hits_count": 0,
@@ -929,7 +929,7 @@
         {
           "path": "pubspec.yaml",
           "symbol": "name: torque_obd",
-          "sha256": "6d26b70c488701d2b5c96b423ce8b59341f386fffaa9f3b0eab5d584d976f7f8",
+          "sha256": "d32a875747e1c4ac506dc2864117d3f17cc0bb0fe1aaa606e1372ad2ae2d0672",
           "storage_fact": "none"
         }
       ],
