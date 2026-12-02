@@ -53,6 +53,9 @@
 
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
+    <!-- OpenPort 2.0 over USB Host (ECU Studio). Optional: phones without
+         USB host, and the watch, still install and simply report it absent. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
 
     <application
         android:label="Telltale"

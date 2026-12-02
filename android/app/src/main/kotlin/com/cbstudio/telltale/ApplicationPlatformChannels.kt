@@ -58,6 +58,7 @@ internal object ApplicationPlatformChannels {
                 else -> result.notImplemented()
             }
         }
+        com.cbstudio.telltale.usb.OpenPortUsbChannels.register(flutterEngine, app)
     }
 
     private fun appCacheAvailableBytes(context: Context, path: String?, result: MethodChannel.Result) {
