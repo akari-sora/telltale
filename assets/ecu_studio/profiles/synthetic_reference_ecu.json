@@ -1,0 +1,91 @@
+{
+  "profile_id": "synthetic_reference_ecu",
+  "schema_version": 1,
+  "revision": 1,
+  "display": {
+    "label_key": "ecu_studio.profile.synthetic_reference_ecu",
+    "family_label_key": "ecu_studio.family.synthetic_reference"
+  },
+  "family": "synthetic_reference",
+  "hardware": {
+    "mcu": "SYNTH-MCU-1",
+    "part_numbers": [
+      "SYNTH-PN-0001"
+    ]
+  },
+  "rom_geometry": {
+    "total_size": 65536,
+    "regions": [
+      {
+        "interval": {
+          "start": 0,
+          "length": 4096
+        },
+        "kind": "protected"
+      },
+      {
+        "interval": {
+          "start": 4096,
+          "length": 61184
+        },
+        "kind": "calibration_and_code"
+      },
+      {
+        "interval": {
+          "start": 65280,
+          "length": 256
+        },
+        "kind": "checksum_table"
+      }
+    ]
+  },
+  "addressing": {
+    "bus": "can_11bit_500k",
+    "request_id": "7E2",
+    "response_id": "7EA"
+  },
+  "applicability": {
+    "markets": [
+      "synthetic_market"
+    ],
+    "model_years": [
+      2000
+    ],
+    "transmissions": [
+      "manual"
+    ]
+  },
+  "calibration_ids": [
+    "SYNTHCAL00000001"
+  ],
+  "operations": {
+    "generic_obd_read": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "enhanced_logging": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "rom_backup": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "offline_edit": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "bench_program": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "live_program": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    }
+  },
+  "sources": [],
+  "supersedes": null,
+  "is_revoked": false,
+  "canonical_hash": "3ce7132fe0c2aee4e26affa867e9218b6f61a9296641ff8eb95d5b735a308471"
+}
