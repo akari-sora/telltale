@@ -82,10 +82,18 @@
     "live_program": {
       "qualification": "syntheticFixture",
       "evidence": []
+    },
+    "simulated_backup": {
+      "qualification": "syntheticFixture",
+      "evidence": []
+    },
+    "simulated_program": {
+      "qualification": "syntheticFixture",
+      "evidence": []
     }
   },
   "sources": [],
   "supersedes": null,
   "is_revoked": false,
-  "canonical_hash": "3ce7132fe0c2aee4e26affa867e9218b6f61a9296641ff8eb95d5b735a308471"
+  "canonical_hash": "2b0442551b5282ce4d9bc7cddbfea34302e8eac04135e495af3136e851463ad3"
 }

@@ -1,12 +1,13 @@
-/// The set of exact-ECU profiles the app knows, and matching a vehicle
-/// identity against it.
-///
-/// Matching is by exact calibration id from the profile's own response
-/// address and nothing looser. Service 09 cannot observe the hardware part
-/// number, market, model year or transmission, so a calibration id alone
-/// never yields more than a candidate (GitLab #138: a calibration id cannot
-/// identify hardware or prove a calibration is original).
 library;
+
+// The set of exact-ECU profiles the app knows, and matching a vehicle
+// identity against it.
+//
+// Matching is by exact calibration id from the profile's own response
+// address and nothing looser. Service 09 cannot observe the hardware part
+// number, market, model year or transmission, so a calibration id alone
+// never yields more than a candidate (GitLab #138: a calibration id cannot
+// identify hardware or prove a calibration is original).
 
 import 'ecu_identity_reader.dart';
 import 'ecu_profile.dart';
@@ -16,9 +17,21 @@ enum EcuProfileRegistryRejection {
   tooManyProfiles,
   duplicateProfileRevision,
 
-  /// A revision raises a programming-class tier over the revision it
-  /// supersedes without changing that operation's evidence (GitLab #146).
+  /// A revision widens programming rights over the revision it supersedes
+  /// without adding evidence for the operation (GitLab #146).
   silentlyBroadenedProgrammingRights,
+
+  /// A later revision of a profile id does not name the revision before it
+  /// in `supersedes`. Without the link the two would never be compared.
+  missingSupersedes,
+
+  /// `supersedes` names a profile that is not in the set, so there is
+  /// nothing to compare the revision against.
+  supersededProfileMissing,
+
+  /// A profile descends from a fixture and is not a fixture itself.
+  fixtureStatusShed,
+  cyclicAncestry,
 }
 
 final class EcuProfileRegistryException implements Exception {
@@ -96,6 +109,8 @@ final class OperatorConfirmedFacts {
 
 /// Why no profile was matched.
 enum ProfileUnknownReason {
+  /// No match was computed. The reason carried by [ProfileMatch.notEvaluated].
+  notEvaluated,
   noProfilesLoaded,
   noCalibrationIdRead,
   calibrationIdNotListed,
@@ -111,15 +126,41 @@ enum ProfileUnknownReason {
   transmissionMismatch,
 }
 
+/// The outcome of [EcuProfileRegistry.match].
+///
+/// No subclass has a public constructor. A match is evidence that one
+/// registry looked at one identity snapshot, and it carries both, so the
+/// eligibility evaluator can refuse a match made for another vehicle or by
+/// a registry that has since been replaced. Code that could construct a
+/// match directly could assert an exact profile for a vehicle nobody read.
 sealed class ProfileMatch {
-  const ProfileMatch();
+  const ProfileMatch._(this.identity, this.registry);
+
+  /// The snapshot this match was computed from. Null only for
+  /// [notEvaluated].
+  final VehicleIdentitySnapshot? identity;
+
+  /// The registry that computed this match. Null only for [notEvaluated].
+  final EcuProfileRegistry? registry;
+
+  /// The placeholder for "nothing has been matched yet". It names no
+  /// profile, so it can grant nothing a profile is needed for.
+  static final ProfileMatch notEvaluated = ProfileUnknown._(
+    const [ProfileUnknownReason.notEvaluated],
+    null,
+    null,
+  );
 }
 
 final class ProfileUnknown extends ProfileMatch {
   final List<ProfileUnknownReason> reasons;
 
-  ProfileUnknown(Iterable<ProfileUnknownReason> reasons)
-      : reasons = List.unmodifiable(reasons);
+  ProfileUnknown._(
+    Iterable<ProfileUnknownReason> reasons,
+    super.identity,
+    super.registry,
+  ) : reasons = List.unmodifiable(reasons),
+      super._();
 }
 
 /// The calibration id matches, and at least one unobservable fact is open.
@@ -127,16 +168,25 @@ final class ProfileCandidate extends ProfileMatch {
   final EcuProfile profile;
   final List<UnresolvedFact> unresolved;
 
-  ProfileCandidate(this.profile, {required Iterable<UnresolvedFact> unresolved})
-      : unresolved = List.unmodifiable(unresolved);
+  ProfileCandidate._(
+    this.profile,
+    Iterable<UnresolvedFact> unresolved,
+    VehicleIdentitySnapshot super.identity,
+    EcuProfileRegistry super.registry,
+  ) : unresolved = List.unmodifiable(unresolved),
+      super._();
 }
 
 /// More than one profile matches. None is chosen.
 final class ProfileAmbiguous extends ProfileMatch {
   final List<EcuProfile> candidates;
 
-  ProfileAmbiguous(Iterable<EcuProfile> candidates)
-      : candidates = List.unmodifiable(candidates);
+  ProfileAmbiguous._(
+    Iterable<EcuProfile> candidates,
+    VehicleIdentitySnapshot super.identity,
+    EcuProfileRegistry super.registry,
+  ) : candidates = List.unmodifiable(candidates),
+      super._();
 }
 
 /// The calibration id matches and every unobservable fact was confirmed by
@@ -145,12 +195,29 @@ final class ProfileExact extends ProfileMatch {
   final EcuProfile profile;
   final OperatorConfirmedFacts confirmedFacts;
 
-  const ProfileExact(this.profile, {required this.confirmedFacts});
+  const ProfileExact._(
+    this.profile,
+    this.confirmedFacts,
+    VehicleIdentitySnapshot identity,
+    EcuProfileRegistry registry,
+  ) : super._(identity, registry);
 }
 
 final class EcuProfileRegistry {
   /// Upper bound on profiles in one registry.
   static const int maxProfiles = 512;
+
+  // Reviewed release artifacts, computed independently from the JSON.
+  static const _shippedHashes = {
+    'f809e97f27011c881c69fb30d3fce9b26160759faafc4fb6e52f4b9b76382b87',
+    '2b0442551b5282ce4d9bc7cddbfea34302e8eac04135e495af3136e851463ad3',
+  };
+  final Set<EcuProfile> _trustedProfiles;
+
+  /// The current revision and its whole predecessor chain have independently
+  /// pinned digests. A supersedes reference names a revision, not its hash.
+  bool isTrusted(EcuProfile profile) =>
+      isCurrent(profile) && _trustedProfiles.contains(profile);
 
   /// Every loaded profile, in load order.
   final List<EcuProfile> profiles;
@@ -167,20 +234,25 @@ final class EcuProfileRegistry {
   final List<EcuProfile> matchableProfiles;
 
   EcuProfileRegistry._({
+    required Set<EcuProfile> trustedProfiles,
     required List<EcuProfile> profiles,
     required List<EcuProfile> revoked,
     required List<EcuProfile> superseded,
     required List<EcuProfile> matchable,
-  })  : profiles = List.unmodifiable(profiles),
-        revokedProfiles = List.unmodifiable(revoked),
-        supersededProfiles = List.unmodifiable(superseded),
-        matchableProfiles = List.unmodifiable(matchable);
+  }) : _trustedProfiles = Set.unmodifiable(trustedProfiles),
+       profiles = List.unmodifiable(profiles),
+       revokedProfiles = List.unmodifiable(revoked),
+       supersededProfiles = List.unmodifiable(superseded),
+       matchableProfiles = List.unmodifiable(matchable);
 
   /// Validates every document. Throws [EcuProfileFormatException] for an
   /// invalid profile and [EcuProfileRegistryException] for a set that cannot
   /// stand together. One bad profile rejects the whole set: loading the rest
   /// would hide that a revocation or a superseding revision went missing.
-  factory EcuProfileRegistry.fromJsonStrings(Iterable<String> documents) {
+  factory EcuProfileRegistry.fromJsonStrings(
+    Iterable<String> documents, {
+    Set<String> trustedHashes = _shippedHashes,
+  }) {
     final profiles = <EcuProfile>[];
     final byRef = <ProfileRevisionRef, EcuProfile>{};
     for (final document in documents) {
@@ -200,13 +272,83 @@ final class EcuProfileRegistry {
       profiles.add(profile);
     }
 
+    // Every later revision of a profile id must name the revision before
+    // it. Otherwise leaving `supersedes` out would be a way to skip the
+    // comparison below.
+    final revisionsById = <String, List<int>>{};
+    for (final profile in profiles) {
+      revisionsById
+          .putIfAbsent(profile.profileId, () => [])
+          .add(profile.revision);
+    }
+    for (final entry in revisionsById.entries) {
+      final revisions = entry.value..sort();
+      for (var i = 0; i < revisions.length; i++) {
+        final current =
+            byRef[ProfileRevisionRef(
+              profileId: entry.key,
+              revision: revisions[i],
+            )]!;
+        if (i == 0 && (current.revision == 1 || current.supersedes != null)) {
+          continue;
+        }
+        final previous = i == 0
+            ? null
+            : ProfileRevisionRef(
+                profileId: entry.key,
+                revision: revisions[i - 1],
+              );
+        if (previous == null || current.supersedes != previous) {
+          throw EcuProfileRegistryException(
+            EcuProfileRegistryRejection.missingSupersedes,
+            current.ref,
+          );
+        }
+      }
+    }
+
+    final trustedProfiles = {
+      for (final profile in profiles)
+        if (trustedHashes.contains(profile.canonicalHash)) profile,
+    };
     final supersededRefs = <ProfileRevisionRef>{};
     for (final profile in profiles) {
       final target = profile.supersedes;
       if (target == null) continue;
       supersededRefs.add(target);
-      final previous = byRef[target];
-      if (previous != null && profile.broadensProgrammingRights(previous)) {
+      final seen = {profile.ref};
+      final ancestry = <EcuProfile>[];
+      var child = profile;
+      while (child.supersedes != null) {
+        final ancestor = byRef[child.supersedes];
+        if (ancestor == null) {
+          throw EcuProfileRegistryException(
+            EcuProfileRegistryRejection.supersededProfileMissing,
+            child.ref,
+          );
+        }
+        if (!trustedHashes.contains(ancestor.canonicalHash)) {
+          trustedProfiles.remove(profile);
+        }
+        if (!seen.add(ancestor.ref)) {
+          throw EcuProfileRegistryException(
+            EcuProfileRegistryRejection.cyclicAncestry,
+            profile.ref,
+          );
+        }
+        if (!profile.isSynthetic && ancestor.isSynthetic) {
+          throw EcuProfileRegistryException(
+            EcuProfileRegistryRejection.fixtureStatusShed,
+            profile.ref,
+          );
+        }
+        ancestry.add(ancestor);
+        child = ancestor;
+      }
+      if (profile.broadensProgrammingRights(
+        ancestry.first,
+        earlierAncestors: ancestry.skip(1),
+      )) {
         throw EcuProfileRegistryException(
           EcuProfileRegistryRejection.silentlyBroadenedProgrammingRights,
           profile.ref,
@@ -215,6 +357,7 @@ final class EcuProfileRegistry {
     }
 
     return EcuProfileRegistry._(
+      trustedProfiles: trustedProfiles,
       profiles: profiles,
       revoked: [
         for (final p in profiles)
@@ -231,14 +374,25 @@ final class EcuProfileRegistry {
     );
   }
 
+  /// Whether [profile] is one of this registry's own profiles and can be
+  /// matched: loaded here, not revoked, not superseded. Compared by
+  /// identity, so an equal-looking profile parsed elsewhere does not count.
+  bool isCurrent(EcuProfile profile) =>
+      matchableProfiles.any((candidate) => identical(candidate, profile));
+
   /// Matches [identity] against the registry. [confirmed] is the only way to
-  /// reach [ProfileExact].
+  /// reach [ProfileExact]. This is the only place a [ProfileMatch] naming a
+  /// profile is created.
   ProfileMatch match(
     VehicleIdentitySnapshot identity, {
     OperatorConfirmedFacts confirmed = OperatorConfirmedFacts.none,
   }) {
     if (profiles.isEmpty) {
-      return ProfileUnknown(const [ProfileUnknownReason.noProfilesLoaded]);
+      return ProfileUnknown._(
+        const [ProfileUnknownReason.noProfilesLoaded],
+        identity,
+        this,
+      );
     }
 
     // Reported calibration ids, each with the address that reported it.
@@ -253,7 +407,11 @@ final class EcuProfileRegistry {
       }
     }
     if (observed.isEmpty) {
-      return ProfileUnknown(const [ProfileUnknownReason.noCalibrationIdRead]);
+      return ProfileUnknown._(
+        const [ProfileUnknownReason.noCalibrationIdRead],
+        identity,
+        this,
+      );
     }
 
     final hits = <EcuProfile>[];
@@ -280,7 +438,7 @@ final class EcuProfileRegistry {
       }
     }
 
-    if (hits.length > 1) return ProfileAmbiguous(hits);
+    if (hits.length > 1) return ProfileAmbiguous._(hits, identity, this);
     if (hits.isEmpty) {
       final reasons = <ProfileUnknownReason>[
         if (revokedHit) ProfileUnknownReason.matchingProfileRevoked,
@@ -288,10 +446,12 @@ final class EcuProfileRegistry {
         if (wrongResponder)
           ProfileUnknownReason.calibrationIdFromUnexpectedResponder,
       ];
-      return ProfileUnknown(
+      return ProfileUnknown._(
         reasons.isEmpty
             ? const [ProfileUnknownReason.calibrationIdNotListed]
             : reasons,
+        identity,
+        this,
       );
     }
 
@@ -344,10 +504,12 @@ final class EcuProfileRegistry {
     // A confirmed fact the profile contradicts means this is a different
     // ECU tuple that happens to share a calibration id. It is not a
     // candidate with one item open.
-    if (mismatches.isNotEmpty) return ProfileUnknown(mismatches);
-    if (unresolved.isNotEmpty) {
-      return ProfileCandidate(profile, unresolved: unresolved);
+    if (mismatches.isNotEmpty) {
+      return ProfileUnknown._(mismatches, identity, this);
     }
-    return ProfileExact(profile, confirmedFacts: confirmed);
+    if (unresolved.isNotEmpty) {
+      return ProfileCandidate._(profile, unresolved, identity, this);
+    }
+    return ProfileExact._(profile, confirmed, identity, this);
   }
 }

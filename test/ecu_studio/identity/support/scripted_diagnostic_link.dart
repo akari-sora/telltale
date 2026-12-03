@@ -16,8 +16,21 @@ ScriptedMessage from(String? source, List<int> bytes) =>
 class ScriptedDiagnosticLink implements DiagnosticLink {
   ScriptedDiagnosticLink({this.backendId = 'scripted', this.generation = 1});
 
-  final String backendId;
+  /// Backend named in response provenance. Mutable so a script can change
+  /// it part way through a read.
+  String backendId;
   int generation;
+
+  /// When set, responses carry this request id instead of the request's.
+  DiagnosticRequestId? requestIdOverride;
+
+  /// When set, response provenance names this target instead of the
+  /// request's.
+  DiagnosticTarget? targetOverride;
+
+  /// When set, overrides the provenance attribution flag, which otherwise
+  /// is true exactly when every scripted message has a source.
+  bool? attributionOverride;
 
   /// Generation stamped on responses. Null follows [generation].
   int? acceptedGenerationOverride;
@@ -29,6 +42,7 @@ class ScriptedDiagnosticLink implements DiagnosticLink {
   final Map<String, List<ScriptedMessage>> _replies = {};
   final Map<String, DiagnosticFailureKind> _failures = {};
   final Set<String> _adapterErrors = {};
+  final Set<String> _noDataWithMessages = {};
   final Map<String, void Function()> _beforeReply = {};
   final Map<String, void Function()> _afterReply = {};
 
@@ -57,6 +71,13 @@ class ScriptedDiagnosticLink implements DiagnosticLink {
   ]) {
     _replies[requestHex] = messages;
     _adapterErrors.add(requestHex);
+  }
+
+  /// Answers with status `noData` while still attaching [messages]: a
+  /// response that contradicts itself.
+  void replyNoDataWith(String requestHex, List<ScriptedMessage> messages) {
+    _replies[requestHex] = messages;
+    _noDataWithMessages.add(requestHex);
   }
 
   void fail(String requestHex, DiagnosticFailureKind kind) {
@@ -91,7 +112,7 @@ class ScriptedDiagnosticLink implements DiagnosticLink {
     final accepted = acceptedGenerationOverride ?? generation;
     final messages = _replies[key] ?? const <ScriptedMessage>[];
     final response = DiagnosticResponse(
-      requestId: request.id,
+      requestId: requestIdOverride ?? request.id,
       acceptedGeneration: accepted,
       messages: [
         for (final message in messages)
@@ -104,14 +125,15 @@ class ScriptedDiagnosticLink implements DiagnosticLink {
       ],
       status: _adapterErrors.contains(key)
           ? DiagnosticResponseStatus.error
-          : messages.isEmpty
-              ? DiagnosticResponseStatus.noData
-              : DiagnosticResponseStatus.success,
+          : messages.isEmpty || _noDataWithMessages.contains(key)
+          ? DiagnosticResponseStatus.noData
+          : DiagnosticResponseStatus.success,
       provenance: DiagnosticResponseProvenance(
         backendId: backendId,
         connectionGeneration: provenanceGenerationOverride ?? generation,
-        target: request.target,
-        sourceAttributionAvailable: messages.every((m) => m.source != null),
+        target: targetOverride ?? request.target,
+        sourceAttributionAvailable:
+            attributionOverride ?? messages.every((m) => m.source != null),
       ),
     );
     _afterReply[key]?.call();

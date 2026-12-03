@@ -1,18 +1,32 @@
-/// Pure decoding of SAE J1979 service 09 (vehicle information) application
-/// PDUs on ISO 15765-4 CAN.
-///
-/// Every input is one ISO-TP-reassembled PDU from one responder. Nothing here
-/// throws on wire content and nothing is repaired: a reply that does not fit
-/// the fixed J1979 layout is returned as a typed malformed field with its raw
-/// bytes, because a shortened or padded-out identity is a different vehicle,
-/// not a lesser answer.
-///
-/// The VIN padding rule follows the existing Telltale reader
-/// (`PollingEngine._vinFromData` in lib/obd/polling_engine.dart), narrowed:
-/// that reader strips any number of leading 0x00 bytes, this one accepts
-/// exactly none (the CAN layout) or exactly three (the J1979 legacy fill of a
-/// 17-character VIN to 20 bytes, which some controllers carry onto CAN).
 library;
+
+// Pure decoding of SAE J1979 service 09 (vehicle information) application
+// PDUs on ISO 15765-4 CAN.
+//
+// Every input is one ISO-TP-reassembled PDU from one responder. Nothing here
+// throws on wire content and nothing is repaired: a reply that does not fit
+// the fixed J1979 layout is returned as a typed malformed field with its raw
+// bytes, because a shortened or padded-out identity is a different vehicle,
+// not a lesser answer.
+//
+// Which rule comes from which source:
+//
+//  * Envelope `49 <requested info type>`, info type 00 = four MSB-first
+//    bitmap bytes with no item count, info types 02/04/06/0A = an item count
+//    followed by 1 x 17 VIN, n x 16 calibration id, n x 4 CVN and 1 x 20 ECU
+//    name bytes: ISO 15031-5:2006 section 7.9 with Annexes A and G, as
+//    summarized in finding I3. Annex G, Table G.2 specifies unpadded CAN VINs. The
+//    17-byte VIN after `49 02 01` is also what the GitLab #122 capture
+//    shows and what `PollingEngine.readVin` (lib/obd/polling_engine.dart,
+//    CAN branch) documents.
+//  * ECU name: bytes 1-4 an acronym filled with 0x00, byte 5 a hyphen
+//    (0x2D), bytes 6-20 text filled with 0x00: Annex G, Table G.10.
+//  * Leading 0x00 fill on a VIN is a legacy (non-CAN) form. The existing
+//    Telltale reader strips it; this codec does not accept it on CAN
+//    because nothing justifies it there. The bytes are kept as a malformed
+//    observation.
+//  * The bound on item counts ([Mode09Codec.maxDataItems]) is this
+//    module's own; the standard sets none.
 
 import '../../diagnostics/diagnostic_link.dart' show ApplicationPdu;
 
@@ -62,6 +76,12 @@ enum Mode09MalformedReason {
   itemCountMismatch,
   invalidCharacters,
 
+  /// The right length, but not the field layout the standard gives.
+  nonStandardLayout,
+
+  /// No responder can be associated with this calibration identifier.
+  unattributedSource,
+
   /// One responder answered the same request more than once. Neither reply is
   /// chosen.
   duplicateResponse,
@@ -93,42 +113,39 @@ final class IdentityField<T extends Object> {
   });
 
   IdentityField.ok(T this.value, List<int> rawBytes)
-      : status = IdentityFieldStatus.ok,
-        rawBytes = List.unmodifiable(rawBytes),
-        negativeResponseCode = null,
-        malformedReason = null;
+    : status = IdentityFieldStatus.ok,
+      rawBytes = List.unmodifiable(rawBytes),
+      negativeResponseCode = null,
+      malformedReason = null;
 
   const IdentityField.absent()
-      : this._(status: IdentityFieldStatus.absent, rawBytes: const <int>[]);
+    : this._(status: IdentityFieldStatus.absent, rawBytes: const <int>[]);
 
   /// The responder answered with zero data items: it carries the info type
   /// and has nothing in it.
   IdentityField.reportedEmpty(List<int> rawBytes)
-      : status = IdentityFieldStatus.absent,
-        value = null,
-        rawBytes = List.unmodifiable(rawBytes),
-        negativeResponseCode = null,
-        malformedReason = null;
+    : status = IdentityFieldStatus.absent,
+      value = null,
+      rawBytes = List.unmodifiable(rawBytes),
+      negativeResponseCode = null,
+      malformedReason = null;
 
   const IdentityField.unsupported()
-      : this._(
-          status: IdentityFieldStatus.unsupported,
-          rawBytes: const <int>[],
-        );
+    : this._(status: IdentityFieldStatus.unsupported, rawBytes: const <int>[]);
 
   IdentityField.malformed(
     Mode09MalformedReason this.malformedReason,
     List<int> rawBytes,
-  )   : status = IdentityFieldStatus.malformed,
-        value = null,
-        rawBytes = List.unmodifiable(rawBytes),
-        negativeResponseCode = null;
+  ) : status = IdentityFieldStatus.malformed,
+      value = null,
+      rawBytes = List.unmodifiable(rawBytes),
+      negativeResponseCode = null;
 
   IdentityField.negative(int this.negativeResponseCode, List<int> rawBytes)
-      : status = IdentityFieldStatus.negative,
-        value = null,
-        rawBytes = List.unmodifiable(rawBytes),
-        malformedReason = null;
+    : status = IdentityFieldStatus.negative,
+      value = null,
+      rawBytes = List.unmodifiable(rawBytes),
+      malformedReason = null;
 
   bool get isOk => status == IdentityFieldStatus.ok;
 
@@ -142,7 +159,7 @@ final class Mode09Support {
   final Set<int> supportedInfoTypes;
 
   Mode09Support(Iterable<int> supportedInfoTypes)
-      : supportedInfoTypes = Set.unmodifiable(supportedInfoTypes);
+    : supportedInfoTypes = Set.unmodifiable(supportedInfoTypes);
 
   bool supports(Mode09InfoType type) => supportedInfoTypes.contains(type.id);
 }
@@ -152,32 +169,37 @@ final class CalibrationId {
   /// Exactly [Mode09Codec.calibrationIdWidth] bytes as sent.
   final List<int> rawBytes;
 
-  /// The id with trailing 0x00 and space fill removed, or null when what is
-  /// left is empty or holds anything but printable ASCII. A null display is
-  /// never matched against a profile.
+  /// The id with trailing 0x00 fill removed, or null when what is left is
+  /// empty or holds anything but printable ASCII. Trailing spaces are not
+  /// fill and stay in the value. A null display is never matched against a
+  /// profile.
   final String? display;
 
   CalibrationId._(List<int> rawBytes, this.display)
-      : rawBytes = List.unmodifiable(rawBytes);
+    : rawBytes = List.unmodifiable(rawBytes);
 
   bool get isPrintable => display != null;
 }
 
-/// The 20-byte ECU name of info type 0A.
+/// The 20-byte ECU name of info type 0A, in its standard layout only.
 final class EcuName {
   /// Exactly [Mode09Codec.ecuNameWidth] bytes as sent.
   final List<int> rawBytes;
 
-  /// The name with each 0x00 shown as a space and trailing spaces removed, or
-  /// null when a byte is neither 0x00 nor printable ASCII. J1979 separates
-  /// the acronym from the text with 0x00 fill, so an interior 0x00 is layout,
-  /// not corruption.
-  final String? display;
+  /// Bytes 1-4 without their 0x00 fill. One to four printable characters.
+  final String acronym;
 
-  EcuName._(List<int> rawBytes, this.display)
-      : rawBytes = List.unmodifiable(rawBytes);
+  /// Bytes 6-20 without their 0x00 fill. May be empty.
+  final String text;
 
-  bool get isPrintable => display != null;
+  EcuName._(List<int> rawBytes, this.acronym, this.text)
+    : rawBytes = List.unmodifiable(rawBytes);
+
+  /// `<acronym>-<text>`.
+  String get display => '$acronym-$text';
+
+  /// Only printable names with the specified layout produce an [EcuName].
+  bool get isPrintable => true;
 }
 
 /// Request builders and response decoders for service 09.
@@ -187,13 +209,16 @@ abstract final class Mode09Codec {
   static const int negativeResponseService = 0x7F;
 
   static const int vinWidth = 17;
+
+  /// Padding used on pre-CAN transports (ISO 15031-5:2006, Table G.2).
+  static const int legacyVinPadding = 3;
   static const int calibrationIdWidth = 16;
   static const int cvnWidth = 4;
   static const int ecuNameWidth = 20;
   static const int supportBitmapWidth = 4;
 
-  /// Leading 0x00 bytes of the J1979 legacy VIN fill.
-  static const int legacyVinPadding = 3;
+  /// Bytes of the ECU name that hold the acronym; the hyphen follows them.
+  static const int ecuNameAcronymWidth = 4;
 
   /// Upper bound on calibration ids or CVNs in one reply. J1979 sets no
   /// limit; a bound is kept so one reply cannot grow a list without end.
@@ -229,7 +254,7 @@ abstract final class Mode09Codec {
     return IdentityField.ok(Mode09Support(supported), bytes);
   }
 
-  /// `49 02 01 <17 bytes>`, or the same with three leading 0x00 fill bytes.
+  /// `49 02 01 <17 bytes>` and nothing else.
   static IdentityField<String> decodeVin(ApplicationPdu pdu) {
     final bytes = pdu.bytes;
     final failure = _envelope<String>(bytes, Mode09InfoType.vin);
@@ -243,21 +268,13 @@ abstract final class Mode09Codec {
         bytes,
       );
     }
-    final List<int> body;
-    if (data.length == vinWidth) {
-      body = data;
-    } else if (data.length == vinWidth + legacyVinPadding &&
-        data[0] == 0 &&
-        data[1] == 0 &&
-        data[2] == 0) {
-      body = data.sublist(legacyVinPadding);
-    } else {
+    if (data.length != vinWidth) {
       return IdentityField.malformed(
         Mode09MalformedReason.itemCountMismatch,
         bytes,
       );
     }
-    final text = String.fromCharCodes(body);
+    final text = String.fromCharCodes(data);
     if (!_vinPattern.hasMatch(text)) {
       return IdentityField.malformed(
         Mode09MalformedReason.invalidCharacters,
@@ -298,14 +315,13 @@ abstract final class Mode09Codec {
     final items = _items<List<String>>(bytes, cvnWidth);
     if (items.failure != null) return items.failure!;
     return IdentityField.ok(
-      List<String>.unmodifiable([
-        for (final item in items.items) hexOf(item),
-      ]),
+      List<String>.unmodifiable([for (final item in items.items) hexOf(item)]),
       bytes,
     );
   }
 
-  /// `49 0A 01 <20 bytes>`.
+  /// `49 0A 01 <20 bytes>`. ISO 15031-5:2006 Table G.10 assigns bytes
+  /// 1–4 to the acronym, byte 5 to the hyphen, and bytes 6–20 to the name.
   static IdentityField<EcuName> decodeEcuName(ApplicationPdu pdu) {
     final bytes = pdu.bytes;
     final failure = _envelope<EcuName>(bytes, Mode09InfoType.ecuName);
@@ -325,7 +341,18 @@ abstract final class Mode09Codec {
         bytes,
       );
     }
-    return IdentityField.ok(EcuName._(data, _ecuNameDisplay(data)), bytes);
+    final acronym = _filledText(data.sublist(0, ecuNameAcronymWidth));
+    final text = _filledText(data.sublist(ecuNameAcronymWidth + 1));
+    if (data[ecuNameAcronymWidth] != 0x2D ||
+        acronym == null ||
+        acronym.trim().isEmpty ||
+        text == null) {
+      return IdentityField.malformed(
+        Mode09MalformedReason.nonStandardLayout,
+        bytes,
+      );
+    }
+    return IdentityField.ok(EcuName._(data, acronym, text), bytes);
   }
 
   /// Uppercase hex without separators.
@@ -371,7 +398,7 @@ abstract final class Mode09Codec {
   }
 
   static ({IdentityField<T>? failure, List<List<int>> items})
-      _items<T extends Object>(List<int> bytes, int width) {
+  _items<T extends Object>(List<int> bytes, int width) {
     final count = bytes[2];
     final data = bytes.sublist(3);
     if (count == 0 && data.isEmpty) {
@@ -408,7 +435,7 @@ abstract final class Mode09Codec {
 
   static String? _calibrationDisplay(List<int> item) {
     var end = item.length;
-    while (end > 0 && (item[end - 1] == 0x00 || item[end - 1] == 0x20)) {
+    while (end > 0 && item[end - 1] == 0x00) {
       end--;
     }
     if (end == 0) return null;
@@ -417,18 +444,15 @@ abstract final class Mode09Codec {
     return String.fromCharCodes(body);
   }
 
-  static String? _ecuNameDisplay(List<int> data) {
-    final mapped = <int>[];
-    for (final byte in data) {
-      if (byte == 0x00) {
-        mapped.add(0x20);
-      } else if (_isPrintable(byte)) {
-        mapped.add(byte);
-      } else {
-        return null;
-      }
+  /// Printable ASCII followed only by 0x00 fill. Returns the text without
+  /// the fill, or null when a byte is not printable or text follows fill.
+  static String? _filledText(List<int> field) {
+    var end = field.length;
+    while (end > 0 && field[end - 1] == 0x00) {
+      end--;
     }
-    final text = String.fromCharCodes(mapped).trimRight();
-    return text.isEmpty ? null : text;
+    final body = field.sublist(0, end);
+    if (!body.every(_isPrintable)) return null;
+    return String.fromCharCodes(body);
   }
 }

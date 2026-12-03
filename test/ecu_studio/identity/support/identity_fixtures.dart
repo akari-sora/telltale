@@ -95,11 +95,13 @@ VehicleIdentitySnapshot snapshotWith({
   String? source = '7EA',
   List<int>? calibrationPdu = calibrationSynthPdu,
   IdentityOrigin origin = IdentityOrigin.liveVehicle,
+  IdentityReadInterruption? interruption,
   List<List<int>> vinPdus = const [vin1Pdu],
 }) {
   final address = source == null ? null : DiagnosticSourceAddress(source);
   return VehicleIdentitySnapshot(
     origin: origin,
+    interruption: interruption,
     backendId: 'scripted',
     connectionGeneration: 1,
     capturedAt: const Duration(seconds: 3),
@@ -140,14 +142,13 @@ Map<String, Object?> evidence({
   String status = 'unverified',
   String url = testSourceUrl,
   String revision = testSourceRevision,
-}) =>
-    {
-      'claim': claim,
-      'status': status,
-      'source_url': url,
-      'source_revision': revision,
-      'source_path': 'fixture',
-    };
+}) => {
+  'claim': claim,
+  'status': status,
+  'source_url': url,
+  'source_revision': revision,
+  'source_path': 'fixture',
+};
 
 const List<String> allOperationIds = [
   'generic_obd_read',
@@ -174,7 +175,8 @@ Map<String, Object?> profileDocument({
   List<int> modelYears = const [2000],
   List<String> transmissions = const ['manual'],
 }) {
-  final needsEvidence = tier == 'needsBench' ||
+  final needsEvidence =
+      tier == 'needsBench' ||
       tier == 'benchQualified' ||
       tier == 'vehicleQualified';
   final needsConfirmed = tier == 'benchQualified' || tier == 'vehicleQualified';
@@ -259,8 +261,9 @@ String seal(Map<String, Object?> document) {
     ..remove('canonical_hash');
   return jsonEncode({
     ...withoutHash,
-    'canonical_hash':
-        sha256Hex(utf8.encode(independentCanonicalJson(withoutHash))),
+    'canonical_hash': sha256Hex(
+      utf8.encode(independentCanonicalJson(withoutHash)),
+    ),
   });
 }
 

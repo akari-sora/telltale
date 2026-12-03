@@ -1,10 +1,13 @@
-/// Source-attributed vehicle identity over any [DiagnosticLink].
-///
-/// The reader asks each service 09 info type at most once per read and never
-/// repeats a request, whatever came back. GitLab #124 is a polling loop that
-/// re-sent a request about 65 times a second because a negative response was
-/// treated as a reason to ask again; an identity read has no such path.
 library;
+
+// Source-attributed vehicle identity over any [DiagnosticLink].
+//
+// The reader asks each service 09 info type at most once per read and never
+// repeats a request, whatever came back. GitLab #124 is a polling loop that
+// re-sent a request about 65 times a second because a negative response was
+// treated as a reason to ask again; an identity read has no such path. The
+// one exception sends nothing twice: a link that refused a request before
+// sending anything ([DiagnosticRetryLater]) gets it once more after the wait.
 
 import '../../diagnostics/diagnostic_link.dart';
 import 'mode09_codec.dart';
@@ -14,6 +17,7 @@ import 'mode09_codec.dart';
 /// demo data through a live-vehicle gate.
 enum IdentityOrigin {
   liveVehicle('live_vehicle'),
+  rigNetwork('rig_network'),
   demo('demo'),
   replay('replay'),
   imported('imported');
@@ -24,14 +28,21 @@ enum IdentityOrigin {
 
 /// What the responders, taken together, say about the VIN.
 enum VinVerdict {
-  /// Every valid VIN reported is the same one.
+  /// At least one responder the link could name reported a valid VIN, and
+  /// every valid VIN reported, named or not, is the same one.
   singleVin('single_vin'),
 
-  /// No responder reported a valid VIN.
+  /// No responder the link could name reported a valid VIN. A valid VIN in
+  /// an unattributed message alone is not the vehicle's VIN: nothing says
+  /// which controller, or which request, it belongs to. Also the verdict of
+  /// a read that saw a reply it could not attribute
+  /// ([IdentityReadInterruption.uncertainReply]): a VIN it recorded is not
+  /// confirmed, since the reply it could not place may have been another.
   noVin('no_vin'),
 
-  /// Two responders reported different valid VINs. Bus order is not evidence
-  /// that one of them is right, so no VIN is offered.
+  /// Two different valid VINs were reported. Bus order is not evidence that
+  /// one of them is right, so no VIN is offered. An unattributed VIN counts
+  /// here: it cannot supply the identity, and it can still contradict it.
   conflictingVins('conflicting_vins');
 
   const VinVerdict(this.stableId);
@@ -59,7 +70,9 @@ enum InfoTypeReadState {
   final String stableId;
 }
 
-/// Why a read stopped before every planned request was made.
+/// Why a read stopped before every planned request was made, or, for
+/// [noSupportBitmap], why one that ran to its end is still not a complete
+/// identity.
 enum IdentityReadInterruption {
   cancelled('cancelled'),
   generationChanged('generation_changed'),
@@ -68,7 +81,28 @@ enum IdentityReadInterruption {
   /// The link returned a response marked as an adapter or bus error. That is
   /// not silence from the vehicle, and whatever messages came with it may be
   /// cut short, so none of them is used.
-  adapterError('adapter_error');
+  adapterError('adapter_error'),
+
+  /// A response did not belong to the request it was returned for (another
+  /// request id or target), or named a different backend than an earlier
+  /// response of the same read. Nothing is taken from it.
+  inconsistentResponse('inconsistent_response'),
+
+  /// The link held a request back without sending it ([DiagnosticRetryLater])
+  /// for longer than the reader waits, or again after its one wait. Nothing
+  /// is wrong with the connection; a later read can succeed.
+  temporarilyRefused('temporarily_refused'),
+
+  /// No usable `09 00` bitmap was obtained, so nobody said which fields
+  /// exist: the ones not requested may hold values. The read ran to its
+  /// end, VIN fallback included, and is still not a complete identity (Q6).
+  noSupportBitmap('no_support_bitmap'),
+
+  /// A transmitted request drew something from an ECU that the link could
+  /// not take as its answer ([DiagnosticUncertainReply]). That is not
+  /// silence: what that ECU would have reported is unknown, so the read
+  /// stops, and no VIN is confirmed (r11 row 1).
+  uncertainReply('uncertain_reply');
 
   const IdentityReadInterruption(this.stableId);
   final String stableId;
@@ -141,43 +175,46 @@ final class VehicleIdentitySnapshot {
     required this.requestsSent,
     this.interruption,
     this.failureKind,
-  })  : responders = List.unmodifiable(responders),
-        readStates = Map.unmodifiable({
-          for (final type in Mode09InfoType.values)
-            type: readStates[type] ?? InfoTypeReadState.notRead,
-        });
+  }) : responders = List.unmodifiable(responders),
+       readStates = Map.unmodifiable({
+         for (final type in Mode09InfoType.values)
+           type: readStates[type] ?? InfoTypeReadState.notRead,
+       });
 
   bool get isComplete => interruption == null;
 
   /// Info types the read was interrupted before reaching.
   List<Mode09InfoType> get fieldsNotRead => List.unmodifiable([
-        for (final type in Mode09InfoType.values)
-          if (readStates[type] == InfoTypeReadState.notRead) type,
-      ]);
+    for (final type in Mode09InfoType.values)
+      if (readStates[type] == InfoTypeReadState.notRead) type,
+  ]);
 
-  Set<String> get _validVins => {
-        for (final responder in responders)
-          if (responder.vin.isOk) responder.vin.value!,
-      };
+  Set<String> _validVins({required bool attributed}) => {
+    for (final responder in responders)
+      if (responder.vin.isOk &&
+          Mode09Codec.isCompleteVin(responder.vin.value!) &&
+          (responder.sourceAddress != null) == attributed)
+        responder.vin.value!,
+  };
 
   VinVerdict get vinVerdict {
-    final vins = _validVins;
-    if (vins.isEmpty) return VinVerdict.noVin;
-    return vins.length == 1 ? VinVerdict.singleVin : VinVerdict.conflictingVins;
+    if (interruption == IdentityReadInterruption.uncertainReply) {
+      return VinVerdict.noVin;
+    }
+    final named = _validVins(attributed: true);
+    final all = {...named, ..._validVins(attributed: false)};
+    if (all.length > 1) return VinVerdict.conflictingVins;
+    return named.length == 1 ? VinVerdict.singleVin : VinVerdict.noVin;
   }
 
   /// The VIN, only when [vinVerdict] is [VinVerdict.singleVin].
-  String? get vin {
-    final vins = _validVins;
-    return vins.length == 1 ? vins.first : null;
-  }
+  String? get vin => vinVerdict == VinVerdict.singleVin
+      ? _validVins(attributed: true).single
+      : null;
 
-  /// A description safe to leave the device: statuses, responder addresses,
-  /// calibration ids and CVNs. It holds no VIN, no part of one, no hash of
-  /// one, and no raw bytes of any reply to the VIN request (a reply that
-  /// failed validation by one character is still most of a VIN). The ECU
-  /// name is reduced to its status. A calibration id or CVN that repeats a
-  /// run of bytes from any VIN reply is withheld.
+  /// Public observations keep calibration IDs and ECU names status-only.
+  /// Either free-form field can contain VIN bytes even if no VIN was read.
+  /// CVNs that repeat VIN reply bytes are withheld.
   Map<String, Object?> toPublicJson() => _toJson(private: false);
 
   /// The full snapshot for use on this device only. Contains the VIN.
@@ -186,7 +223,8 @@ final class VehicleIdentitySnapshot {
   Map<String, Object?> _toJson({required bool private}) {
     final vinEvidence = <List<int>>[
       for (final responder in responders)
-        if (responder.vin.rawBytes.length > 3) responder.vin.rawBytes.sublist(3),
+        if (responder.vin.rawBytes.length > 3)
+          responder.vin.rawBytes.sublist(3),
     ];
     return {
       'origin': origin.stableId,
@@ -222,21 +260,13 @@ final class VehicleIdentitySnapshot {
             },
             'calibration_ids': {
               ..._fieldHeader(responder.calibrationIds, private: private),
-              if (responder.calibrationIds.isOk)
+              if (private && responder.calibrationIds.isOk)
                 'values': [
                   for (final id in responder.calibrationIds.value!)
-                    if (!private &&
-                        _repeatsVinBytes(
-                          _trimFill(id.rawBytes),
-                          vinEvidence,
-                          _minimumSharedRun,
-                        ))
-                      {'withheld': true}
-                    else
-                      {
-                        'display': id.display,
-                        'raw_hex': Mode09Codec.hexOf(id.rawBytes),
-                      },
+                    {
+                      'display': id.display,
+                      'raw_hex': Mode09Codec.hexOf(id.rawBytes),
+                    },
                 ],
             },
             'cvns': {
@@ -248,7 +278,7 @@ final class VehicleIdentitySnapshot {
                         _repeatsVinBytes(
                           _bytesOfHex(cvn),
                           vinEvidence,
-                          Mode09Codec.cvnWidth,
+                          _minimumSharedRun,
                         ))
                       null
                     else
@@ -266,38 +296,29 @@ final class VehicleIdentitySnapshot {
   }
 
   /// Shortest run of bytes shared with a VIN reply that withholds a
-  /// calibration id from the public form. Six is the length of the VIN's
-  /// serial section.
-  static const int _minimumSharedRun = 6;
+  /// CVN from the public form. Calibration identifiers are always private.
+  static const int _minimumSharedRun = 3;
 
   static Map<String, Object?> _fieldHeader(
     IdentityField<Object> field, {
     required bool private,
-  }) =>
-      {
-        'status': field.status.name,
-        if (field.malformedReason != null)
-          'malformed_reason': field.malformedReason!.name,
-        if (field.negativeResponseCode != null)
-          'negative_response_code': field.negativeResponseCode,
-        if (private) 'raw_hex': Mode09Codec.hexOf(field.rawBytes),
-      };
-
-  static List<int> _trimFill(List<int> bytes) {
-    var end = bytes.length;
-    while (end > 0 && (bytes[end - 1] == 0x00 || bytes[end - 1] == 0x20)) {
-      end--;
-    }
-    return bytes.sublist(0, end);
-  }
+  }) => {
+    'status': field.status.name,
+    if (field.malformedReason != null)
+      'malformed_reason': field.malformedReason!.name,
+    if (field.negativeResponseCode != null)
+      'negative_response_code': field.negativeResponseCode,
+    if (private) 'raw_hex': Mode09Codec.hexOf(field.rawBytes),
+  };
 
   static List<int> _bytesOfHex(String hex) => [
-        for (var i = 0; i + 1 < hex.length; i += 2)
-          int.parse(hex.substring(i, i + 2), radix: 16),
-      ];
+    for (var i = 0; i + 1 < hex.length; i += 2)
+      int.parse(hex.substring(i, i + 2), radix: 16),
+  ];
 
   /// Whether [candidate] and any of [vinEvidence] share [minimumRun] or more
-  /// consecutive bytes.
+  /// consecutive bytes. Runs of 0x00 or space fill are not VIN content and
+  /// do not count.
   static bool _repeatsVinBytes(
     List<int> candidate,
     List<List<int>> vinEvidence,
@@ -310,12 +331,46 @@ final class VehicleIdentitySnapshot {
           while (run < minimumRun && candidate[i + run] == evidence[j + run]) {
             run++;
           }
-          if (run == minimumRun) return true;
+          if (run == minimumRun &&
+              candidate
+                  .sublist(i, i + minimumRun)
+                  .any((byte) => byte != 0x00 && byte != 0x20)) {
+            return true;
+          }
         }
       }
     }
     return false;
   }
+}
+
+/// A link failure raised before the request was transmitted, for a reason
+/// that is not the vehicle's (the OpenPort link ran out of its time bound
+/// before it could write). Whatever its [DiagnosticFailureKind], it says
+/// nothing about the ECUs: [EcuIdentityReader] stops the read instead of
+/// taking it for silence (Q6).
+abstract interface class DiagnosticNotTransmitted {}
+
+/// A link failure raised after the request was transmitted, when something
+/// from an addressed ECU arrived that the link could not take as the answer:
+/// held back as possibly an earlier request's late reply, cut short, over a
+/// limit, left pending, or not an answer to this request while other ECUs
+/// answered it. Whatever its [DiagnosticFailureKind], it is not silence:
+/// [EcuIdentityReader] stops the read, incomplete, and tries no fallback.
+abstract interface class DiagnosticUncertainReply {}
+
+/// A link failure that sent nothing and names when the same request may be
+/// made. A link that bars a responder for a guard time after a request it
+/// did not answer throws one (OpenPort). [EcuIdentityReader] and the SSM
+/// logger then wait once, for no longer than one request timeout, and hand
+/// that request over once more; past that it is a temporary refusal, not a
+/// link failure.
+abstract interface class DiagnosticRetryLater {
+  /// How long until the refused request may be made.
+  Duration get retryAfter;
+
+  /// Completes once [retryAfter] has passed on the link's own clock.
+  Future<void> untilRetry();
 }
 
 /// Reads [VehicleIdentitySnapshot]s through a [DiagnosticLink].
@@ -333,7 +388,8 @@ final class EcuIdentityReader {
   final Duration requestTimeout;
 
   int _requestsSent = 0;
-  int _reads = 0;
+  // Multiple readers may share the same backend and connection generation.
+  static int _reads = 0;
 
   EcuIdentityReader({
     required this.link,
@@ -350,7 +406,9 @@ final class EcuIdentityReader {
     }
   }
 
-  /// Requests handed to the link over this reader's lifetime.
+  /// Requests handed to the link over this reader's lifetime. A request the
+  /// link refused with [DiagnosticRetryLater] and that was handed over again
+  /// after the wait counts once: the refusal sent nothing.
   int get requestsSent => _requestsSent;
 
   /// The most requests one [read] can make: one per info type.
@@ -380,9 +438,10 @@ final class EcuIdentityReader {
       Mode09InfoType.ecuName,
     ];
     var supportKnown = false;
-    if (run.interruption == null) {
+    if (run.checkCurrent()) {
       if (!supportReplied) {
         await run.exchange(Mode09InfoType.vin);
+        run.checkCurrent();
         for (final type in identityTypes.skip(1)) {
           run.states[type] = InfoTypeReadState.notRequestedSupportUnknown;
         }
@@ -401,11 +460,15 @@ final class EcuIdentityReader {
             run.states[type] = InfoTypeReadState.notRequestedUnsupported;
           } else if (run.interruption == null) {
             await run.exchange(type);
+            run.checkCurrent();
           }
         }
       }
     }
 
+    if (run.interruption == null && !supportKnown) {
+      run.interruption = IdentityReadInterruption.noSupportBitmap;
+    }
     return VehicleIdentitySnapshot(
       origin: origin,
       backendId: run.backendId,
@@ -445,14 +508,13 @@ class _ResponderBuilder {
   }
 
   ResponderIdentity build() => ResponderIdentity(
-        sourceAddress: sourceAddress,
-        support: support,
-        vin: _orDefault(vin, Mode09InfoType.vin),
-        calibrationIds:
-            _orDefault(calibrationIds, Mode09InfoType.calibrationIds),
-        cvns: _orDefault(cvns, Mode09InfoType.cvns),
-        ecuName: _orDefault(ecuName, Mode09InfoType.ecuName),
-      );
+    sourceAddress: sourceAddress,
+    support: support,
+    vin: _orDefault(vin, Mode09InfoType.vin),
+    calibrationIds: _orDefault(calibrationIds, Mode09InfoType.calibrationIds),
+    cvns: _orDefault(cvns, Mode09InfoType.cvns),
+    ecuName: _orDefault(ecuName, Mode09InfoType.ecuName),
+  );
 }
 
 class _ReadRun {
@@ -477,40 +539,81 @@ class _ReadRun {
   IdentityReadInterruption? interruption;
   DiagnosticFailureKind? failureKind;
 
+  /// Rechecks ownership at each async boundary, including failed exchanges.
+  bool checkCurrent() {
+    if (interruption != null) return false;
+    if (cancellation.isCancelled) {
+      interruption = IdentityReadInterruption.cancelled;
+    } else if (reader.link.connectionGeneration != generation) {
+      interruption = IdentityReadInterruption.generationChanged;
+    }
+    return interruption == null;
+  }
+
+  /// Hands [request] to the link. A refusal that sent nothing and names a
+  /// wait no longer than one request timeout ([DiagnosticRetryLater]) is
+  /// waited out once; the read is then checked again, generation included,
+  /// and the same request is handed over once more. Any failure of that
+  /// second attempt is final. Null when the read stopped during the wait.
+  Future<DiagnosticResponse?> _send(DiagnosticRequest request) async {
+    try {
+      return await reader.link.send(request);
+    } on DiagnosticLinkException catch (error) {
+      if (error is! DiagnosticRetryLater) rethrow;
+      final later = error as DiagnosticRetryLater;
+      if (later.retryAfter > reader.requestTimeout || !checkCurrent()) {
+        rethrow;
+      }
+      await later.untilRetry();
+      if (!checkCurrent()) return null;
+      return reader.link.send(request);
+    }
+  }
+
   /// Sends the one request for [type]. Returns whether any responder
   /// answered. Sets [interruption] when the read must stop.
   Future<bool> exchange(Mode09InfoType type) async {
-    if (cancellation.isCancelled) {
-      interruption = IdentityReadInterruption.cancelled;
-      return false;
-    }
-    if (reader.link.connectionGeneration != generation) {
-      interruption = IdentityReadInterruption.generationChanged;
-      return false;
-    }
+    if (!checkCurrent()) return false;
 
     sent++;
     reader._requestsSent++;
-    final DiagnosticResponse response;
+    final request = DiagnosticRequest(
+      id: DiagnosticRequestId('ecu-identity-$readIndex-${type.stableId}'),
+      pdu: Mode09Codec.request(type),
+      target: DiagnosticTarget.wholeVehicleObd,
+      requiredCapabilities: const {
+        DiagnosticCapability.applicationPdu,
+        DiagnosticCapability.wholeVehicleObd,
+      },
+      connectionGeneration: generation,
+      responseTimeout: reader.requestTimeout,
+      cancellation: cancellation,
+      ownership: reader.ownership,
+    );
+    final DiagnosticResponse? response;
     try {
-      response = await reader.link.send(
-        DiagnosticRequest(
-          id: DiagnosticRequestId(
-            'ecu-identity-$readIndex-${type.stableId}',
-          ),
-          pdu: Mode09Codec.request(type),
-          target: DiagnosticTarget.wholeVehicleObd,
-          requiredCapabilities: const {
-            DiagnosticCapability.applicationPdu,
-            DiagnosticCapability.wholeVehicleObd,
-          },
-          connectionGeneration: generation,
-          responseTimeout: reader.requestTimeout,
-          cancellation: cancellation,
-          ownership: reader.ownership,
-        ),
-      );
+      response = await _send(request);
     } on DiagnosticLinkException catch (error) {
+      if (!checkCurrent()) return false;
+      if (error is DiagnosticRetryLater) {
+        // Held back again, or for longer than one wait: nothing was sent.
+        interruption = IdentityReadInterruption.temporarilyRefused;
+        return false;
+      }
+      if (error is DiagnosticNotTransmitted) {
+        // Never transmitted: not silence from the vehicle. The read stops
+        // here, before any VIN fallback (Q6).
+        interruption = IdentityReadInterruption.linkFailure;
+        failureKind = error.kind;
+        return false;
+      }
+      if (error is DiagnosticUncertainReply) {
+        // Something came that could not be placed: not silence either. The
+        // VIN fallback is for a support query that drew nothing at all.
+        interruption = IdentityReadInterruption.uncertainReply;
+        failureKind = error.kind;
+        return false;
+      }
       switch (error.kind) {
         case DiagnosticFailureKind.responseTimeout:
           states[type] = InfoTypeReadState.noResponse;
@@ -528,30 +631,54 @@ class _ReadRun {
       }
       return false;
     }
+    // The read stopped while waiting to hand the request over again.
+    if (response == null) return false;
 
+    if (!checkCurrent()) return false;
     // A reply accepted under another generation belongs to another
     // connection, possibly another vehicle. It is dropped whole.
     if (response.acceptedGeneration != generation ||
-        response.provenance.connectionGeneration != generation ||
-        reader.link.connectionGeneration != generation) {
+        response.provenance.connectionGeneration != generation) {
       interruption = IdentityReadInterruption.generationChanged;
       return false;
     }
 
-    backendId ??= response.provenance.backendId;
-    if (response.status == DiagnosticResponseStatus.error) {
-      interruption = IdentityReadInterruption.adapterError;
+    // A response is evidence only for the request it answers. One carrying
+    // another request id or target is some other exchange's reply, and one
+    // naming another backend than earlier in this read means the link under
+    // the reader changed. All of this is checked before a single field is
+    // taken, and before the status is even looked at.
+    if (response.requestId != request.id ||
+        response.provenance.target != request.target ||
+        (backendId != null && response.provenance.backendId != backendId)) {
+      interruption = IdentityReadInterruption.inconsistentResponse;
       return false;
+    }
+    backendId = response.provenance.backendId;
+    switch (response.status) {
+      case DiagnosticResponseStatus.error:
+        interruption = IdentityReadInterruption.adapterError;
+        return false;
+      case DiagnosticResponseStatus.noData:
+        // The link says nothing arrived. Any message attached to that
+        // statement contradicts it and is not used.
+        states[type] = InfoTypeReadState.noResponse;
+        return false;
+      case DiagnosticResponseStatus.success:
+        break;
     }
     if (response.messages.isEmpty) {
       states[type] = InfoTypeReadState.noResponse;
       return false;
     }
     states[type] = InfoTypeReadState.answered;
+    // When the link says it could not attribute this response, an address
+    // on a message is not trusted either.
+    final attributable = response.provenance.sourceAttributionAvailable;
 
     final answeredThisRequest = <String>{};
     for (final message in response.messages) {
-      final source = message.sourceAddress;
+      final source = attributable ? message.sourceAddress : null;
       final _ResponderBuilder builder;
       var duplicate = false;
       if (source == null) {
@@ -570,8 +697,11 @@ class _ReadRun {
     return true;
   }
 
-  static IdentityField<T> _duplicate<T extends Object>() => IdentityField<T>
-      .malformed(Mode09MalformedReason.duplicateResponse, const <int>[]);
+  static IdentityField<T> _duplicate<T extends Object>() =>
+      IdentityField<T>.malformed(
+        Mode09MalformedReason.duplicateResponse,
+        const <int>[],
+      );
 
   void _store(
     _ResponderBuilder builder,
@@ -581,18 +711,27 @@ class _ReadRun {
   }) {
     switch (type) {
       case Mode09InfoType.supportBitmap:
-        builder.support =
-            duplicate ? _duplicate() : Mode09Codec.decodeSupport(pdu);
+        builder.support = duplicate
+            ? _duplicate()
+            : Mode09Codec.decodeSupport(pdu);
       case Mode09InfoType.vin:
         builder.vin = duplicate ? _duplicate() : Mode09Codec.decodeVin(pdu);
       case Mode09InfoType.calibrationIds:
-        builder.calibrationIds =
-            duplicate ? _duplicate() : Mode09Codec.decodeCalibrationIds(pdu);
+        final field = duplicate
+            ? _duplicate<List<CalibrationId>>()
+            : Mode09Codec.decodeCalibrationIds(pdu);
+        builder.calibrationIds = builder.sourceAddress == null && field.isOk
+            ? IdentityField.malformed(
+                Mode09MalformedReason.unattributedSource,
+                pdu.bytes,
+              )
+            : field;
       case Mode09InfoType.cvns:
         builder.cvns = duplicate ? _duplicate() : Mode09Codec.decodeCvns(pdu);
       case Mode09InfoType.ecuName:
-        builder.ecuName =
-            duplicate ? _duplicate() : Mode09Codec.decodeEcuName(pdu);
+        builder.ecuName = duplicate
+            ? _duplicate()
+            : Mode09Codec.decodeEcuName(pdu);
     }
   }
 }

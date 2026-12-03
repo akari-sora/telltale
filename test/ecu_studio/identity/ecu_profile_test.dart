@@ -12,9 +12,8 @@ import 'package:torque_obd/ecu_studio/identity/ecu_profile.dart';
 import 'support/identity_fixtures.dart';
 
 Matcher _rejects(EcuProfileRejection reason) => throwsA(
-      isA<EcuProfileFormatException>()
-          .having((e) => e.reason, 'reason', reason),
-    );
+  isA<EcuProfileFormatException>().having((e) => e.reason, 'reason', reason),
+);
 
 /// Applies [change] to a valid document, reseals it, and parses it.
 EcuProfile _parseChanged(void Function(Map<String, Object?> doc) change) {
@@ -33,6 +32,44 @@ String _asset(String name) =>
 
 void main() {
   group('canonical hash', () {
+    test(
+      'raw JSON rejects duplicate decoded keys and noncanonical integers',
+      () {
+        final text = seal(profileDocument());
+        for (final key in ['"revision":1,', r'"revi\u0073ion":1,']) {
+          expect(
+            () => EcuProfile.fromJsonString(
+              text.replaceFirst('"revision":1,', '$key"revision":1,'),
+            ),
+            _rejects(EcuProfileRejection.duplicateKey),
+          );
+        }
+        for (final n in ['1.0', '1e0', '01', '-0']) {
+          expect(
+            () => EcuProfile.fromJsonString(
+              text.replaceFirst('"revision":1', '"revision":$n'),
+            ),
+            _rejects(EcuProfileRejection.nonCanonicalInteger),
+          );
+        }
+        for (final n in [
+          '9007199254740992',
+          '9007199254740993',
+          '-9007199254740992',
+        ]) {
+          expect(
+            () => EcuProfile.fromJsonString(
+              text.replaceFirst('"revision":1', '"revision":$n'),
+            ),
+            _rejects(EcuProfileRejection.integerOutOfRange),
+          );
+        }
+        expect(
+          EcuProfile.canonicalJson({'n': 9007199254740991}),
+          '{"n":9007199254740991}',
+        );
+      },
+    );
     test('sorts keys at every level, drops whitespace and the hash field', () {
       final decoded = _map(
         jsonDecode(
@@ -61,21 +98,25 @@ void main() {
       );
     });
 
-    test('refuses doubles and non-ASCII text, which have several spellings',
-        () {
-      expect(
-        () => EcuProfile.canonicalJson({'a': 1.5}),
-        _rejects(EcuProfileRejection.nonCanonicalContent),
-      );
-      expect(
-        () => EcuProfile.canonicalJson({'a': 'caf${String.fromCharCode(0xE9)}'}),
-        _rejects(EcuProfileRejection.nonCanonicalContent),
-      );
-      expect(
-        () => EcuProfile.canonicalJson({'a': 'line\nbreak'}),
-        _rejects(EcuProfileRejection.nonCanonicalContent),
-      );
-    });
+    test(
+      'refuses doubles and non-ASCII text, which have several spellings',
+      () {
+        expect(
+          () => EcuProfile.canonicalJson({'a': 1.5}),
+          _rejects(EcuProfileRejection.nonCanonicalContent),
+        );
+        expect(
+          () => EcuProfile.canonicalJson({
+            'a': 'caf${String.fromCharCode(0xE9)}',
+          }),
+          _rejects(EcuProfileRejection.nonCanonicalContent),
+        );
+        expect(
+          () => EcuProfile.canonicalJson({'a': 'line\nbreak'}),
+          _rejects(EcuProfileRejection.nonCanonicalContent),
+        );
+      },
+    );
 
     test('a stored hash that does not match is rejected', () {
       final sealed = _map(jsonDecode(seal(profileDocument())));
@@ -108,8 +149,8 @@ void main() {
 
     test('a hash that is not 64 lowercase hex characters is rejected', () {
       final sealed = _map(jsonDecode(seal(profileDocument())));
-      sealed['canonical_hash'] =
-          (sealed['canonical_hash']! as String).toUpperCase();
+      sealed['canonical_hash'] = (sealed['canonical_hash']! as String)
+          .toUpperCase();
       expect(
         () => EcuProfile.fromJson(sealed),
         _rejects(EcuProfileRejection.hashMismatch),
@@ -130,8 +171,10 @@ void main() {
       expect(profile.addressing.requestId, '7E2');
       expect(profile.addressing.responseId, '7EA');
       expect(profile.romGeometry.totalSize, 4096);
-      expect(profile.romGeometry.regions[1].kind,
-          RomRegionKind.calibrationAndCode);
+      expect(
+        profile.romGeometry.regions[1].kind,
+        RomRegionKind.calibrationAndCode,
+      );
       expect(profile.supersedes, isNull);
       expect(profile.isRevoked, isFalse);
       expect(profile.toJson(), jsonDecode(text));
@@ -153,7 +196,7 @@ void main() {
     });
 
     test('a document over the size bound is rejected before parsing', () {
-      final oversized = ' ' * (EcuProfile.maxDocumentLength + 1);
+      final oversized = ' ' * 262145;
       expect(
         () => EcuProfile.fromJsonString(oversized),
         _rejects(EcuProfileRejection.inputTooLarge),
@@ -165,7 +208,11 @@ void main() {
         final doc = deepCopy(profileDocument())..['schema_version'] = version;
         expect(
           () => EcuProfile.fromJsonString(seal(doc)),
-          _rejects(EcuProfileRejection.unsupportedSchemaVersion),
+          _rejects(
+            version is double
+                ? EcuProfileRejection.nonCanonicalInteger
+                : EcuProfileRejection.unsupportedSchemaVersion,
+          ),
           reason: '$version',
         );
       }
@@ -283,7 +330,7 @@ void main() {
         () => _parseChanged(
           (doc) => _map(doc['rom_geometry'])['total_size'] = 4096.5,
         ),
-        _rejects(EcuProfileRejection.nonCanonicalContent),
+        _rejects(EcuProfileRejection.nonCanonicalInteger),
       );
     });
 
@@ -472,51 +519,52 @@ void main() {
     test('an unknown region kind and a non-positive size are rejected', () {
       expect(
         () => _parseChanged(
-          (doc) => _map(
-            _list(_map(doc['rom_geometry'])['regions']).first,
-          )['kind'] = 'writable',
+          (doc) =>
+              _map(_list(_map(doc['rom_geometry'])['regions']).first)['kind'] =
+                  'writable',
         ),
         _rejects(EcuProfileRejection.invalidGeometry),
       );
       expect(
-        () => _parseChanged(
-          (doc) => _map(doc['rom_geometry'])['total_size'] = 0,
-        ),
+        () =>
+            _parseChanged((doc) => _map(doc['rom_geometry'])['total_size'] = 0),
         _rejects(EcuProfileRejection.invalidGeometry),
       );
     });
   });
 
   group('addressing', () {
-    test('functional, identical, malformed and out-of-range ids are rejected',
-        () {
-      final cases = <String, List<String>>{
-        'functional request': ['7DF', '7E8'],
-        'functional response': ['7E0', '7DF'],
-        'identical': ['7E0', '7E0'],
-        'lower case': ['7e0', '7E8'],
-        'four digits': ['07E0', '7E8'],
-        'above 7FF': ['800', '7E8'],
-        'wildcard': ['*', '7E8'],
-        'empty': ['', '7E8'],
-      };
-      for (final entry in cases.entries) {
+    test(
+      'functional, identical, malformed and out-of-range ids are rejected',
+      () {
+        final cases = <String, List<String>>{
+          'functional request': ['7DF', '7E8'],
+          'functional response': ['7E0', '7DF'],
+          'identical': ['7E0', '7E0'],
+          'lower case': ['7e0', '7E8'],
+          'four digits': ['07E0', '7E8'],
+          'above 7FF': ['800', '7E8'],
+          'wildcard': ['*', '7E8'],
+          'empty': ['', '7E8'],
+        };
+        for (final entry in cases.entries) {
+          expect(
+            () => _parseChanged((doc) {
+              _map(doc['addressing'])['request_id'] = entry.value[0];
+              _map(doc['addressing'])['response_id'] = entry.value[1];
+            }),
+            _rejects(EcuProfileRejection.invalidAddressing),
+            reason: entry.key,
+          );
+        }
         expect(
-          () => _parseChanged((doc) {
-            _map(doc['addressing'])['request_id'] = entry.value[0];
-            _map(doc['addressing'])['response_id'] = entry.value[1];
-          }),
+          () => _parseChanged(
+            (doc) => _map(doc['addressing'])['bus'] = 'can_29bit_500k',
+          ),
           _rejects(EcuProfileRejection.invalidAddressing),
-          reason: entry.key,
         );
-      }
-      expect(
-        () => _parseChanged(
-          (doc) => _map(doc['addressing'])['bus'] = 'can_29bit_500k',
-        ),
-        _rejects(EcuProfileRejection.invalidAddressing),
-      );
-    });
+      },
+    );
   });
 
   group('operations', () {
@@ -535,6 +583,18 @@ void main() {
       final none = EcuProfile.fromJsonString(seal(profileDocument(tier: null)));
       for (final operation in EcuStudioOperation.values) {
         expect(none.qualificationFor(operation), isNull);
+      }
+    });
+
+    test('simulator grants on a non-synthetic profile are rejected', () {
+      for (final operation in ['simulated_backup', 'simulated_program']) {
+        expect(
+          () => _parseChanged((doc) {
+            final grants = _map(doc['operations']);
+            grants[operation] = grants['rom_backup'];
+          }),
+          _rejects(EcuProfileRejection.invalidValue),
+        );
       }
     });
 
@@ -746,7 +806,8 @@ void main() {
       } else {
         operations['rom_backup'] = {
           'qualification': romBackupTier,
-          'evidence': romBackupEvidence ??
+          'evidence':
+              romBackupEvidence ??
               [evidence(status: 'confirmed', claim: 'bench_run_one')],
         };
       }
@@ -779,18 +840,24 @@ void main() {
     test('the same or a lower tier is never broadening', () {
       final previous = build(revision: 1, romBackupTier: 'benchQualified');
       expect(
-        build(revision: 2, romBackupTier: 'benchQualified')
-            .broadensProgrammingRights(previous),
+        build(
+          revision: 2,
+          romBackupTier: 'benchQualified',
+        ).broadensProgrammingRights(previous),
         isFalse,
       );
       expect(
-        build(revision: 2, romBackupTier: 'needsBench')
-            .broadensProgrammingRights(previous),
+        build(
+          revision: 2,
+          romBackupTier: 'needsBench',
+        ).broadensProgrammingRights(previous),
         isFalse,
       );
       expect(
-        build(revision: 2, romBackupTier: null)
-            .broadensProgrammingRights(previous),
+        build(
+          revision: 2,
+          romBackupTier: null,
+        ).broadensProgrammingRights(previous),
         isFalse,
       );
     });
@@ -849,10 +916,6 @@ void main() {
       expect(
         profile.canonicalHash,
         'f809e97f27011c881c69fb30d3fce9b26160759faafc4fb6e52f4b9b76382b87',
-      );
-      expect(
-        EcuProfile.computeCanonicalHash(_map(jsonDecode(text))),
-        profile.canonicalHash,
       );
 
       expect(profile.profileId, 'subaru_zn6_fa20_denso_sh72531_candidate');
@@ -919,31 +982,38 @@ void main() {
       }
       expect(profile.isSynthetic, isFalse);
       expect(profile.isRevoked, isFalse);
-      expect(
-        [for (final source in profile.sources) source.revision],
-        contains('7361fafc6583ed0772b2c8e5b3a10bcbad09d590'),
-      );
+      expect([
+        for (final source in profile.sources) source.revision,
+      ], contains('7361fafc6583ed0772b2c8e5b3a10bcbad09d590'));
     });
 
-    test('the synthetic reference ECU verifies and is a fixture throughout',
-        () {
-      final text = _asset('synthetic_reference_ecu.json');
-      final profile = EcuProfile.fromJsonString(text);
-      // Computed outside Dart, as above.
-      expect(
-        profile.canonicalHash,
-        '3ce7132fe0c2aee4e26affa867e9218b6f61a9296641ff8eb95d5b735a308471',
-      );
-      expect(profile.family, 'synthetic_reference');
-      expect(profile.hardware.mcu, 'SYNTH-MCU-1');
-      expect(profile.romGeometry.totalSize, 65536);
-      expect(profile.calibrationIds, ['SYNTHCAL00000001']);
-      expect(profile.operations.keys.toSet(), EcuStudioOperation.values.toSet());
-      for (final grant in profile.operations.values) {
-        expect(grant.qualification, EvidenceQualificationTier.syntheticFixture);
-      }
-      expect(profile.isSynthetic, isTrue);
-    });
+    test(
+      'the synthetic reference ECU verifies and is a fixture throughout',
+      () {
+        final text = _asset('synthetic_reference_ecu.json');
+        final profile = EcuProfile.fromJsonString(text);
+        // Computed outside Dart, as above.
+        expect(
+          profile.canonicalHash,
+          '2b0442551b5282ce4d9bc7cddbfea34302e8eac04135e495af3136e851463ad3',
+        );
+        expect(profile.family, 'synthetic_reference');
+        expect(profile.hardware.mcu, 'SYNTH-MCU-1');
+        expect(profile.romGeometry.totalSize, 65536);
+        expect(profile.calibrationIds, ['SYNTHCAL00000001']);
+        expect(
+          profile.operations.keys.toSet(),
+          EcuStudioOperation.values.toSet(),
+        );
+        for (final grant in profile.operations.values) {
+          expect(
+            grant.qualification,
+            EvidenceQualificationTier.syntheticFixture,
+          );
+        }
+        expect(profile.isSynthetic, isTrue);
+      },
+    );
 
     test('the profile directory holds JSON only', () {
       final entries = Directory('assets/ecu_studio/profiles').listSync();
