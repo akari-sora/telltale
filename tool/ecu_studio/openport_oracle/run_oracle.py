@@ -43,12 +43,12 @@ SCENARIOS = [
         [
             "--tx-done",
             "--no-default-ecu",
-            "--respond", "0100=4100be1fa813",
             "--respond", "0902=490201" + SYNTHETIC_VIN_HEX,
             "--respond", "22f190=62f190+gen300",
             "--respond", "22f191=62f191+gen4092",
         ],
     ),
+    ("single_frame", ["--tx-done", "--no-default-ecu", "--respond", "0100=4100be1fa813"]),
     ("no_ack", ["--tx-done", "--no-default-ecu", "--no-ack"]),
 ]
 
@@ -110,7 +110,7 @@ def run_scenario(sim_script, name, sim_args, log_dir):
         env = dict(os.environ)
         env["OPENPORT_ORACLE_PORT"] = str(port)
         env["OPENPORT_ORACLE_SCENARIO"] = name
-        result = subprocess.run(["flutter", "test", PEER], cwd=REPO_ROOT, env=env)
+        result = subprocess.run(["flutter", "test", "--no-pub", "--reporter", "expanded", PEER], cwd=REPO_ROOT, env=env)
         print("scenario %s: %s" % (name, "PASS" if result.returncode == 0 else "FAIL"))
         return result.returncode == 0
     finally:

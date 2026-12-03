@@ -11,10 +11,14 @@
 library;
 
 import 'dart:async';
+import 'dart:collection';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 
 import '../core/adapter_byte_pipe.dart';
+import '../openport/openport_adapter.dart'
+    show OpenPortOwnerHandoff, OpenPortWithdrawableWrites;
 
 /// Why the platform would not do what was asked.
 ///
@@ -217,9 +221,11 @@ final class OpenPortUsbPlatform {
   final int maxBufferedIncomingBytes;
 
   _UsbBytePipe? _pipe;
-  bool _opening = false;
-  bool _eventsStarted = false;
-  final List<Map<Object?, Object?>> _heldEvents = <Map<Object?, Object?>>[];
+  // A BinaryMessenger has one handler per name, even across wrapper instances.
+  static final _subscriptions = Expando<Map<String, _UsbSubscription>>();
+  Map<String, _UsbSubscription> get _events =>
+      _subscriptions[channel.binaryMessenger] ??= {};
+  _UsbSubscription? _subscription;
   int _droppedForeignEvents = 0;
   int _malformedEvents = 0;
 
@@ -238,7 +244,9 @@ final class OpenPortUsbPlatform {
       return UsbCandidatesRefused(refusal.reason, detail: refusal.detail);
     }
     final status = reply['status'];
-    if (status != 'ok') return UsbCandidatesRefused(_reason(status));
+    if (status != 'ok') {
+      return UsbCandidatesRefused(_reason(status), detail: _detail(reply));
+    }
     final raw = reply['candidates'];
     if (raw is! List<Object?>) {
       return const UsbCandidatesRefused(UsbRefusalReason.malformedReply);
@@ -272,7 +280,7 @@ final class OpenPortUsbPlatform {
     }
     final status = reply['status'];
     if (status == 'granted') return const UsbPermissionGranted();
-    return UsbPermissionRefused(_reason(status));
+    return UsbPermissionRefused(_reason(status), detail: _detail(reply));
   }
 
   /// Opens the pipe to [candidate], or throws [UsbOpenRefused].
@@ -282,47 +290,82 @@ final class OpenPortUsbPlatform {
   Future<AdapterBytePipe> open(UsbCandidate candidate) async {
     final verdictRefusal = candidate.verdict.refusal;
     if (verdictRefusal != null) throw UsbOpenRefused(verdictRefusal);
-    if (_opening || (_pipe?.isOpen ?? false)) {
+    if (_events.containsKey(eventChannelName)) {
       throw const UsbOpenRefused(UsbRefusalReason.alreadyOpen);
     }
-    _opening = true;
-    _heldEvents.clear();
+    final sub = _UsbSubscription();
+    _subscription = _events[eventChannelName] = sub;
     var opened = false;
     try {
-      // Listening is confirmed before `open` is sent, so the native side
-      // never has a chunk with nowhere to go.
-      if (!await _startEvents()) {
-        throw const UsbOpenRefused(UsbRefusalReason.usbHostUnavailable);
-      }
-      final Map<Object?, Object?> reply;
-      try {
-        reply = await _call('open', _identity(candidate), callTimeout);
-      } on _Refusal catch (refusal) {
-        throw UsbOpenRefused(refusal.reason, detail: refusal.detail);
-      }
+      channel.binaryMessenger.setMessageHandler(
+        eventChannelName,
+        (message) => _onMessage(sub, message),
+      );
+      final reply = await Future.any([
+        _listenAndOpen(sub, candidate),
+        sub.failure.future.then<Map<Object?, Object?>>(
+          (failure) => throw failure,
+        ),
+      ]);
+      if (sub.failure.isCompleted) throw await sub.failure.future;
       final status = reply['status'];
-      if (status != 'opened') throw UsbOpenRefused(_reason(status));
+      if (status != 'opened') {
+        throw UsbOpenRefused(_reason(status), detail: _detail(reply));
+      }
       final generation = reply['generation'];
       if (generation is! int || generation < 1) {
         throw const UsbOpenRefused(UsbRefusalReason.malformedReply);
       }
-      final pipe = _UsbBytePipe(this, generation);
-      _pipe = pipe;
-      _opening = false;
-      final held = List<Map<Object?, Object?>>.of(_heldEvents);
-      _heldEvents.clear();
-      held.forEach(_route);
+      // Named by native when another engine of the process held the cable
+      // last (r13 item 5).
+      final pipe = _pipe = _UsbBytePipe(
+        this,
+        generation,
+        afterOtherOwner: reply['handoff'] == true,
+      );
+      // Routing a held closure can cancel the subscription and clear its buffer.
+      final held = sub.held.toList(growable: false);
+      sub.held.clear();
+      for (final event in held) {
+        if (!pipe.isOpen) break;
+        _route(event);
+      }
       opened = true;
       return pipe;
+    } on _Refusal catch (failure) {
+      throw UsbOpenRefused(failure.reason, detail: failure.detail);
     } finally {
-      if (!opened) {
-        _opening = false;
-        _heldEvents.clear();
-        // Cancelling the stream also makes the native side close anything
-        // a timed-out `open` may still have opened.
-        await _stopEvents();
-      }
+      if (!opened) await _stopEvents(sub);
     }
+  }
+
+  String? _detail(Map<Object?, Object?> reply) =>
+      reply['detail'] is String ? reply['detail'] as String : null;
+
+  Future<Map<Object?, Object?>> _listenAndOpen(
+    _UsbSubscription sub,
+    UsbCandidate candidate,
+  ) async {
+    try {
+      await _eventControl
+          .invokeMethod<void>('listen', sub.token)
+          .timeout(callTimeout);
+    } on MissingPluginException {
+      throw const UsbOpenRefused(UsbRefusalReason.usbHostUnavailable);
+    } on PlatformException catch (error) {
+      throw UsbOpenRefused(UsbRefusalReason.platformError, detail: error.code);
+    } on TimeoutException {
+      throw const UsbOpenRefused(UsbRefusalReason.timedOut);
+    } on FormatException {
+      throw const UsbOpenRefused(UsbRefusalReason.malformedReply);
+    } on RangeError {
+      throw const UsbOpenRefused(UsbRefusalReason.malformedReply);
+    }
+    if (sub.failure.isCompleted) throw await sub.failure.future;
+    return _call('open', {
+      ..._identity(candidate),
+      'subscription': sub.token,
+    }, callTimeout);
   }
 
   Map<String, Object?> _identity(UsbCandidate candidate) => <String, Object?>{
@@ -371,6 +414,10 @@ final class OpenPortUsbPlatform {
       throw _Refusal(UsbRefusalReason.platformError, e.code);
     } on TimeoutException {
       throw const _Refusal(UsbRefusalReason.timedOut);
+    } on FormatException {
+      throw const _Refusal(UsbRefusalReason.malformedReply);
+    } on RangeError {
+      throw const _Refusal(UsbRefusalReason.malformedReply);
     }
     if (reply is! Map<Object?, Object?>) {
       throw const _Refusal(UsbRefusalReason.malformedReply);
@@ -378,74 +425,73 @@ final class OpenPortUsbPlatform {
     return reply;
   }
 
-  // The event channel is driven by hand instead of through
-  // `EventChannel.receiveBroadcastStream`, which reports a failed `listen`
-  // to `FlutterError` where it cannot be turned into `usbHostUnavailable`.
-  // The wire protocol is the standard one, so the native side is a plain
-  // `EventChannel.StreamHandler`.
   MethodChannel get _eventControl => MethodChannel(
     eventChannelName,
     const StandardMethodCodec(),
     channel.binaryMessenger,
   );
 
-  Future<bool> _startEvents() async {
-    if (_eventsStarted) return true;
-    channel.binaryMessenger.setMessageHandler(eventChannelName, _onMessage);
-    try {
-      await _eventControl.invokeMethod<void>('listen').timeout(callTimeout);
-    } on MissingPluginException {
-      channel.binaryMessenger.setMessageHandler(eventChannelName, null);
-      return false;
-    } on PlatformException {
-      channel.binaryMessenger.setMessageHandler(eventChannelName, null);
-      return false;
-    } on TimeoutException {
-      channel.binaryMessenger.setMessageHandler(eventChannelName, null);
-      return false;
-    }
-    _eventsStarted = true;
-    return true;
-  }
-
-  Future<void> _stopEvents() async {
-    if (!_eventsStarted) return;
-    _eventsStarted = false;
+  Future<void> _stopEvents(_UsbSubscription sub) async {
+    if (!identical(_events[eventChannelName], sub)) return;
+    _subscription = null;
+    _events.remove(eventChannelName);
+    sub.held.clear();
     channel.binaryMessenger.setMessageHandler(eventChannelName, null);
     try {
-      await _eventControl.invokeMethod<void>('cancel').timeout(callTimeout);
-    } on MissingPluginException {
-      // The handler vanished with the engine; there is nothing to cancel.
-    } on PlatformException {
-      // Nothing is listening on this side any more either way.
-    } on TimeoutException {
-      // The queued cancel still lands when the platform thread recovers.
+      await _eventControl
+          .invokeMethod<void>('cancel', sub.token)
+          .timeout(callTimeout);
+    } on Exception {
+      // Native cancellation carries this subscription's token even if delivered late.
     }
   }
 
-  Future<ByteData?> _onMessage(ByteData? message) async {
-    if (message == null) return null;
+  void _streamLost(_UsbSubscription sub, String detail) {
+    final pipe = _pipe;
+    if (pipe != null) {
+      pipe._fail(detail);
+    } else if (!sub.failure.isCompleted) {
+      sub.held.clear();
+      sub.failure.complete(
+        UsbOpenRefused(UsbRefusalReason.platformError, detail: detail),
+      );
+    }
+  }
+
+  Future<ByteData?> _onMessage(_UsbSubscription sub, ByteData? message) async {
+    if (!identical(_subscription, sub) || sub.failure.isCompleted) return null;
+    if (message == null) {
+      _streamLost(sub, 'event_stream_ended');
+      return null;
+    }
     final Object? event;
     try {
       event = const StandardMethodCodec().decodeEnvelope(message);
-    } on PlatformException {
-      _malformedEvents += 1;
+    } on PlatformException catch (error) {
+      _streamLost(sub, error.code);
       return null;
     } on FormatException {
       _malformedEvents += 1;
+      _streamLost(sub, 'malformed_event_envelope');
+      return null;
+    } on RangeError {
+      _malformedEvents += 1;
+      _streamLost(sub, 'malformed_event_envelope');
       return null;
     }
     if (event is! Map<Object?, Object?>) {
       _malformedEvents += 1;
       return null;
     }
-    if (_opening) {
-      // The generation is unknown until `open` returns. Held, bounded, and
-      // routed then; anything beyond the bound is counted as dropped.
-      if (_heldEvents.length < _maxHeldEvents) {
-        _heldEvents.add(event);
+    if (_pipe == null) {
+      final data = event['data'];
+      final size = data is Uint8List ? data.length : 0;
+      if (sub.held.length >= _maxHeldEvents ||
+          size > maxBufferedIncomingBytes - sub.heldBytes) {
+        _streamLost(sub, 'opening_buffer_overflow');
       } else {
-        _droppedForeignEvents += 1;
+        sub.held.add(event);
+        sub.heldBytes += size;
       }
       return null;
     }
@@ -479,7 +525,7 @@ final class OpenPortUsbPlatform {
         pipe._onBytes(data);
       case 'closed':
         final detail = event['detail'];
-        pipe._finish(
+        pipe._onNativeClosure(
           PipeClosure(_cause(event['cause']), detail is String ? detail : null),
         );
       default:
@@ -499,8 +545,21 @@ final class OpenPortUsbPlatform {
   void _pipeFinished(_UsbBytePipe pipe) {
     if (!identical(_pipe, pipe)) return;
     _pipe = null;
-    if (!_opening) unawaited(_stopEvents());
+    final sub = _subscription;
+    if (sub != null) unawaited(_stopEvents(sub));
   }
+}
+
+final class _UsbSubscription {
+  static final _random = Random.secure();
+  // Tokens survive delayed messenger traffic across Dart isolate restarts.
+  final token = List.generate(
+    16,
+    (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+  final failure = Completer<UsbOpenRefused>();
+  final held = <Map<Object?, Object?>>[];
+  int heldBytes = 0;
 }
 
 final class _Refusal implements Exception {
@@ -510,26 +569,44 @@ final class _Refusal implements Exception {
   final String? detail;
 }
 
-final class _UsbBytePipe implements AdapterBytePipe {
-  _UsbBytePipe(this._platform, this.generation) {
+final class _UsbBytePipe
+    implements
+        AdapterBytePipe,
+        OpenPortWithdrawableWrites,
+        OpenPortOwnerHandoff {
+  _UsbBytePipe(this._platform, this.generation, {this.afterOtherOwner = false}) {
     _incoming = StreamController<Uint8List>(
-      onListen: _drained,
-      onResume: _drained,
+      sync: true,
+      onListen: _scheduleDrain,
+      onResume: _scheduleDrain,
+      onCancel: _discardPending,
     );
   }
 
   final OpenPortUsbPlatform _platform;
-
   @override
   final int generation;
+  @override
+  final bool afterOtherOwner;
 
   late final StreamController<Uint8List> _incoming;
-  final Completer<PipeClosure> _closed = Completer<PipeClosure>();
+  final _pending = Queue<Uint8List>();
+  final _closed = Completer<PipeClosure>();
+  Future<bool>? _release;
   Future<void>? _closing;
+  PipeClosure? _ownerClosure;
   int _bufferedBytes = 0;
+  bool _drainScheduled = false;
+  bool _delivering = false;
+  bool _retiring = false;
+
+  /// Stamped on every write. A withdrawal moves it on, and the native writer
+  /// refuses a write of an earlier epoch immediately before its first bulk
+  /// OUT transfer (Q4).
+  int _writeEpoch = 0;
 
   @override
-  bool get isOpen => !_closed.isCompleted;
+  bool get isOpen => !_retiring && !_closed.isCompleted;
 
   @override
   Stream<Uint8List> get incoming => _incoming.stream;
@@ -537,51 +614,92 @@ final class _UsbBytePipe implements AdapterBytePipe {
   @override
   Future<PipeClosure> get closed => _closed.future;
 
-  void _drained() => _bufferedBytes = 0;
-
-  void _onBytes(Uint8List data) {
-    if (!isOpen) return;
-    if (!_incoming.hasListener || _incoming.isPaused) {
-      _bufferedBytes += data.length;
-      if (_bufferedBytes > _platform.maxBufferedIncomingBytes) {
-        _fail('incoming_buffer_overflow');
-        return;
-      }
-    }
-    _incoming.add(data);
+  void _discardPending() {
+    _pending.clear();
+    _bufferedBytes = 0;
   }
 
-  /// Ends the pipe from this side and tells the native side to let go.
+  void _scheduleDrain() {
+    if (_drainScheduled || !_incoming.hasListener || _incoming.isPaused) return;
+    _drainScheduled = true;
+    scheduleMicrotask(() {
+      _drainScheduled = false;
+      while (isOpen &&
+          _incoming.hasListener &&
+          !_incoming.isPaused &&
+          _pending.isNotEmpty) {
+        final next = _pending.removeFirst();
+        _bufferedBytes -= next.length;
+        _deliver(next);
+      }
+    });
+  }
+
+  void _deliver(Uint8List data) {
+    _delivering = true;
+    try {
+      _incoming.add(data);
+    } finally {
+      _delivering = false;
+    }
+  }
+
+  void _onBytes(Uint8List data) {
+    if (!isOpen || data.isEmpty) return;
+    if (_pending.isEmpty &&
+        !_delivering &&
+        _incoming.hasListener &&
+        !_incoming.isPaused) {
+      _deliver(data);
+      return;
+    }
+    if (data.length > _platform.maxBufferedIncomingBytes - _bufferedBytes) {
+      _fail('incoming_buffer_overflow');
+      return;
+    }
+    _pending.add(data);
+    _bufferedBytes += data.length;
+    _scheduleDrain();
+  }
+
   void _fail(String detail) {
-    if (!isOpen) return;
-    // Sent before the closure stops the event stream, so the native side
-    // sees an explicit close for this generation first.
-    final released = _nativeClose();
+    if (_closed.isCompleted) return;
+    unawaited(_releaseOnce());
     _finish(PipeClosure(PipeClosureCause.ioFailure, detail));
-    unawaited(released);
+  }
+
+  void _onNativeClosure(PipeClosure closure) {
+    if (closure.cause == PipeClosureCause.closedByOwner) {
+      _ownerClosure = closure;
+      unawaited(close());
+    } else {
+      _finish(closure);
+    }
   }
 
   void _finish(PipeClosure closure) {
     if (_closed.isCompleted) return;
+    _retiring = true;
+    _discardPending();
     _closed.complete(closure);
-    // Not awaited: with no listener the close future never completes.
-    unawaited(_incoming.close());
+    // A synchronous listener can initiate close while a chunk is being delivered.
+    scheduleMicrotask(() => unawaited(_incoming.close()));
     _platform._pipeFinished(this);
   }
 
-  Future<void> _nativeClose() async {
+  Future<bool> _releaseOnce() => _release ??= _nativeClose();
+
+  Future<bool> _nativeClose() async {
     try {
-      await _platform.channel
-          .invokeMethod<Object?>('close', <String, Object?>{
-            'generation': generation,
-          })
-          .timeout(_platform.callTimeout);
-    } on MissingPluginException {
-      // Nothing native exists to release.
-    } on PlatformException {
-      // The closure below is still true: this side has let go.
-    } on TimeoutException {
-      // Cancelling the event stream afterwards closes it natively as well.
+      final reply = await _platform._call('close', {
+        'generation': generation,
+      }, _platform.callTimeout);
+      return reply['status'] == 'closed';
+    } on Exception {
+      return false;
+    } on Error {
+      // A truncated binary envelope may raise a range error in the codec.
+      return false;
     }
   }
 
@@ -609,11 +727,12 @@ final class _UsbBytePipe implements AdapterBytePipe {
             'generation': generation,
             'data': bytes,
             'timeoutMs': timeout.inMilliseconds,
+            'epoch': _writeEpoch,
           })
           .timeout(timeout + _platform.writeReplyMargin);
     } on MissingPluginException {
-      // No handler ran, so no transfer call was made.
-      return _notWritten('channel_unavailable');
+      // An empty binary reply can follow a native handler failure after dispatch.
+      return _unknown('channel_unavailable');
     } on PlatformException catch (e) {
       // `bad_arguments` is answered by the native validator before any
       // transfer. Any other error may have come after one.
@@ -622,12 +741,18 @@ final class _UsbBytePipe implements AdapterBytePipe {
     } on TimeoutException {
       // The call is still queued or running natively; bytes may yet leave.
       return _unknown('channel_timeout');
+    } on FormatException {
+      return _unknown('malformed_reply');
+    } on Error {
+      return _unknown('malformed_reply');
     }
     return _parse(reply, bytes.length);
   }
 
   PipeWriteResult _parse(Object? reply, int length) {
-    if (reply is! Map<Object?, Object?>) return _unknown('malformed_reply');
+    if (reply is! Map<Object?, Object?> || !reply.containsKey('reason')) {
+      return _unknown('malformed_reply');
+    }
     final accepted = reply['bytesAccepted'];
     final reason = reply['reason'];
     if (accepted is! int || accepted < 0 || accepted > length) {
@@ -638,14 +763,31 @@ final class _UsbBytePipe implements AdapterBytePipe {
       case 'written':
         // "Written" with fewer bytes than were sent is a contradiction, and
         // a contradiction is not a success.
-        if (accepted != length) return _unknown('malformed_reply');
+        if (accepted != length || reason != null) {
+          return _unknown('malformed_reply');
+        }
         return PipeWriteResult(
           disposition: PipeWriteDisposition.written,
           bytesAccepted: accepted,
         );
       case 'provenNotWritten':
-        if (accepted != 0) return _unknown('malformed_reply');
-        return _notWritten(reason is String ? reason : 'unspecified');
+        const preTransfer = {
+          'closed',
+          'empty',
+          'oversize',
+          'timeout_out_of_range',
+          'write_queue_full',
+          'not_open',
+          'wrong_generation',
+          'deadline_before_first_transfer',
+          'revoked',
+        };
+        if (accepted != 0 ||
+            reason is! String ||
+            !preTransfer.contains(reason)) {
+          return _unknown('malformed_reply');
+        }
+        return _notWritten(reason);
       case 'partialOrUnknown':
         return PipeWriteResult(
           disposition: PipeWriteDisposition.partialOrUnknown,
@@ -669,14 +811,69 @@ final class _UsbBytePipe implements AdapterBytePipe {
     reason: reason,
   );
 
+  /// Every write handed over before this call that has not begun its first
+  /// transfer is answered as proven not written (`revoked`). Completes once
+  /// native confirms that none of them can begin and that every older write
+  /// already in its transfer has settled (r11 row 6). If it cannot confirm,
+  /// the pipe is retired: its closure is published only once native has
+  /// answered the release, and says `release_unconfirmed` when native did
+  /// not confirm it. On a pipe this side is already closing, completes once
+  /// native has answered that close.
+  @override
+  Future<void> withdrawQueuedWrites() async {
+    final epoch = ++_writeEpoch;
+    if (!isOpen) {
+      // A pipe that native closed itself has no transfer left to start; one
+      // this side is closing is no proof until native answers the close.
+      final release = _release;
+      if (release != null) await release;
+      return;
+    }
+    try {
+      // Native answers once an older write in its transfer has settled,
+      // which may take that write's whole budget.
+      final reply = await _platform._call('withdrawWrites', {
+        'generation': generation,
+        'epoch': epoch,
+      }, OpenPortUsbPlatform.maxWriteTimeout + _platform.writeReplyMargin);
+      // `notOpen`: this generation holds no writes any more.
+      if (reply['status'] == 'withdrawn' || reply['status'] == 'notOpen') {
+        return;
+      }
+    } on Exception {
+      // Unconfirmed; handled below.
+    } on Error {
+      // A truncated binary envelope may raise a range error in the codec.
+    }
+    if (_closed.isCompleted) {
+      await _release;
+      return;
+    }
+    _retiring = true;
+    _discardPending();
+    final released = await _releaseOnce();
+    _finish(
+      PipeClosure(
+        PipeClosureCause.ioFailure,
+        released ? 'withdraw_unconfirmed' : 'release_unconfirmed',
+      ),
+    );
+  }
+
   @override
   Future<void> close() => _closing ??= _close();
 
   Future<void> _close() async {
-    if (!isOpen) return;
-    await _nativeClose();
-    // The native closure event normally arrives first; this covers a native
-    // side that could not answer.
-    _finish(const PipeClosure(PipeClosureCause.closedByOwner));
+    _retiring = true;
+    _discardPending();
+    final acknowledged = await _releaseOnce();
+    _finish(
+      acknowledged
+          ? _ownerClosure ?? const PipeClosure(PipeClosureCause.closedByOwner)
+          : const PipeClosure(
+              PipeClosureCause.ioFailure,
+              'release_unconfirmed',
+            ),
+    );
   }
 }

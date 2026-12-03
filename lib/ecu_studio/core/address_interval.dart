@@ -13,13 +13,11 @@ final class AddressInterval implements Comparable<AddressInterval> {
   final int length;
 
   AddressInterval({required this.start, required this.length}) {
-    if (start < 0 || start > maxAddress) {
-      throw ArgumentError.value(start, 'start', 'Out of 32-bit range.');
-    }
+    _checkStart(start);
     if (length <= 0) {
       throw ArgumentError.value(length, 'length', 'Must be positive.');
     }
-    if (start + length > maxAddress + 1) {
+    if (length > 0x100000000 - start) {
       throw ArgumentError.value(
         length,
         'length',
@@ -28,8 +26,19 @@ final class AddressInterval implements Comparable<AddressInterval> {
     }
   }
 
-  factory AddressInterval.fromBounds(int start, int endExclusive) =>
-      AddressInterval(start: start, length: endExclusive - start);
+  factory AddressInterval.fromBounds(int start, int endExclusive) {
+    _checkStart(start);
+    if (endExclusive <= start || endExclusive > 0x100000000) {
+      throw ArgumentError.value(endExclusive, 'endExclusive');
+    }
+    return AddressInterval(start: start, length: endExclusive - start);
+  }
+
+  static void _checkStart(int start) {
+    if (start < 0 || start > maxAddress) {
+      throw ArgumentError.value(start, 'start', 'Out of 32-bit range.');
+    }
+  }
 
   /// First address past the interval.
   int get end => start + length;

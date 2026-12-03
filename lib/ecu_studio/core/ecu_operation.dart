@@ -26,7 +26,10 @@ enum EcuStudioOperation {
   benchProgram('bench_program', OperationRisk.program),
 
   /// Erase/write/verify on a vehicle (#145).
-  liveProgram('live_program', OperationRisk.program);
+  liveProgram('live_program', OperationRisk.program),
+
+  simulatedBackup('simulated_backup', OperationRisk.display),
+  simulatedProgram('simulated_program', OperationRisk.display);
 
   const EcuStudioOperation(this.stableId, this.risk);
 
@@ -38,8 +41,13 @@ enum EcuStudioOperation {
   /// Studio does not define a second risk scale.
   final OperationRisk risk;
 
+  bool get isSimulated => this == simulatedBackup || this == simulatedProgram;
+
+  static Iterable<EcuStudioOperation> get realOperations =>
+      values.where((op) => !op.isSimulated);
+
   /// Whether the operation puts bytes on a vehicle bus.
-  bool get touchesWire => this != offlineEdit;
+  bool get touchesWire => this != offlineEdit && !isSimulated;
 
   /// Whether the operation can change ECU flash contents.
   bool get writesFlash => this == benchProgram || this == liveProgram;

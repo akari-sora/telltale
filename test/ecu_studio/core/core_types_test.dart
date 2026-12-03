@@ -1,3 +1,5 @@
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/diagnostics/availability.dart';
 import 'package:torque_obd/ecu_studio/core/address_interval.dart';
@@ -19,6 +21,25 @@ void main() {
       );
       // The last byte of the address space is addressable.
       expect(AddressInterval(start: 0xFFFFFFFF, length: 1).end, 0x100000000);
+    });
+
+    test('rejects signed overflow before interval arithmetic', () {
+      expect(
+        () => AddressInterval(start: 1, length: 0x7fffffffffffffff),
+        throwsArgumentError,
+      );
+      expect(
+        () => AddressInterval.fromBounds(1, -0x7fffffffffffffff - 1),
+        throwsArgumentError,
+      );
+      expect(
+        () => AddressInterval.fromJson({
+          'start': 1,
+          'length': 0x7fffffffffffffff,
+        }),
+        throwsFormatException,
+      );
+      expect(AddressInterval.fromBounds(0, 0x100000000).length, 0x100000000);
     });
 
     test('end is exclusive', () {
@@ -109,6 +130,8 @@ void main() {
         EcuStudioOperation.offlineEdit: 'offline_edit',
         EcuStudioOperation.benchProgram: 'bench_program',
         EcuStudioOperation.liveProgram: 'live_program',
+        EcuStudioOperation.simulatedBackup: 'simulated_backup',
+        EcuStudioOperation.simulatedProgram: 'simulated_program',
       };
       expect(EcuStudioOperation.values.toSet(), expected.keys.toSet());
       for (final entry in expected.entries) {
@@ -131,14 +154,15 @@ void main() {
     });
 
     test('only the two programming operations write flash', () {
-      expect(
-        EcuStudioOperation.values.where((op) => op.writesFlash).toSet(),
-        {EcuStudioOperation.benchProgram, EcuStudioOperation.liveProgram},
-      );
-      expect(
-        EcuStudioOperation.values.where((op) => !op.touchesWire).toSet(),
-        {EcuStudioOperation.offlineEdit},
-      );
+      expect(EcuStudioOperation.values.where((op) => op.writesFlash).toSet(), {
+        EcuStudioOperation.benchProgram,
+        EcuStudioOperation.liveProgram,
+      });
+      expect(EcuStudioOperation.values.where((op) => !op.touchesWire).toSet(), {
+        EcuStudioOperation.offlineEdit,
+        EcuStudioOperation.simulatedBackup,
+        EcuStudioOperation.simulatedProgram,
+      });
     });
   });
 }

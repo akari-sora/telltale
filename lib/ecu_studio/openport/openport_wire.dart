@@ -40,8 +40,7 @@ abstract final class OpenPortChannel {
 
   /// CAN-shaped channels always carry a timestamp after the status byte; the
   /// K-line shaped ones (3, 4, 7, 8, 9) only on a bare START or END frame.
-  static bool isCanShaped(int channel) =>
-      channel == can || channel == iso15765;
+  static bool isCanShaped(int channel) => channel == can || channel == iso15765;
 
   static bool isKnown(int channel) => channel >= lowest && channel <= highest;
 }
@@ -160,20 +159,19 @@ final class OpenPortAsciiReply extends OpenPortInbound {
     List<int> fields = const [],
     List<int> trailing = const [],
     this.text,
-  })  : fields = List.unmodifiable(fields),
-        trailing = List.unmodifiable(trailing);
+  }) : fields = List.unmodifiable(fields),
+       trailing = List.unmodifiable(trailing);
 
-  /// The echoed command number: the last trailing token.
-  ///
-  /// The wire cannot tell an `are` detail from a number when one token
-  /// trails, and an unnumbered `arf` / `arg` ends in 0. That is why this
-  /// driver's own numbers start at 256 and are matched exactly: a detail, a
-  /// zero or a key byte can then never be taken for one.
-  int? get sequence => trailing.isEmpty ? null : trailing.last;
+  /// A lone error tail could equally be an echoed detail. Keep it in
+  /// [trailing] and never use it as proof that a write was rejected.
+  int? get sequence =>
+      trailing.isEmpty ||
+          (kind == OpenPortReplyKind.error && trailing.length == 1)
+      ? null
+      : trailing.last;
 
   /// The J2534 return code of an `are` line.
-  int? get errorCode =>
-      kind == OpenPortReplyKind.error ? fields.first : null;
+  int? get errorCode => kind == OpenPortReplyKind.error ? fields.first : null;
 
   /// Whether the stream position is unknown after this line.
   bool get losesSync => kind == OpenPortReplyKind.rawTailUnsupported;
@@ -258,6 +256,9 @@ enum OpenPortJunkReason {
 
   /// The stream ended inside a message.
   truncatedAtEnd,
+
+  /// Bytes after a raw-tail reply. The parser has stopped interpreting.
+  afterSyncLoss,
 }
 
 /// A run of discarded bytes.
@@ -280,7 +281,18 @@ final class OpenPortJunk extends OpenPortInbound {
   String toString() => 'OpenPortJunk($byteCount, $reason)';
 }
 
-enum _ParserState { idle, sawA, sawAr, frameLength, frameBody, line, lineCr }
+enum _ParserState {
+  idle,
+  sawA,
+  sawAr,
+  frameLength,
+  frameBody,
+  line,
+  lineCr,
+  stopped,
+}
+
+typedef _Sink = void Function(OpenPortInbound event);
 
 /// Incremental parser for the device-to-host stream.
 ///
@@ -311,11 +323,11 @@ final class OpenPortWireParser {
   OpenPortJunkReason? _junkReason;
 
   OpenPortWireParser({this.maxLineLength = 128, this.maxJunkRun = 4096})
-      : _buffer = Uint8List(
-          maxLineLength + 2 > 4 + maxFrameBodyLength
-              ? maxLineLength + 2
-              : 4 + maxFrameBodyLength,
-        ) {
+    : _buffer = Uint8List(
+        maxLineLength + 2 > 4 + maxFrameBodyLength
+            ? maxLineLength + 2
+            : 4 + maxFrameBodyLength,
+      ) {
     if (maxLineLength < 8 || maxLineLength > 1024) {
       throw RangeError.range(maxLineLength, 8, 1024, 'maxLineLength');
     }
@@ -334,22 +346,42 @@ final class OpenPortWireParser {
   /// the chunk boundary fell.
   List<OpenPortInbound> add(Uint8List chunk) {
     final out = <OpenPortInbound>[];
-    for (var i = 0; i < chunk.length; i++) {
-      _step(chunk[i], out);
-    }
+    addTo(chunk, out.add);
     return out;
+  }
+
+  /// Feeds [chunk] and hands each completed event to [sink] as soon as it is
+  /// complete, without collecting the chunk's events first. A consumer that
+  /// stops caring (a session that just failed) therefore never has a backlog
+  /// built for it.
+  void addTo(Uint8List chunk, void Function(OpenPortInbound event) sink) {
+    for (var i = 0; i < chunk.length; i++) {
+      _step(chunk[i], sink);
+    }
+  }
+
+  /// Whether a raw-tail reply stopped the parser. Nothing is interpreted
+  /// until [reset].
+  bool get isStopped => _state == _ParserState.stopped;
+
+  /// Returns to idle and forgets everything held. The caller asserts that the
+  /// next byte fed is the start of a message.
+  void reset() {
+    _reset();
+    _junkCount = 0;
+    _junkReason = null;
   }
 
   /// Declares the end of the stream: a message still incomplete is reported
   /// as [OpenPortJunkReason.truncatedAtEnd] and the parser returns to idle.
   List<OpenPortInbound> finish() {
     final out = <OpenPortInbound>[];
-    if (_state != _ParserState.idle) {
+    if (_state != _ParserState.idle && _state != _ParserState.stopped) {
       final held = _length;
       _reset();
-      _junk(held, OpenPortJunkReason.truncatedAtEnd, out);
+      _junk(held, OpenPortJunkReason.truncatedAtEnd, out.add);
     }
-    _flushJunk(out);
+    _flushJunk(out.add);
     return out;
   }
 
@@ -364,7 +396,7 @@ final class OpenPortWireParser {
     _length += 1;
   }
 
-  void _junk(int count, OpenPortJunkReason reason, List<OpenPortInbound> out) {
+  void _junk(int count, OpenPortJunkReason reason, _Sink out) {
     if (_junkReason != null && _junkReason != reason) _flushJunk(out);
     _junkReason = reason;
     for (var i = 0; i < count; i++) {
@@ -377,18 +409,18 @@ final class OpenPortWireParser {
     if (_junkCount == 0) _junkReason = null;
   }
 
-  void _flushJunk(List<OpenPortInbound> out) {
+  void _flushJunk(_Sink out) {
     final reason = _junkReason;
     if (reason != null && _junkCount > 0) {
-      out.add(OpenPortJunk(_junkCount, reason));
+      out(OpenPortJunk(_junkCount, reason));
     }
     _junkCount = 0;
     _junkReason = null;
   }
 
-  void _emit(OpenPortInbound event, List<OpenPortInbound> out) {
+  void _emit(OpenPortInbound event, _Sink out) {
     _flushJunk(out);
-    out.add(event);
+    out(event);
   }
 
   static bool _isDigit(int byte) => byte >= 0x30 && byte <= 0x39;
@@ -413,8 +445,10 @@ final class OpenPortWireParser {
     }
   }
 
-  void _step(int byte, List<OpenPortInbound> out) {
+  void _step(int byte, _Sink out) {
     switch (_state) {
+      case _ParserState.stopped:
+        _junk(1, OpenPortJunkReason.afterSyncLoss, out);
       case _ParserState.idle:
         if (byte == _a) {
           _push(byte);
@@ -485,11 +519,39 @@ final class OpenPortWireParser {
         if (byte == _lf) {
           final lineLength = _length - 1;
           final reply = _parseLine(lineLength);
-          _reset();
           if (reply == null) {
-            _junk(lineLength + 2, OpenPortJunkReason.malformedReply, out);
+            // Not consumed whole: a real reply may be fused to the end of a
+            // line that lost its own terminator, so the text is rescanned.
+            _push(byte);
+            // Preserve one malformed event if there is no other header.
+            var boundary = 2;
+            while (boundary + 2 < _length &&
+                !(_buffer[boundary] == _a &&
+                    _buffer[boundary + 1] == _r &&
+                    (_isReplyVerb(_buffer[boundary + 2]) ||
+                        _isDigit(_buffer[boundary + 2])))) {
+              boundary++;
+            }
+            if (boundary + 2 < _length) {
+              final suffix = Uint8List.fromList(
+                _buffer.sublist(boundary, _length),
+              );
+              _reset();
+              _junk(boundary, OpenPortJunkReason.malformedReply, out);
+              for (final b in suffix) {
+                _step(b, out);
+              }
+            } else {
+              final count = _length;
+              _reset();
+              _junk(count, OpenPortJunkReason.malformedReply, out);
+            }
           } else {
+            _reset();
             _emit(reply, out);
+            // The bytes after a raw-tail line are payload of unknown length.
+            // Reading them as messages would invent events.
+            if (reply.losesSync) _state = _ParserState.stopped;
           }
         } else {
           _push(byte);
@@ -502,7 +564,7 @@ final class OpenPortWireParser {
   /// rest, because a real message may start inside what looked like a line
   /// (a reply cut short, then a frame). Each call discards two bytes, so the
   /// rescan terminates.
-  void _rejectLine(OpenPortJunkReason reason, List<OpenPortInbound> out) {
+  void _rejectLine(OpenPortJunkReason reason, _Sink out) {
     final rest = Uint8List.fromList(Uint8List.sublistView(_buffer, 2, _length));
     _reset();
     _junk(2, reason, out);
@@ -525,7 +587,8 @@ final class OpenPortWireParser {
     int? timestamp;
     var payloadStart = 5;
     if (hasTimestamp) {
-      timestamp = (_buffer[5] << 24) |
+      timestamp =
+          (_buffer[5] << 24) |
           (_buffer[6] << 16) |
           (_buffer[7] << 8) |
           _buffer[8];
@@ -628,15 +691,17 @@ final class OpenPortWireParser {
         fixed = 1;
         maxTrailing = 1;
       case 'w':
+        // Two key bytes, then the optional number (PROTOCOL.md section 3).
         kind = OpenPortReplyKind.kLineInitResult;
-        fixed = 0;
-        maxTrailing = 8;
+        fixed = 2;
+        maxTrailing = 1;
       default:
         return null;
     }
     if (tokens.length < fixed || tokens.length > fixed + maxTrailing) {
       return null;
     }
+    if (verb == 'w' && (tokens[0] > 0xFF || tokens[1] > 0xFF)) return null;
     return OpenPortAsciiReply(
       kind: kind,
       verb: verb,
@@ -701,7 +766,8 @@ final class OpenPortCommand {
   static const int minSequence = 256;
   static const int maxSequence = 65535;
 
-  /// Largest `att` payload: four id bytes and a 4095-byte ISO-TP message.
+  /// Normal-addressing ISO 15765 payload limit, including the four-byte ID.
+  /// Extended addressing contributes one additional address byte.
   static const int maxTransmitPayload = 4099;
 
   /// Pins that answer `atr`; every other pin answers `are 19`
@@ -726,8 +792,8 @@ final class OpenPortCommand {
     this.sequence,
     String arguments, [
     List<int>? payload,
-  ])  : lineLength = 3 + arguments.length + 2,
-        bytes = _assemble(verb, arguments, payload);
+  ]) : lineLength = 3 + arguments.length + 2,
+       bytes = _assemble(verb, arguments, payload);
 
   static Uint8List _assemble(
     OpenPortVerb verb,
@@ -801,35 +867,34 @@ final class OpenPortCommand {
 
   /// `atz`: resets the cable.
   factory OpenPortCommand.reset({required int sequence}) => OpenPortCommand._(
-        OpenPortVerb.reset,
-        sequence,
-        ' ${_sequence(sequence)}',
-      );
+    OpenPortVerb.reset,
+    sequence,
+    ' ${_sequence(sequence)}',
+  );
 
   /// `ato<ch> <flags> <baud> 0`. The cable ignores the fourth field.
   factory OpenPortCommand.openChannel({
     required int channel,
     required int connectFlags,
     required int baudRate,
+    int bookkeeping = 0,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.openChannel,
-        sequence,
-        '${_channel(channel)} ${_u32(connectFlags, 'connectFlags')} '
-        '${_u32(baudRate, 'baudRate')} 0 ${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.openChannel,
+    sequence,
+    '${_channel(channel)} ${_u32(connectFlags, 'connectFlags')} '
+    '${_u32(baudRate, 'baudRate')} ${_u32(bookkeeping, 'bookkeeping')} ${_sequence(sequence)}',
+  );
 
   /// `atc<ch>`.
   factory OpenPortCommand.closeChannel({
     required int channel,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.closeChannel,
-        sequence,
-        '${_channel(channel)} ${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.closeChannel,
+    sequence,
+    '${_channel(channel)} ${_sequence(sequence)}',
+  );
 
   /// `atf<ch> <type> <txflags> <len>` followed by mask, pattern and, for a
   /// flow-control filter, the flow-control message. `<len>` is the length of
@@ -874,37 +939,34 @@ final class OpenPortCommand {
     required int channel,
     required int filterId,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.removeFilter,
-        sequence,
-        '${_channel(channel)} ${_u32(filterId, 'filterId')} '
-        '${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.removeFilter,
+    sequence,
+    '${_channel(channel)} ${_u32(filterId, 'filterId')} '
+    '${_sequence(sequence)}',
+  );
 
   /// `atk<ch> -1`: removes every filter of the channel.
   factory OpenPortCommand.removeAllFilters({
     required int channel,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.removeFilter,
-        sequence,
-        '${_channel(channel)} -1 ${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.removeFilter,
+    sequence,
+    '${_channel(channel)} -1 ${_sequence(sequence)}',
+  );
 
   /// `atg<ch> <param>`.
   factory OpenPortCommand.getConfig({
     required int channel,
     required int parameter,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.getConfig,
-        sequence,
-        '${_channel(channel)} ${_u32(parameter, 'parameter')} '
-        '${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.getConfig,
+    sequence,
+    '${_channel(channel)} ${_u32(parameter, 'parameter')} '
+    '${_sequence(sequence)}',
+  );
 
   /// `ats<ch> <param> <value>`.
   factory OpenPortCommand.setConfig({
@@ -912,13 +974,12 @@ final class OpenPortCommand {
     required int parameter,
     required int value,
     required int sequence,
-  }) =>
-      OpenPortCommand._(
-        OpenPortVerb.setConfig,
-        sequence,
-        '${_channel(channel)} ${_u32(parameter, 'parameter')} '
-        '${_u32(value, 'value')} ${_sequence(sequence)}',
-      );
+  }) => OpenPortCommand._(
+    OpenPortVerb.setConfig,
+    sequence,
+    '${_channel(channel)} ${_u32(parameter, 'parameter')} '
+    '${_u32(value, 'value')} ${_sequence(sequence)}',
+  );
 
   /// `att<ch> <len> <txflags> <budget_us>` followed by the message.
   ///
@@ -933,13 +994,24 @@ final class OpenPortCommand {
     required List<int> payload,
     required int sequence,
   }) {
-    if (payload.isEmpty || payload.length > maxTransmitPayload) {
-      throw RangeError.range(
-        payload.length,
-        1,
-        maxTransmitPayload,
-        'payload.length',
-      );
+    // bisak/openport-j2534 src/op_j2534.c:529-547: raw CAN includes the
+    // four-byte id; ISO 15765 adds an address byte when flag 0x80 is set.
+    // For the offline K-line encoder, retain its existing nonempty bound.
+    final int least;
+    final int most;
+    if (channel == OpenPortChannel.iso15765) {
+      final extended = (txFlags & 0x80) != 0;
+      least = extended ? 5 : 4;
+      most = extended ? 4100 : maxTransmitPayload;
+    } else if (channel == OpenPortChannel.can) {
+      least = 4;
+      most = 12;
+    } else {
+      least = 1;
+      most = maxTransmitPayload;
+    }
+    if (payload.length < least || payload.length > most) {
+      throw RangeError.range(payload.length, least, most, 'payload.length');
     }
     if (budgetMicros < 1 || budgetMicros > 0xFFFFFFFF) {
       throw RangeError.range(budgetMicros, 1, 0xFFFFFFFF, 'budgetMicros');
@@ -971,18 +1043,49 @@ final class OpenPortCommand {
 }
 
 /// Hands out command numbers in 256..65535, wrapping back to 256.
+///
+/// A number whose command was never answered stays withheld: its reply may
+/// still be in the cable or in a USB buffer, and if the number were handed
+/// out again that old reply would complete the new command (PROTOCOL.md
+/// section 9.2).
 final class OpenPortSequencer {
+  /// Finite number space. Exhaustion fails closed until a reply is drained.
+  static const int maxUnresolved = 65280;
+
   int _next;
+  final Set<int> _unresolved = <int>{};
 
   OpenPortSequencer({int first = OpenPortCommand.minSequence})
-      : _next = OpenPortCommand._sequence(first);
+    : _next = OpenPortCommand._sequence(first);
 
-  /// Returns the next number and advances.
+  /// Numbers currently withheld.
+  int get unresolvedCount => _unresolved.length;
+
+  bool isUnresolved(int sequence) => _unresolved.contains(sequence);
+
+  static int _after(int value) => value == OpenPortCommand.maxSequence
+      ? OpenPortCommand.minSequence
+      : value + 1;
+
+  /// Returns the next number that is not withheld, and advances.
   int next() {
-    final value = _next;
-    _next = value == OpenPortCommand.maxSequence
-        ? OpenPortCommand.minSequence
-        : value + 1;
+    if (_unresolved.length == maxUnresolved) {
+      throw StateError('openport_sequence_exhausted');
+    }
+    var value = _next;
+    while (_unresolved.contains(value)) {
+      value = _after(value);
+    }
+    _next = _after(value);
     return value;
   }
+
+  /// Withholds [sequence]: its command went out and nothing answered it.
+  void markUnresolved(int sequence) {
+    OpenPortCommand._sequence(sequence);
+    _unresolved.add(sequence);
+  }
+
+  /// Releases [sequence]: its late reply has now been seen and dropped.
+  void resolve(int sequence) => _unresolved.remove(sequence);
 }

@@ -20,13 +20,12 @@ OpenPortMessageFrame _frame(
   int status,
   int? timestamp,
   List<int> payload,
-) =>
-    OpenPortMessageFrame(
-      channel: channel,
-      status: OpenPortFrameStatus(status),
-      timestampMicros: timestamp,
-      payload: Uint8List.fromList(payload),
-    );
+) => OpenPortMessageFrame(
+  channel: channel,
+  status: OpenPortFrameStatus(status),
+  timestampMicros: timestamp,
+  payload: Uint8List.fromList(payload),
+);
 
 OpenPortAsciiReply _reply(
   OpenPortReplyKind kind,
@@ -35,16 +34,15 @@ OpenPortAsciiReply _reply(
   List<int> fields = const [],
   List<int> trailing = const [],
   String? text,
-}) =>
-    OpenPortAsciiReply(
-      kind: kind,
-      verb: line[2],
-      rawLine: line,
-      channel: channel,
-      fields: fields,
-      trailing: trailing,
-      text: text,
-    );
+}) => OpenPortAsciiReply(
+  kind: kind,
+  verb: line[2],
+  rawLine: line,
+  channel: channel,
+  fields: fields,
+  trailing: trailing,
+  text: text,
+);
 
 List<OpenPortInbound> _parse(Iterable<List<int>> chunks) {
   final parser = OpenPortWireParser();
@@ -81,13 +79,23 @@ void _expectUnderEveryFragmentation(
 
 /// How many stream bytes an event accounts for.
 int _span(OpenPortInbound event) => switch (event) {
-      OpenPortAsciiReply() => event.rawLine.length + 2,
-      OpenPortMessageFrame() =>
-        5 + (event.timestampMicros == null ? 0 : 4) + event.payload.length,
-      OpenPortJunk() => event.byteCount,
-    };
+  OpenPortAsciiReply() => event.rawLine.length + 2,
+  OpenPortMessageFrame() =>
+    5 + (event.timestampMicros == null ? 0 : 4) + event.payload.length,
+  OpenPortJunk() => event.byteCount,
+};
 
 void main() {
+  test('K-line command encoding preserves its existing bounded payload', () {
+    final command = OpenPortCommand.transmit(
+      channel: 3,
+      txFlags: 0,
+      budgetMicros: 50000,
+      payload: [0x01],
+      sequence: 311,
+    );
+    expect(command.bytes, [...ascii('att3 1 0 50000 311\r\n'), 1]);
+  });
   group('binary frames', () {
     test('the frame captured from a real cable', () {
       // test_frames.c lines 8-27, also PROTOCOL section 7.1 and corpus
@@ -114,7 +122,10 @@ void main() {
       const extended = OpenPortFrameStatus(0x04);
       const wide = OpenPortFrameStatus(0x02);
       const bit01 = OpenPortFrameStatus(0x01);
-      expect([start.isStart, start.isEnd, start.isLoopback], [true, false, false]);
+      expect(
+        [start.isStart, start.isEnd, start.isLoopback],
+        [true, false, false],
+      );
       expect([end.isStart, end.isEnd, end.isLoopback], [false, true, false]);
       expect(loopback.isLoopback, isTrue);
       expect(loopback.isTransmitIndication, isFalse);
@@ -131,19 +142,16 @@ void main() {
       expect([a0.isStart, a0.isLoopback, a0.isEnd], [true, true, false]);
       expect([s60.isEnd, s60.isLoopback, s60.isStart], [true, true, false]);
       const plain = OpenPortFrameStatus(0x00);
-      expect(
-        [
-          plain.isStart,
-          plain.isEnd,
-          plain.isLoopback,
-          plain.isTransmitIndication,
-          plain.is29BitId,
-          plain.isExtendedAddressing,
-          plain.hasUnknownBit08,
-          plain.hasUnassignedBit01,
-        ],
-        everyElement(isFalse),
-      );
+      expect([
+        plain.isStart,
+        plain.isEnd,
+        plain.isLoopback,
+        plain.isTransmitIndication,
+        plain.is29BitId,
+        plain.isExtendedAddressing,
+        plain.hasUnknownBit08,
+        plain.hasUnassignedBit01,
+      ], everyElement(isFalse));
     });
 
     test('every proper prefix of a frame yields nothing until the end', () {
@@ -457,9 +465,8 @@ void main() {
           OpenPortReplyKind.kLineInitResult,
           'arw3 8 8',
           channel: 3,
-          trailing: [8, 8],
+          fields: [8, 8],
         ),
-        'arw3': _reply(OpenPortReplyKind.kLineInitResult, 'arw3', channel: 3),
         'ary3 2': _reply(OpenPortReplyKind.rawTailUnsupported, 'ary3 2'),
         'ary4 0 77': _reply(OpenPortReplyKind.rawTailUnsupported, 'ary4 0 77'),
         'arp 5 4': _reply(OpenPortReplyKind.rawTailUnsupported, 'arp 5 4'),
@@ -470,17 +477,51 @@ void main() {
       expect(cases['aro 2']!.sequence, 2);
       expect(cases['aro']!.sequence, isNull);
       expect(cases['are 1 9']!.errorCode, 1);
-      expect(cases['are 1 9']!.sequence, 9);
+      expect(cases['are 1 9']!.sequence, isNull);
+      expect(cases['arw3 8 8']!.sequence, isNull);
       expect(cases['arr 16 108 3']!.errorCode, isNull);
       expect(cases['ary3 2']!.losesSync, isTrue);
       expect(cases['arp 5 4']!.losesSync, isTrue);
       expect(cases['aro 2']!.losesSync, isFalse);
     });
 
+    test(
+      'a truncated numeric line preserves the complete reply fused to it',
+      () {
+        _expectUnderEveryFragmentation(ascii('arr 16 7aro 303\r\n'), [
+          const OpenPortJunk(8, OpenPortJunkReason.malformedReply),
+          _reply(OpenPortReplyKind.ok, 'aro 303', trailing: [303]),
+        ]);
+      },
+    );
+
+    test(
+      'raw-tail bytes stay opaque through finish until an explicit reset',
+      () {
+        final parser = OpenPortWireParser();
+        parser.add(ascii('arp 5 9\r\n'));
+        expect(parser.isStopped, isTrue);
+        expect(parser.add(ascii('aro 400\r\n')), isEmpty);
+        expect(parser.finish(), [
+          const OpenPortJunk(9, OpenPortJunkReason.afterSyncLoss),
+        ]);
+        expect(parser.isStopped, isTrue);
+        parser.reset();
+        expect(parser.add(ascii('aro 401\r\n')), [
+          _reply(OpenPortReplyKind.ok, 'aro 401', trailing: [401]),
+        ]);
+      },
+    );
+
     test('reply examples of test_proto.c', () {
       // test_proto.c lines 68-141.
       _expectUnderEveryFragmentation(ascii('are 10 6\r\n'), [
-        _reply(OpenPortReplyKind.error, 'are 10 6', fields: [10], trailing: [6]),
+        _reply(
+          OpenPortReplyKind.error,
+          'are 10 6',
+          fields: [10],
+          trailing: [6],
+        ),
       ]);
       _expectUnderEveryFragmentation(ascii('are 5 100 7\r\n'), [
         _reply(
@@ -491,7 +532,11 @@ void main() {
         ),
       ]);
       _expectUnderEveryFragmentation(ascii('arr 16 12480\r\n'), [
-        _reply(OpenPortReplyKind.pinVoltage, 'arr 16 12480', fields: [16, 12480]),
+        _reply(
+          OpenPortReplyKind.pinVoltage,
+          'arr 16 12480',
+          fields: [16, 12480],
+        ),
       ]);
       _expectUnderEveryFragmentation(ascii('arg6 1 500000 0\r\n'), [
         _reply(
@@ -535,8 +580,7 @@ void main() {
       ]);
       _expectUnderEveryFragmentation(bytes, [
         _reply(OpenPortReplyKind.rawTailUnsupported, 'ary3 2'),
-        const OpenPortJunk(2, OpenPortJunkReason.noise),
-        _reply(OpenPortReplyKind.ok, 'aro'),
+        const OpenPortJunk(7, OpenPortJunkReason.afterSyncLoss),
       ]);
     });
 
@@ -547,7 +591,7 @@ void main() {
           OpenPortReplyKind.kLineInitResult,
           'arw3 8 8',
           channel: 3,
-          trailing: [8, 8],
+          fields: [8, 8],
         ),
         _reply(OpenPortReplyKind.ok, 'aro'),
       ]);
@@ -586,7 +630,12 @@ void main() {
 
     test('err_detail.bin', () {
       _expectUnderEveryFragmentation(hex('61 72 65 20 31 30 20 36 0d 0a'), [
-        _reply(OpenPortReplyKind.error, 'are 10 6', fields: [10], trailing: [6]),
+        _reply(
+          OpenPortReplyKind.error,
+          'are 10 6',
+          fields: [10],
+          trailing: [6],
+        ),
       ]);
     });
 
@@ -607,8 +656,10 @@ void main() {
       // bytes: too short to hold a CAN id. The codec reports both as they
       // are; the adapter rejects the second (see the adapter tests).
       _expectUnderEveryFragmentation(
-        hex('61 72 36 09 80 00 00 20 00 00 00 07 e8 '
-            '61 72 36 07 40 00 00 20 02 cc dd'),
+        hex(
+          '61 72 36 09 80 00 00 20 00 00 00 07 e8 '
+          '61 72 36 07 40 00 00 20 02 cc dd',
+        ),
         [
           _frame(6, 0x80, 0x2000, [0x00, 0x00, 0x07, 0xE8]),
           _frame(6, 0x40, 0x2002, [0xCC, 0xDD]),
@@ -645,9 +696,11 @@ void main() {
 
     test('info.bin', () {
       _expectUnderEveryFragmentation(
-        hex('61 72 69 20 6d 61 69 6e 20 63 6f 64 65 20 76 65 '
-            '72 73 69 6f 6e 20 3a 20 31 2e 31 37 2e 34 38 37 '
-            '37 0d 0a'),
+        hex(
+          '61 72 69 20 6d 61 69 6e 20 63 6f 64 65 20 76 65 '
+          '72 73 69 6f 6e 20 3a 20 31 2e 31 37 2e 34 38 37 '
+          '37 0d 0a',
+        ),
         [
           _reply(
             OpenPortReplyKind.info,
@@ -660,14 +713,17 @@ void main() {
 
     test('init_arw.bin', () {
       _expectUnderEveryFragmentation(
-        hex('61 72 77 33 20 38 35 20 38 20 37 0d 0a 61 72 6f '
-            '20 38 0d 0a'),
+        hex(
+          '61 72 77 33 20 38 35 20 38 20 37 0d 0a 61 72 6f '
+          '20 38 0d 0a',
+        ),
         [
           _reply(
             OpenPortReplyKind.kLineInitResult,
             'arw3 85 8 7',
             channel: 3,
-            trailing: [85, 8, 7],
+            fields: [85, 8],
+            trailing: [7],
           ),
           _reply(OpenPortReplyKind.ok, 'aro 8', trailing: [8]),
         ],
@@ -725,9 +781,10 @@ void main() {
 
     test('no boundary at all is all junk', () {
       // test_frames.c lines 258-262.
-      _expectUnderEveryFragmentation([1, 2, 3, 4, 5], [
-        const OpenPortJunk(5, OpenPortJunkReason.noise),
-      ]);
+      _expectUnderEveryFragmentation(
+        [1, 2, 3, 4, 5],
+        [const OpenPortJunk(5, OpenPortJunkReason.noise)],
+      );
     });
 
     test('lines that are not replies', () {
@@ -781,10 +838,7 @@ void main() {
 
     test('a channel digit no cable uses does not open a frame', () {
       // "ar1" then what would have been a 5-byte body, then a real reply.
-      final bytes = cat([
-        hex('61 72 31 05 40 00 00 00 01'),
-        ascii('aro\r\n'),
-      ]);
+      final bytes = cat([hex('61 72 31 05 40 00 00 00 01'), ascii('aro\r\n')]);
       _expectUnderEveryFragmentation(bytes, [
         const OpenPortJunk(2, OpenPortJunkReason.unknownChannel),
         const OpenPortJunk(7, OpenPortJunkReason.noise),
@@ -808,9 +862,7 @@ void main() {
     });
 
     test('CR without LF breaks the line and resynchronises', () {
-      final bytes = cat([
-        ascii('aro\rXaro 302\r\n'),
-      ]);
+      final bytes = cat([ascii('aro\rXaro 302\r\n')]);
       _expectUnderEveryFragmentation(bytes, [
         const OpenPortJunk(2, OpenPortJunkReason.malformedReply),
         const OpenPortJunk(3, OpenPortJunkReason.noise),
@@ -857,10 +909,7 @@ void main() {
       // "ar" is dropped and the other 15 line bytes and the CR LF are noise.
       final overCap = OpenPortWireParser(maxLineLength: 16);
       expect(
-        [
-          ...overCap.add(ascii('ari 8901234567890\r\n')),
-          ...overCap.finish(),
-        ],
+        [...overCap.add(ascii('ari 8901234567890\r\n')), ...overCap.finish()],
         [
           const OpenPortJunk(2, OpenPortJunkReason.lineTooLong),
           const OpenPortJunk(17, OpenPortJunkReason.noise),
@@ -886,7 +935,9 @@ void main() {
         const OpenPortJunk(8, OpenPortJunkReason.noise),
         const OpenPortJunk(8, OpenPortJunkReason.noise),
       ]);
-      expect(parser.finish(), [const OpenPortJunk(4, OpenPortJunkReason.noise)]);
+      expect(parser.finish(), [
+        const OpenPortJunk(4, OpenPortJunkReason.noise),
+      ]);
     });
 
     test('a truncated line at the end of the stream is junk', () {
@@ -906,6 +957,36 @@ void main() {
       expect(() => OpenPortWireParser(maxLineLength: 1025), throwsRangeError);
       expect(() => OpenPortWireParser(maxJunkRun: 0), throwsRangeError);
     });
+
+    test(
+      'seeded mixtures preserve independently specified events in order',
+      () {
+        for (var seed = 0; seed < 150; seed++) {
+          final random = Random(seed);
+          final bytes = <int>[];
+          final expected = <OpenPortInbound>[];
+          for (var i = 0; i < 40; i++) {
+            final n = random.nextInt(6) + 1;
+            bytes.addAll(List.filled(n, 0xFF));
+            expected.add(OpenPortJunk(n, OpenPortJunkReason.noise));
+            if (random.nextBool()) {
+              bytes.addAll(ascii('aro 300\r\n'));
+              expected.add(
+                _reply(OpenPortReplyKind.ok, 'aro 300', trailing: [300]),
+              );
+            } else {
+              bytes.addAll(hex('61 72 36 09 10 19 50 b8 0c 00 00 07 e0'));
+              expected.add(_frame(6, 0x10, 0x1950B80C, [0, 0, 7, 0xE0]));
+            }
+          }
+          expect(
+            _parse(fragment(bytes, random)),
+            expected,
+            reason: 'seed $seed',
+          );
+        }
+      },
+    );
 
     test('random streams: bounded buffer, every byte accounted for once', () {
       // Valid messages mixed with garbage and with truncated copies of
@@ -955,11 +1036,71 @@ void main() {
     });
   });
 
+  test('an error with one trailing integer preserves both interpretations', () {
+    final reply =
+        _parse([ascii('are 10 258\r\n')]).single as OpenPortAsciiReply;
+    expect(reply.trailing, [258]);
+    expect(reply.sequence, isNull);
+    final numbered =
+        _parse([ascii('are 10 6 258\r\n')]).single as OpenPortAsciiReply;
+    expect(numbered.sequence, 258);
+  });
+
+  test('J2534 Figure 42 uses four or five ISO address bytes', () {
+    OpenPortCommand command(int flags, int size) => OpenPortCommand.transmit(
+      channel: 6,
+      txFlags: flags,
+      budgetMicros: 1000000,
+      payload: List.filled(size, 0),
+      sequence: 301,
+    );
+    // bisak src/op_j2534.c:542: raw CAN includes the four-byte identifier
+    // and can carry zero through eight data bytes.
+    OpenPortCommand rawCan(int size) => OpenPortCommand.transmit(
+      channel: 5,
+      txFlags: 0,
+      budgetMicros: 50000,
+      payload: List.filled(size, 0),
+      sequence: 320,
+    );
+    expect(() => rawCan(3), throwsRangeError);
+    expect(rawCan(4).bytes, [...ascii('att5 4 0 50000 320\r\n'), 0, 0, 0, 0]);
+    expect(rawCan(12).bytes, [
+      ...ascii('att5 12 0 50000 320\r\n'),
+      ...List<int>.filled(12, 0),
+    ]);
+    expect(() => rawCan(13), throwsRangeError);
+    expect(command(0x40, 4).bytes.length, greaterThan(4));
+    expect(() => command(0xC0, 4), throwsRangeError);
+    expect(command(0xC0, 4100).bytes.length, greaterThan(4100));
+    expect(() => command(0xC0, 4101), throwsRangeError);
+    expect(() => command(0x40, 4100), throwsRangeError);
+  });
+
   group('commands', () {
     test('what the vendor DLL sends, byte for byte', () {
       // PROTOCOL section 4, "What Tactrix's DLL sends". The DLL's numbers
       // there are 2..14; this driver's numbers start at 256, so each
       // expectation below carries the listed number plus 1000.
+      expect(
+        OpenPortCommand.openChannel(
+          channel: 4,
+          connectFlags: 0,
+          baudRate: 10400,
+          sequence: 1003,
+        ).bytes,
+        ascii('ato4 0 10400 0 1003\r\n'),
+      );
+      expect(
+        OpenPortCommand.openChannel(
+          channel: 3,
+          connectFlags: 0,
+          baudRate: 10400,
+          bookkeeping: 3,
+          sequence: 1007,
+        ).bytes,
+        ascii('ato3 0 10400 3 1007\r\n'),
+      );
       expect(OpenPortCommand.lineFlushPreamble(), hex('0d 0a 0d 0a'));
       expect(OpenPortCommand.identify().bytes, ascii('ati\r\n'));
       expect(
@@ -1022,10 +1163,7 @@ void main() {
           payload: [0x00, 0x00, 0x07, 0xDF, 0x01, 0x00],
           sequence: 1008,
         ).bytes,
-        cat([
-          ascii('att6 6 64 1000000 1008\r\n'),
-          hex('00 00 07 df 01 00'),
-        ]),
+        cat([ascii('att6 6 64 1000000 1008\r\n'), hex('00 00 07 df 01 00')]),
       );
       // "att6 153 64 5000000 9 + payload".
       final long = [0x00, 0x00, 0x07, 0xE0, ...pattern(149)];
@@ -1040,15 +1178,21 @@ void main() {
         cat([ascii('att6 153 64 5000000 1009\r\n'), long]),
       );
       expect(
-        OpenPortCommand.removeFilter(channel: 6, filterId: 0, sequence: 1011)
-            .bytes,
+        OpenPortCommand.removeFilter(
+          channel: 6,
+          filterId: 0,
+          sequence: 1011,
+        ).bytes,
         ascii('atk6 0 1011\r\n'),
       );
       expect(
         OpenPortCommand.closeChannel(channel: 6, sequence: 1012).bytes,
         ascii('atc6 1012\r\n'),
       );
-      expect(OpenPortCommand.reset(sequence: 1013).bytes, ascii('atz 1013\r\n'));
+      expect(
+        OpenPortCommand.reset(sequence: 1013).bytes,
+        ascii('atz 1013\r\n'),
+      );
     });
 
     test('encoder examples of test_proto.c, numbered', () {
@@ -1064,7 +1208,11 @@ void main() {
         ascii('ato5 256 250000 0 256\r\n'),
       );
       expect(
-        OpenPortCommand.getConfig(channel: 6, parameter: 1, sequence: 256).bytes,
+        OpenPortCommand.getConfig(
+          channel: 6,
+          parameter: 1,
+          sequence: 256,
+        ).bytes,
         ascii('atg6 1 256\r\n'),
       );
       expect(
@@ -1097,77 +1245,69 @@ void main() {
       // One command per builder. The switch is exhaustive over the verb
       // enum, so a new verb cannot be added without appearing here.
       List<OpenPortCommand> build(OpenPortVerb verb) => switch (verb) {
-            OpenPortVerb.identify => [OpenPortCommand.identify()],
-            OpenPortVerb.closeAllChannels => [
-                OpenPortCommand.closeAllChannels(sequence: 300),
-              ],
-            OpenPortVerb.reset => [OpenPortCommand.reset(sequence: 300)],
-            OpenPortVerb.openChannel => [
-                OpenPortCommand.openChannel(
-                  channel: 6,
-                  connectFlags: 0,
-                  baudRate: 500000,
-                  sequence: 300,
-                ),
-              ],
-            OpenPortVerb.closeChannel => [
-                OpenPortCommand.closeChannel(channel: 6, sequence: 300),
-              ],
-            OpenPortVerb.installFilter => [
-                OpenPortCommand.installFilter(
-                  channel: 6,
-                  type: OpenPortFilterType.flowControl,
-                  txFlags: 0x40,
-                  mask: [0xFF, 0xFF, 0xFF, 0xFF],
-                  pattern: [0, 0, 7, 0xE8],
-                  flowControl: [0, 0, 7, 0xE0],
-                  sequence: 300,
-                ),
-                OpenPortCommand.installFilter(
-                  channel: 5,
-                  type: OpenPortFilterType.pass,
-                  txFlags: 0,
-                  mask: [0, 0, 0, 0],
-                  pattern: [0, 0, 0, 0],
-                  sequence: 300,
-                ),
-              ],
-            OpenPortVerb.removeFilter => [
-                OpenPortCommand.removeFilter(
-                  channel: 6,
-                  filterId: 0,
-                  sequence: 300,
-                ),
-                OpenPortCommand.removeAllFilters(channel: 6, sequence: 300),
-              ],
-            OpenPortVerb.getConfig => [
-                OpenPortCommand.getConfig(
-                  channel: 6,
-                  parameter: 1,
-                  sequence: 300,
-                ),
-              ],
-            OpenPortVerb.setConfig => [
-                OpenPortCommand.setConfig(
-                  channel: 6,
-                  parameter: 30,
-                  value: 0,
-                  sequence: 300,
-                ),
-              ],
-            OpenPortVerb.transmit => [
-                OpenPortCommand.transmit(
-                  channel: 6,
-                  txFlags: 0x40,
-                  budgetMicros: 1000000,
-                  payload: [0, 0, 7, 0xDF, 1, 0],
-                  sequence: 300,
-                ),
-              ],
-            OpenPortVerb.readPin => [
-                OpenPortCommand.readPin(pin: 16, sequence: 300),
-              ],
-          };
+        OpenPortVerb.identify => [OpenPortCommand.identify()],
+        OpenPortVerb.closeAllChannels => [
+          OpenPortCommand.closeAllChannels(sequence: 300),
+        ],
+        OpenPortVerb.reset => [OpenPortCommand.reset(sequence: 300)],
+        OpenPortVerb.openChannel => [
+          OpenPortCommand.openChannel(
+            channel: 6,
+            connectFlags: 0,
+            baudRate: 500000,
+            sequence: 300,
+          ),
+        ],
+        OpenPortVerb.closeChannel => [
+          OpenPortCommand.closeChannel(channel: 6, sequence: 300),
+        ],
+        OpenPortVerb.installFilter => [
+          OpenPortCommand.installFilter(
+            channel: 6,
+            type: OpenPortFilterType.flowControl,
+            txFlags: 0x40,
+            mask: [0xFF, 0xFF, 0xFF, 0xFF],
+            pattern: [0, 0, 7, 0xE8],
+            flowControl: [0, 0, 7, 0xE0],
+            sequence: 300,
+          ),
+          OpenPortCommand.installFilter(
+            channel: 5,
+            type: OpenPortFilterType.pass,
+            txFlags: 0,
+            mask: [0, 0, 0, 0],
+            pattern: [0, 0, 0, 0],
+            sequence: 300,
+          ),
+        ],
+        OpenPortVerb.removeFilter => [
+          OpenPortCommand.removeFilter(channel: 6, filterId: 0, sequence: 300),
+          OpenPortCommand.removeAllFilters(channel: 6, sequence: 300),
+        ],
+        OpenPortVerb.getConfig => [
+          OpenPortCommand.getConfig(channel: 6, parameter: 1, sequence: 300),
+        ],
+        OpenPortVerb.setConfig => [
+          OpenPortCommand.setConfig(
+            channel: 6,
+            parameter: 30,
+            value: 0,
+            sequence: 300,
+          ),
+        ],
+        OpenPortVerb.transmit => [
+          OpenPortCommand.transmit(
+            channel: 6,
+            txFlags: 0x40,
+            budgetMicros: 1000000,
+            payload: [0, 0, 7, 0xDF, 1, 0],
+            sequence: 300,
+          ),
+        ],
+        OpenPortVerb.readPin => [
+          OpenPortCommand.readPin(pin: 16, sequence: 300),
+        ],
+      };
 
       // The allowlist of the work packet, typed here independently.
       const allowed = {'i', 'a', 'z', 'o', 'c', 'f', 'k', 'g', 's', 't', 'r'};
@@ -1315,24 +1455,20 @@ void main() {
         List<int> mask = const [0xFF, 0xFF, 0xFF, 0xFF],
         List<int> pattern = const [0, 0, 7, 0xE8],
         List<int>? flowControl = const [0, 0, 7, 0xE0],
-      }) =>
-          OpenPortCommand.installFilter(
-            channel: 6,
-            type: type,
-            txFlags: 0x40,
-            mask: mask,
-            pattern: pattern,
-            flowControl: flowControl,
-            sequence: 300,
-          );
+      }) => OpenPortCommand.installFilter(
+        channel: 6,
+        type: type,
+        txFlags: 0x40,
+        mask: mask,
+        pattern: pattern,
+        flowControl: flowControl,
+        sequence: 300,
+      );
       expect(filter().line, 'atf6 3 64 4 300');
       expect(() => filter(pattern: const [0, 0, 7]), throwsArgumentError);
       expect(() => filter(flowControl: const [0, 0, 7]), throwsArgumentError);
       expect(() => filter(flowControl: null), throwsArgumentError);
-      expect(
-        () => filter(type: OpenPortFilterType.pass),
-        throwsArgumentError,
-      );
+      expect(() => filter(type: OpenPortFilterType.pass), throwsArgumentError);
       expect(() => filter(mask: const [], pattern: const []), throwsRangeError);
       expect(
         () => filter(
