@@ -26,7 +26,7 @@ Every control line starts with the run token. Commands:
   ADB wake | ADB home | ADB home_return <ms> | ADB screen_cycle <ms>
   ADB force_stop_relaunch <ms>   replies first, then force-stops the rig app,
                                  waits <ms> and starts it from the launcher
-  UI pick <file> | UI save <file>
+  UI pick <file> | UI save <file> | UI save-over <existing file>
                  drive the system file dialog the app just opened
                  (com.google.android.documentsui): go to Downloads >
                  telltale-dev1, then choose <file> or press Save there
@@ -170,6 +170,14 @@ class Screen:
                                    if a.get("package") == DOCS and a.get("clickable") == "true"
                                    and a.get("text", "").strip().lower() in ("select", "open")),
                                   None)
+        # The positive button of a dialog DocumentsUI shows over itself (the
+        # overwrite confirmation). Matched by its text: the save bar's own
+        # button also carries android:id/button1 on this phone.
+        self.confirm_button = next((_upper(a.get("bounds")) for a in nodes
+                                    if a.get("package") == DOCS
+                                    and a.get("clickable") == "true"
+                                    and a.get("text", "").strip().lower()
+                                    in ("ok", "overwrite", "replace", "yes")), None)
 
     @property
     def in_folder(self):
@@ -646,6 +654,49 @@ class Service:
                 if not await self._wait_docs(False, 20):
                     return f"ERR the dialog stayed open after Save (name field {field!r})"
                 return f"OK saved name_field={field} matches={field == name} steps={step + 1}"
+            elif screen.in_folder and action == "save-over":
+                # Choose an existing file as the destination, as a user who
+                # taps it in the list does; accept the overwrite prompt.
+                if name not in screen.titles:
+                    await asyncio.sleep(1.0)
+                    continue
+                # An entry under the save bar or the navigation bar is not
+                # tapped: once such a tap reached the Recents button. Scroll
+                # the list up first.
+                bar = screen.save_button[1] - 120 if screen.save_button else 1900
+                if screen.titles[name][1] >= bar:
+                    await self.adb.run("input swipe 540 1500 540 800 400")
+                    await asyncio.sleep(1.0)
+                    continue
+                with suppress(RuntimeError, asyncio.TimeoutError):
+                    await self.screenshot(f"dialog-save-over-{name}")
+                await self._tap(screen.titles[name], f"existing file {name}")
+                prompt = "none"
+                for _ in range(12):
+                    await asyncio.sleep(0.8)
+                    try:
+                        if not await self._docs_focused():
+                            _, focus = await self.adb.run(
+                                "dumpsys window | grep -c 'mCurrentFocus=.*telltale.rig'")
+                            back = focus.split()[-1:] == ["1"]
+                            if not back:
+                                return (f"ERR the dialog closed but the app is not in "
+                                        f"front after choosing {name}")
+                            return (f"OK replaced-target {name} prompt={prompt} "
+                                    f"steps={step + 1}")
+                        again = await self._screen()
+                    except (RuntimeError, asyncio.TimeoutError) as error:
+                        self.events("ui_retry", reason=str(error))
+                        continue
+                    if again.confirm_button:
+                        with suppress(RuntimeError, asyncio.TimeoutError):
+                            await self.screenshot(f"dialog-overwrite-{name}")
+                        prompt = "confirmed"
+                        await self._tap(again.confirm_button, "overwrite OK")
+                    elif again.save_button and again.name_field == name and prompt == "none":
+                        prompt = "save-pressed"
+                        await self._tap(again.save_button, "Save over")
+                return f"ERR the dialog stayed open after choosing {name} prompt={prompt}"
             elif screen.in_downloads and FOLDER in screen.titles:
                 await self._tap(screen.titles[FOLDER], f"folder {FOLDER}")
             elif screen.show_roots:
@@ -706,8 +757,14 @@ class Service:
             name = _safe_name(words[1])
             if not await self._exists(f"{SHARED_DIR}/{name}"):
                 return "OK missing"
-            _, data = await self._adb_bytes("exec-out", "cat", f"{SHARED_DIR}/{name}")
-            return f"OK bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()}"
+            # A USB reset makes adb fail with no output: never hash that.
+            for _ in range(3):
+                rc, data = await self._adb_bytes("exec-out", "cat", f"{SHARED_DIR}/{name}")
+                if rc == 0:
+                    return f"OK bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()}"
+                self.events("adb_retry", command="shared-sha", rc=rc)
+                await asyncio.sleep(2)
+            return f"ERR adb failed reading {name} (rc={rc})"
         if sub == "app-ls" and len(words) == 2 and words[1] in APP_DIRS:
             _, out = await self.adb.run(f"run-as {PACKAGE} ls -1 {APP_DIRS[words[1]]} 2>&1")
             names = [w for w in out.split() if SAFE_NAME.fullmatch(w)]
@@ -749,7 +806,7 @@ class Service:
         head = words[0] if words else ""
         if head == "PING":
             return "OK pong"
-        if head == "UI" and len(words) == 3 and words[1] in ("pick", "save"):
+        if head == "UI" and len(words) == 3 and words[1] in ("pick", "save", "save-over"):
             reply = await self.ui(words[1], words[2])
             self.last_ui = f"{words[1]} {words[2]} -> {reply}"
             return reply

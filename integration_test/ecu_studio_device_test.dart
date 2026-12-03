@@ -139,6 +139,8 @@ void main() {
             await run.scenarioFour();
           case 's4r2':
             await run.scenarioFourRoundTwo();
+          case 's4r3':
+            await run.scenarioFourRoundThree();
           case 's5':
             await run.scenarioFive();
           case 's6':
@@ -153,6 +155,12 @@ void main() {
             await run.scenarioSixBRelaunch();
           case 's6b-relaunch2':
             await run.scenarioSixBRelaunchTwo();
+          case 's6c':
+            await run.scenarioSixC();
+          case 's7demo':
+            await run.scenarioSevenDemo();
+          case 's7wifi':
+            await run.scenarioSevenWifi();
           default:
             run.fail('unknown phase $phase');
         }
@@ -1870,6 +1878,270 @@ final class _Run {
     await host.must('MODE clean');
   }
 
+  /// Round 3: the 5 s reply reservation (OpenPortAdapter.replyLifetime),
+  /// entered on purpose: the same service again straight after a silent
+  /// read, after a mid-answer loss, and in a logger run.
+  Future<void> scenarioFourRoundThree() async {
+    await openHub(expectEnabled: true);
+    await shot('00-hub');
+
+    // P1 case: the link dies in the middle of 7E8's calibration-id answer.
+    await host.must('MODE chaos 34 close 3');
+    final cut = await connectAndRead('midanswer-close');
+    final cutEnd = DateTime.now();
+    await host.log('s4r3 $cut');
+    final cutStat = await host.send('STAT');
+    await check(
+      's4r3_midanswer_close_injected_once',
+      _statInt(cutStat, 'proxy_faults') == 1,
+      cutStat,
+    );
+    await check(
+      's4r3_midanswer_close_not_hung_not_complete',
+      !cut.hung && !cut.identityComplete,
+      '$cut',
+    );
+    await reveal(hubScreen, key('ecu_studio_identity'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final cutFailure = identity.failure;
+    final cutText = cutFailure == null
+        ? null
+        : studioIdentityFailureText(l, cutFailure);
+    await check(
+      's4r3_midanswer_close_panel_says_interrupted',
+      cutFailure == StudioIdentityFailure.readFailed &&
+          cutText != null &&
+          find.text(cutText).evaluate().isNotEmpty,
+      'failure=${cutFailure?.name} text=$cutText',
+    );
+    await shot('01-midanswer-close-identity');
+    await closeIfOpen();
+    // The same service as soon as a user can: the cut closed the link, so
+    // this is a new connection (and the proxy would cut every new one at
+    // frame 3, hence the clean simulator).
+    await host.must('MODE clean');
+    final again = await connectAndRead('reread-after-midanswer-close');
+    final againGap = DateTime.now().difference(cutEnd).inMilliseconds;
+    await host.log('s4r3 $again msAfterLoss=$againGap');
+    await check(
+      's4r3_after_midanswer_loss_complete_only_after_5s',
+      !again.hung && (againGap > 5000 || !again.identityComplete),
+      'gap=${againGap}ms complete=${again.identityComplete}',
+    );
+    await reveal(hubScreen, key('ecu_studio_identity'));
+    await shot('02-reread-after-midanswer-close');
+    await closeIfOpen();
+
+    // A silent responder (7E8's only answer to 09 00 is withheld), then the
+    // same service again at once, inside the 5 s.
+    await host.must('MODE chaos 41 drop 1');
+    final silent = await connectAndRead('silent-09-00');
+    final silentEnd = DateTime.now();
+    final soon = _Outcome('silent-reread-in-window');
+    await readIdentityInto(soon);
+    final soonGap = DateTime.now().difference(silentEnd).inMilliseconds;
+    await host.log('s4r3 $silent');
+    await host.log('s4r3 $soon msAfterSilentRead=$soonGap');
+    await check(
+      's4r3_silent_read_incomplete',
+      !silent.hung && !silent.identityComplete,
+      '$silent',
+    );
+    // 09 00 is a functional request: the link cannot withhold it from one
+    // responder, so it is sent and a reply in the window is credited to no
+    // one (uncertain reply); a physical request is held back instead
+    // (temporarily refused). Either way: never fresh, never complete.
+    final inWindow = soon.identity?.snapshot?.interruption;
+    await check(
+      's4r3_reread_in_window_not_fresh_not_complete',
+      !soon.hung &&
+          !soon.identityComplete &&
+          (inWindow == IdentityReadInterruption.temporarilyRefused ||
+              inWindow == IdentityReadInterruption.uncertainReply),
+      'gap=${soonGap}ms interruption=${inWindow?.name} $soon',
+    );
+    await reveal(hubScreen, key('ecu_studio_identity'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final why = inWindow == IdentityReadInterruption.uncertainReply
+        ? l.ecuStudioHubUncertainReply
+        : l.ecuStudioHubTemporarilyRefused;
+    await check(
+      's4r3_panel_says_why',
+      find.text(why).evaluate().isNotEmpty,
+      why,
+    );
+    // An unplaced reply leaves no per-field verdict by design (r11 row 1).
+    if (inWindow != IdentityReadInterruption.uncertainReply) {
+      await expectHonestFields(soon, 's4r3_in_window');
+    }
+    final logging = identity.eligibility(EcuStudioOperation.enhancedLogging);
+    await check(
+      's4r3_logger_not_offered_in_window',
+      !logging.allowed,
+      logging.blockers.map((b) => b.name).join(','),
+    );
+    await shot('03-in-window-identity');
+    await reveal(hubScreen, key('ecu_studio_operations'));
+    await shot('04-in-window-operations');
+    // Once the 5 s have passed, the same session reads everything again.
+    final rest = 6000 - DateTime.now().difference(silentEnd).inMilliseconds;
+    if (rest > 0) await Future<void>.delayed(Duration(milliseconds: rest));
+    final later = _Outcome('silent-reread-after-window');
+    await readIdentityInto(later);
+    await host.log(
+      's4r3 $later '
+      'msAfterSilentRead=${DateTime.now().difference(silentEnd).inMilliseconds}',
+    );
+    await expectCleanIdentity(later, 's4r3_after_window');
+    await reveal(hubScreen, key('ecu_studio_identity'));
+    await shot('05-after-window');
+    await closeIfOpen();
+
+    await loggerWindow(25);
+    await closeIfOpen();
+    await host.must('MODE clean');
+  }
+
+  /// A logger run in which the proxy withholds ECU answer [frame] of the
+  /// connection (an SSM read answer, after the five identity answers and
+  /// the logger's own connect): the same service is held back for 5 s.
+  Future<void> loggerWindow(int frame) async {
+    await host.must('MODE chaos 41 drop $frame');
+    final opened = await connectAndRead('logger-window-session');
+    await host.log('s4r3 logger session $opened');
+    await expectCleanIdentity(opened, 's4r3_logger_session');
+    await tapIn(hubScreen, valueKey(EcuStudioRoutes.logger), 'logger tool');
+    expect(
+      await until(() => loggerScreen.evaluate().isNotEmpty),
+      isTrue,
+      reason: 'the logger did not open',
+    );
+    await tapOpeningDialog(
+      loggerScreen,
+      key('ecu_studio_logger_import'),
+      'import a logger definition',
+    );
+    final picked = await throughSystemDialog('UI pick $_loggerDefinitionFile');
+    await host.log('s4r3 logger definition $picked');
+    await until(() {
+      final state = container.read(ecuStudioLoggerDefinitionProvider);
+      return !state.loading && (state.loaded != null || state.issue != null);
+    });
+    await tapIn(
+      loggerScreen,
+      key('ecu_studio_logger_connect'),
+      'connect for logging',
+    );
+    await until(
+      () => loggerEcu.isReady || loggerEcu.failure != null,
+      timeout: const Duration(seconds: 30),
+    );
+    await tapIn(
+      loggerScreen,
+      key('ecu_studio_logger_choose'),
+      'choose parameters',
+    );
+    for (final id in const ['SIMWORD', 'SIMTEMP']) {
+      await until(
+        () => key('ecu_studio_logger_pick_$id').evaluate().isNotEmpty,
+      );
+      await tester.tap(key('ecu_studio_logger_pick_$id'));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await tester.tap(key('ecu_studio_logger_list_close'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await until(
+      () => key('ecu_studio_logger_list_close').evaluate().isEmpty,
+    );
+    await tapIn(loggerScreen, key('ecu_studio_logger_start'), 'start');
+    final running = await until(
+      () => loggerRun.phase == LoggerRunPhase.running,
+      timeout: const Duration(seconds: 20),
+    );
+    await check(
+      's4r3_logger_run_started',
+      running,
+      'phase=${loggerRun.phase.name} failure=${loggerRun.startFailure} '
+      'blockers=${loggerRun.eligibilityBlockers}',
+    );
+    await until(
+      () => key('ecu_studio_logger_value_SIMWORD').evaluate().isNotEmpty,
+      timeout: const Duration(seconds: 10),
+    );
+    await reveal(loggerScreen, key('ecu_studio_logger_run'));
+    // The samples' own times decide; the screen is read alongside.
+    final watch = Stopwatch()..start();
+    final timeline = <String>[];
+    int? lastSequence;
+    String? lastState;
+    int? lostAt;
+    int? okAgainAt;
+    String? shownInWindow;
+    while (running && watch.elapsed < const Duration(seconds: 20)) {
+      await tester.pump(const Duration(milliseconds: 80));
+      final sample = loggerRun.latest;
+      if (sample == null || sample.sequence == lastSequence) continue;
+      lastSequence = sample.sequence;
+      final word = sample.values['SIMWORD']?.status;
+      final temp = sample.values['SIMTEMP']?.status;
+      final ms = sample.timestampMicros ~/ 1000;
+      final state = '${word?.name}/${temp?.name}';
+      final ok = word == SsmValueStatus.ok && temp == SsmValueStatus.ok;
+      if (state != lastState) {
+        timeline.add(
+          '#${sample.sequence}@${ms}ms $state '
+          '"${textOfKey('ecu_studio_logger_value_SIMWORD')}|'
+          '${textOfKey('ecu_studio_logger_value_SIMTEMP')}"',
+        );
+        lastState = state;
+      }
+      if (lostAt == null && !ok) {
+        lostAt = ms;
+        await tester.pump(const Duration(milliseconds: 200));
+        shownInWindow =
+            '${textOfKey('ecu_studio_logger_value_SIMWORD')}|'
+            '${textOfKey('ecu_studio_logger_value_SIMTEMP')}';
+        await shot('06-logger-in-window');
+      } else if (lostAt != null && okAgainAt == null && ok) {
+        okAgainAt = ms;
+      }
+      if (okAgainAt != null && watch.elapsed > const Duration(seconds: 2) &&
+          ms - okAgainAt > 1500) {
+        break;
+      }
+    }
+    await host.log(
+      's4r3 logger lostAt=$lostAt okAgainAt=$okAgainAt '
+      'shownInWindow="$shownInWindow" timeline=${timeline.join(' ; ')}',
+    );
+    await check(
+      's4r3_logger_lost_answer_seen',
+      lostAt != null,
+      timeline.join(' ; '),
+    );
+    await check(
+      's4r3_logger_nothing_fresh_within_5s_of_the_loss',
+      lostAt != null && okAgainAt != null && okAgainAt - lostAt >= 4500,
+      'lostAt=${lostAt}ms okAgainAt=${okAgainAt}ms',
+    );
+    await check(
+      's4r3_logger_normal_after_the_window',
+      okAgainAt != null && okAgainAt - lostAt! < 9000,
+      'lostAt=${lostAt}ms okAgainAt=${okAgainAt}ms',
+    );
+    await shot('07-logger-after-window');
+    await tapIn(loggerScreen, key('ecu_studio_logger_stop'), 'stop');
+    await until(
+      () => loggerRun.phase != LoggerRunPhase.running,
+      timeout: const Duration(seconds: 20),
+    );
+    await host.log('s4r3 logger stopped phase=${loggerRun.phase.name}');
+    await host.log('s4r3 logger wire ${await host.send('STAT')}');
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await until(() => hubScreen.evaluate().isNotEmpty);
+  }
+
   // ---------------------------------------------------------------------
   // Scenario 5
 
@@ -2113,6 +2385,58 @@ final class _Run {
       verdict.contains('verdict=PASS'),
       verdict,
     );
+    // V1 (round 3): "Save a copy" of the image onto an existing, non-empty
+    // document: the copy saved a moment ago. The app must refuse and leave
+    // that document as it was (hashed on the host).
+    final beforeOver = await host.send('FILE shared-sha $imageName');
+    await reveal(reviewPage, panel);
+    final overRow = exportRow(panel, imageName);
+    if (overRow != null) {
+      await tapOpeningDialog(
+        reviewPage,
+        find.descendant(
+          of: panel,
+          matching: key('ecu_studio_export_save_$overRow'),
+        ),
+        'Save a copy onto an existing file',
+      );
+      final over = await throughSystemDialog('UI save-over $imageName');
+      await host.log('s5 v1 dialog $over');
+      await check(
+        's5_v1_dialog_handed_over_the_existing_document',
+        over.startsWith('OK replaced-target'),
+        over,
+      );
+      final settled = await until(() {
+        final state = romFiles();
+        return state != null &&
+            !state.working &&
+            state.subject == imageName &&
+            state.outcome != null;
+      }, timeout: const Duration(seconds: 40));
+      final outcome = romFiles()?.outcome;
+      await reveal(reviewPage, panel);
+      final text = outcome == null
+          ? null
+          : ecuStudioExportFileOutcomeText(l, outcome, imageName);
+      await host.log('s5 v1 outcome=${outcome?.name} text=$text');
+      await check(
+        's5_v1_app_refuses_a_document_that_holds_data',
+        settled &&
+            outcome?.name == 'copyExists' &&
+            text != null &&
+            find.text(text).evaluate().isNotEmpty,
+        'outcome=${outcome?.name} text=$text',
+      );
+      await shot('v1-outcome');
+      final afterOver = await host.send('FILE shared-sha $imageName');
+      await check(
+        's5_v1_existing_document_unchanged',
+        replyField(afterOver, 'sha256') == replyField(beforeOver, 'sha256') &&
+            replyField(afterOver, 'bytes') == replyField(beforeOver, 'bytes'),
+        '$beforeOver -> $afterOver',
+      );
+    }
     final after = await host.send('FILE shared-sha $_romImageFile');
     await check(
       's5_opened_file_unchanged',
@@ -2631,8 +2955,9 @@ final class _Run {
   /// soon as the run shows [target]; null when it never did.
   Future<ProgrammingState?> startProgramUntil(
     String label,
-    ProgrammingState target,
-  ) async {
+    ProgrammingState target, {
+    int delayMs = 0,
+  }) async {
     await simTap('preflight_program');
     await consentAndPrepare(label);
     await tester.tap(key('ecu_studio_sim_start'));
@@ -2643,6 +2968,10 @@ final class _Run {
       timeout: const Duration(seconds: 30),
       step: const Duration(milliseconds: 2),
     );
+    if (reached && delayMs > 0 && sim.displayState == target) {
+      // Blocks are written after the phase line and its 300 ms pacing.
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+    }
     return reached && sim.displayState == target ? target : null;
   }
 
@@ -2718,8 +3047,10 @@ final class _Run {
   Future<bool> pauseOnce(
     String label,
     String adbAction,
-    ProgrammingState target,
-  ) async {
+    ProgrammingState target, {
+    int delayMs = 0,
+    int minBlocks = 0,
+  }) async {
     final watch = Stopwatch()..start();
     final events = <String>[];
     ProgrammingState? atBackground;
@@ -2747,13 +3078,14 @@ final class _Run {
       },
     );
     try {
-      final trigger = await startProgramUntil(label, target);
+      final trigger = await startProgramUntil(label, target, delayMs: delayMs);
       if (trigger == null) {
         await host.log('s6b $label never showed ${target.name}: ${simSummary()}');
         await until(() => !sim.running, timeout: const Duration(seconds: 90));
         return false;
       }
       final atTrigger = modelCounters();
+      final writesAtTrigger = sim.oracle?.counters.writes ?? 0;
       final reply = await host.send('ADB $adbAction at=${trigger.name}');
       await host.log(
         's6b $label trigger=${trigger.name} reply=$reply '
@@ -2767,10 +3099,13 @@ final class _Run {
       );
       final ended = resumed &&
           await until(() => !sim.running, timeout: const Duration(seconds: 90));
-      final landed = atBackground == target;
+      final blocks = (sim.oracle?.counters.writes ?? 0) - writesAtTrigger;
+      final landed =
+          atBackground == target && (minBlocks == 0 || blocks >= minBlocks);
       final journalLength = sim.journal.length;
       await host.log(
-        's6b $label landed=$landed atBackground=${atBackground?.name} '
+        's6b $label landed=$landed delayMs=$delayMs blocksWritten=$blocks '
+        'atBackground=${atBackground?.name} '
         'resumed=$resumed ended=$ended atResume=${stateAtResume?.name}/'
         'running=$runningAtResume/calls=$callsAtResume '
         'lifecycle=${events.join(',')} ${simSummary()} ${journalTail()} '
@@ -2845,16 +3180,54 @@ final class _Run {
   Future<void> pauseUntilLanded(
     String label,
     String adbAction,
-    ProgrammingState target,
-  ) async {
-    for (var attempt = 1; attempt <= 3; attempt++) {
+    ProgrammingState target, {
+    List<int> delays = const [0, 0, 0],
+    int minBlocks = 0,
+  }) async {
+    for (var attempt = 1; attempt <= delays.length; attempt++) {
       await settleAfterPause('$label-$attempt');
       await prepareSimulator();
       await runBackup();
-      if (await pauseOnce(label, adbAction, target)) return;
+      if (await pauseOnce(
+        label,
+        adbAction,
+        target,
+        delayMs: delays[attempt - 1],
+        minBlocks: minBlocks,
+      )) {
+        return;
+      }
       await host.log('s6b $label attempt $attempt missed ${target.name}');
     }
-    fail('s6b $label never landed in ${target.name} in 3 attempts');
+    fail('s6b $label never landed in ${target.name} in ${delays.length} attempts');
+  }
+
+  /// Round 3: Home while the run writes, after at least one block; then the
+  /// relaunch phases of round 2b (archive path, then the recipe path).
+  Future<void> scenarioSixC() async {
+    await openSimulator();
+    await host.log('s6c opened ${simSummary()}');
+    await shot('00-simulator');
+    await pauseUntilLanded(
+      'home-writing-blocks',
+      'home_return 4000',
+      ProgrammingState.writing,
+      delays: const [700, 1100, 450, 900],
+      minBlocks: 1,
+    );
+    await host.log('s6c before force-stop ${simSummary()} ${journalTail()}');
+    await shot('01-before-force-stop');
+    await host.send(
+      'RESULT s6c-before-force-stop ${failures.isEmpty ? 'PASS' : 'FAIL'} '
+      'checks=$checks failures=${failures.join(' | ')}',
+    );
+    await host.must('PHASE s6b-relaunch');
+    await host.send(
+      'ADB force_stop_relaunch 4000 at=${sim.sessionState?.name}',
+    );
+    debugPrint('DEV1 s6c force-stop requested ${simSummary()}');
+    await Future<void>.delayed(const Duration(seconds: 30));
+    fail('s6c the process was still alive 30 s after the force-stop request');
   }
 
   Future<void> scenarioSixB() async {
@@ -2964,9 +3337,12 @@ final class _Run {
     );
     await reveal(simScreen, key('ecu_studio_sim_result_state'));
     await shot('04-observed');
+    // Round 2b found no recipe after a pause stop (P5): the way out is
+    // "Archive simulated history". Either way one must be offered.
+    await host.log('s6b-relaunch recipeOffered=${sim.canApplyRecipe}');
     await check(
-      's6b_relaunch_simulated_recipe_offered',
-      sim.canApplyRecipe,
+      's6b_relaunch_way_out_offered',
+      sim.canApplyRecipe || sim.archiveBoundary != null,
       recoveryText(),
     );
     var headlineSeen = false;
@@ -3071,5 +3447,97 @@ final class _Run {
       'headline=$headline',
     );
     await shot('08-headline');
+  }
+
+  // ---------------------------------------------------------------------
+  // Scenario 7 (round 3): the existing Demo and Wi-Fi ELM paths with ECU
+  // Studio switched on (consent given by s1 on this install). The app is
+  // started without clearing its preferences, unlike the existing rig
+  // tests, whose startCleanRigApp switches ECU Studio off.
+
+  Future<void> sevenStart() async {
+    await startRigAppPreservingState(tester);
+    final on = container.read(ecuStudioAccessProvider);
+    await check('s7_ecu_studio_switched_on', on, 'access=$on');
+    await shot('00-connect');
+  }
+
+  /// The rig helpers' requireDashboard looks for the zh-Hant label (their
+  /// startCleanRigApp sets that locale); this app keeps its own locale.
+  Future<void> sevenDashboard() async {
+    final reached = await until(
+      () => find.text(l.navDashboard).evaluate().isNotEmpty,
+      timeout: const Duration(seconds: 90),
+    );
+    expect(reached, isTrue, reason: 'the app never reached the dashboard');
+  }
+
+  Future<void> scenarioSevenDemo() async {
+    await sevenStart();
+    final header = await revealText(tester, l.connectTransportDemoTitle);
+    await tester.tap(header);
+    await tester.pump(const Duration(milliseconds: 500));
+    final launch = await revealText(tester, l.connectDemoStart);
+    await tester.tap(launch);
+    await tester.pump();
+    await sevenDashboard();
+    await requireLivePolling(tester);
+    await check('s7_demo_dashboard_live', true);
+    await shot('01-demo-live');
+    pauseApp(tester);
+    await tester.pump(const Duration(seconds: 1));
+    resumeApp(tester);
+    await requireLivePolling(
+      tester,
+      timeout: const Duration(seconds: 20),
+      reason: 'Demo polling did not recover after resume',
+    );
+    await check('s7_demo_live_again_after_pause', true);
+    await shot('02-demo-after-resume');
+  }
+
+  Future<void> scenarioSevenWifi() async {
+    await sevenStart();
+    final header = await revealText(tester, l.connectTransportWifiTitle);
+    await tester.tap(header);
+    await tester.pump(const Duration(milliseconds: 500));
+    Finder field(String label) => find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.labelText == label,
+      description: 'TextField labelled "$label"',
+    );
+    final hostField = field(l.connectWifiHostLabel);
+    final portField = field(l.connectWifiPortLabel);
+    await tester.scrollUntilVisible(
+      hostField,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(tester.element(hostField), alignment: 0.5);
+    await tester.pump(const Duration(milliseconds: 300));
+    // Ircama ELM327-emulator on the simulator host's loopback 35000, through ssh -R and
+    // adb reverse (as in round 1).
+    await tester.enterText(hostField, '127.0.0.1');
+    await tester.enterText(portField, '35000');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await revealText(tester, l.connectConnect);
+    final connect = find.widgetWithText(FilledButton, l.connectConnect);
+    expect(connect, findsOneWidget);
+    await tester.tap(connect);
+    await tester.pump();
+    await sevenDashboard();
+    await requireLivePolling(tester);
+    await check('s7_wifi_elm_dashboard_live', true);
+    await shot('01-wifi-live');
+    pauseApp(tester);
+    await tester.pump(const Duration(seconds: 1));
+    resumeApp(tester);
+    await requireLivePolling(
+      tester,
+      timeout: const Duration(seconds: 20),
+      reason: 'Wi-Fi ELM polling did not recover after resume',
+    );
+    await check('s7_wifi_elm_live_again_after_pause', true);
+    await shot('02-wifi-after-resume');
   }
 }
