@@ -1,31 +1,33 @@
-/// Decoding calibration tables out of an image and encoding edits back into
-/// byte patches. Offline only: nothing here talks to an ECU.
-///
-/// Reading rules established from the upstream readers:
-///
-///  * Cell order. The cell at column `x`, row `y` is cell number
-///    `y * sizeX + x`: rows are stored one after another, each row running
-///    along the X axis. RomRaider@9ee89f86
-///    `src/main/java/com/romraider/maps/Table3D.java:186-212` (outer loop
-///    over the Y size, inner over the X size, one cell per step) and
-///    FastECU@7361fafc `calibration_maps.cpp:467-485` (`yPos = i / xSize`)
-///    agree. That holds only without `swapxy`/`flipx`/`flipy`, and a table
-///    carrying those is not viewable in the first place.
-///  * Integer cells are sign-extended or not according to the storage type
-///    (RomRaider@9ee89f86 `xml/RomAttributeParser.java:133-178`).
-///  * A value typed by the user goes through the definition's inverse
-///    expression and is rounded with Java's `Math.round`, i.e. half-way
-///    cases go toward positive infinity (RomRaider@9ee89f86
-///    `maps/DataCell.java:428-450`). tuneforge@2c384000
-///    `crates/tuneforge-rom/src/decode.rs:88-117` rounds half away from zero
-///    instead; RomRaider is followed because its definitions are the ones
-///    being read.
-///
-/// Both of those readers clamp an out-of-range value into the storage type
-/// (`DataCell.java:488-497`, `decode.rs:91-116`). Here it is a typed
-/// rejection: a clamped cell is a value nobody asked for.
 library;
 
+// Decoding calibration tables out of an image and encoding edits back into
+// byte patches. Offline only: nothing here talks to an ECU.
+//
+// Reading rules established from the upstream readers:
+//
+//  * Cell order. The cell at column `x`, row `y` is cell number
+//    `y * sizeX + x`: rows are stored one after another, each row running
+//    along the X axis. RomRaider@9ee89f86
+//    `src/main/java/com/romraider/maps/Table3D.java:186-212` (outer loop
+//    over the Y size, inner over the X size, one cell per step) and
+//    FastECU@7361fafc `calibration_maps.cpp:467-485` (`yPos = i / xSize`)
+//    agree. That holds only without `swapxy`/`flipx`/`flipy`, and a table
+//    carrying those is not viewable in the first place.
+//  * Integer cells are sign-extended or not according to the storage type
+//    (RomRaider@9ee89f86 `xml/RomAttributeParser.java:133-178`).
+//  * A value typed by the user goes through the definition's inverse
+//    expression and is rounded with Java's `Math.round`, i.e. half-way
+//    cases go toward positive infinity (RomRaider@9ee89f86
+//    `maps/DataCell.java:428-450`). tuneforge@2c384000
+//    `crates/tuneforge-rom/src/decode.rs:88-117` rounds half away from zero
+//    instead; RomRaider is followed because its definitions are the ones
+//    being read.
+//
+// Both of those readers clamp an out-of-range value into the storage type
+// (`DataCell.java:488-497`, `decode.rs:91-116`). Here it is a typed
+// rejection: a clamped cell is a value nobody asked for.
+
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../core/address_interval.dart';
@@ -121,8 +123,20 @@ final class DecodedTable {
 Endian _platformEndian(TableEndian? endian) =>
     endian == TableEndian.little ? Endian.little : Endian.big;
 
+num _readRaw(ByteData image, int offset, StorageType type, Endian endian) =>
+    switch (type) {
+      StorageType.uint8 => image.getUint8(offset),
+      StorageType.int8 => image.getInt8(offset),
+      StorageType.uint16 => image.getUint16(offset, endian),
+      StorageType.int16 => image.getInt16(offset, endian),
+      StorageType.uint32 => image.getUint32(offset, endian),
+      StorageType.int32 => image.getInt32(offset, endian),
+      StorageType.float32 => image.getFloat32(offset, endian),
+    };
+
 List<CellValue> _readCells(TableDefinition table, ByteData image) {
-  final address = table.storageAddress!;
+  final address =
+      table.storageAddress! - table.ramOffsetFor(image.lengthInBytes);
   final type = table.storageType!;
   final count = table.cellCount!;
   final endian = _platformEndian(table.endian);
@@ -142,15 +156,7 @@ List<CellValue> _readCells(TableDefinition table, ByteData image) {
         address: offset,
       );
     }
-    final num raw = switch (type) {
-      StorageType.uint8 => image.getUint8(offset),
-      StorageType.int8 => image.getInt8(offset),
-      StorageType.uint16 => image.getUint16(offset, endian),
-      StorageType.int16 => image.getInt16(offset, endian),
-      StorageType.uint32 => image.getUint32(offset, endian),
-      StorageType.int32 => image.getInt32(offset, endian),
-      StorageType.float32 => image.getFloat32(offset, endian),
-    };
+    final raw = _readRaw(image, offset, type, endian);
     if (scaling == null) {
       cells.add(CellValue._(raw, null, ScalingEvalFailure.noScaling));
     } else {
@@ -169,11 +175,13 @@ DecodedAxis? _decodeAxis(TableDefinition? axis, ByteData image) {
 
 /// Reads [table] and its axes out of [image].
 ///
-/// Addresses are offsets into [image]. No RAM offset or address translation
-/// is applied, so [image] must be the file the definition describes.
+/// The internal ID must match the supplied byte view. RomRaider file-size
+/// offsets apply equally to the table and its axes.
 /// Throws [TableDecodeException]; never returns a partly read table.
 DecodedTable decodeTable(TableDefinition table, ByteData image) {
-  if (!table.isViewable) {
+  if (!table.isViewable ||
+      table.matchesImage(Uint8List.sublistView(image)) !=
+          ImageMatchVerdict.match) {
     throw TableDecodeException(TableDecodeFailure.notViewable, table.name);
   }
   if (table.isStatic) {
@@ -218,6 +226,7 @@ enum TableEncodeFailure {
 
   /// Two changes address the same cell.
   duplicateCell,
+  imageMismatch,
 }
 
 final class TableEncodeException implements Exception {
@@ -253,7 +262,9 @@ const double _maxFloat32 = 3.4028234663852886e38;
 ///
 /// The value goes through the definition's own inverse expression. A value
 /// outside the declared range or the storage type is refused; nothing is
-/// clamped or wrapped.
+/// clamped or wrapped. Stored bytes are decoded and checked against the
+/// requested value. Fixed decimal formats allow half a last-place unit.
+/// With no display format, the storage type supplies the rounding interval.
 EncodedCell encodeCell(TableDefinition table, double engineeringValue) {
   if (!table.isViewable || table.isStatic) {
     throw TableEncodeException(TableEncodeFailure.notViewable, table.name);
@@ -308,10 +319,25 @@ EncodedCell encodeCell(TableDefinition table, double engineeringValue) {
       );
     }
     data.setFloat32(0, exact, endian);
-    return EncodedCell._(data.getFloat32(0, endian), data.buffer.asUint8List());
+    final stored = data.getFloat32(0, endian);
+    if (stored == 0 && exact != 0) {
+      throw TableEncodeException(
+        TableEncodeFailure.outsideStorageRange,
+        table.name,
+      );
+    }
+    return _checkStored(table, engineeringValue, exact, data, endian);
   }
-  // Java Math.round: floor(x + 0.5).
-  final rounded = (exact + 0.5).floorToDouble();
+  // Validate the continuous inverse before RomRaider rounds the raw value.
+  final roundTrip = scaling.compiled!.toEngineering(exact).value;
+  if (roundTrip == null ||
+      !_withinDoublePrecision(roundTrip, engineeringValue)) {
+    throw TableEncodeException(TableEncodeFailure.inverseFailed, table.name);
+  }
+  // Compare the fraction without adding to x: adding 0.5 rounds the
+  // double immediately below +0.5 up to 1.0 before floor can see it.
+  final lower = exact.floorToDouble();
+  final rounded = exact - lower < 0.5 ? lower : lower + 1;
   if (rounded < type.minRaw || rounded > type.maxRaw) {
     throw TableEncodeException(
       TableEncodeFailure.outsideStorageRange,
@@ -335,7 +361,91 @@ EncodedCell encodeCell(TableDefinition table, double engineeringValue) {
     case StorageType.float32:
       throw StateError('float32 is handled above');
   }
-  return EncodedCell._(raw, data.buffer.asUint8List());
+  return _checkStored(table, engineeringValue, exact, data, endian);
+}
+
+// Allow eight double epsilons for arithmetic in the forward and inverse
+// expressions. Scaling by the operands keeps the allowance small near zero.
+bool _withinDoublePrecision(double a, double b) =>
+    a == b ||
+    (a - b).abs() <= math.max(a.abs(), b.abs()) * 1.7763568394002505e-15;
+
+// Fixed decimal places in RomRaider DecimalFormat and EcuFlash printf formats.
+final _decimalFormat = RegExp(r'^[#0]+(?:\.([#0]+))?$');
+final _printfFormat = RegExp(r'^%\.(\d{1,3})f$');
+
+double? _displayTolerance(String format) {
+  final decimal = _decimalFormat.firstMatch(format);
+  final printf = _printfFormat.firstMatch(format);
+  final digits = decimal != null
+      ? decimal.group(1)?.length ?? 0
+      : printf == null
+      ? null
+      : int.parse(printf.group(1)!);
+  return digits == null ? null : 0.5 * math.pow(10.0, -digits);
+}
+
+/// Decode the bytes actually returned to the caller. Without a declared
+/// decimal format, the raw storage type supplies the quantization interval.
+EncodedCell _checkStored(
+  TableDefinition table,
+  double requested,
+  double exact,
+  ByteData bytes,
+  Endian endian,
+) {
+  final type = table.storageType!;
+  final scaling = table.scaling!;
+  final stored = _readRaw(bytes, 0, type, endian);
+  final decoded = scaling.compiled!.toEngineering(stored).value;
+  final failure = TableEncodeException(
+    TableEncodeFailure.inverseFailed,
+    table.name,
+  );
+  if (decoded == null) throw failure;
+  if (decoded != requested) {
+    final format = scaling.format;
+    if (format != null) {
+      final tolerance = _displayTolerance(format.trim());
+      if (tolerance == null || (decoded - requested).abs() > tolerance) {
+        throw failure;
+      }
+    } else {
+      final atInverse = scaling.compiled!.toEngineering(exact).value;
+      if (atInverse == null || !_withinDoublePrecision(atInverse, requested)) {
+        throw failure;
+      }
+      if (exact != stored) {
+        final boundary = _roundingBoundary(stored, exact, bytes, endian, type);
+        final edge = scaling.compiled!.toEngineering(boundary).value;
+        if (edge == null ||
+            requested < math.min(decoded, edge) ||
+            requested > math.max(decoded, edge)) {
+          throw failure;
+        }
+      }
+    }
+  }
+  return EncodedCell._(stored, bytes.buffer.asUint8List());
+}
+
+// Compare the engineering endpoints directly. Subtracting a distant
+// request from two almost equal neighbors can make their errors identical.
+double _roundingBoundary(
+  num stored,
+  double exact,
+  ByteData bytes,
+  Endian endian,
+  StorageType type,
+) {
+  final direction = exact > stored ? 1 : -1;
+  if (!type.isFloat) return stored + direction * 0.5;
+  final bits = bytes.getUint32(0, endian);
+  final next = stored == 0
+      ? (direction > 0 ? 1 : 0x80000001)
+      : bits + (stored > 0 ? direction : -direction);
+  final adjacent = ByteData(4)..setUint32(0, next);
+  return (stored + adjacent.getFloat32(0)) / 2;
 }
 
 /// One requested change: the cell at column [x], row [y] becomes [value]
@@ -365,11 +475,27 @@ final class TableEdit {
 
   /// Encodes [changes]. Throws [TableEncodeException] if any single change
   /// is refused; a partial edit is never returned.
-  factory TableEdit.build(TableDefinition table, List<CellChange> changes) {
+  factory TableEdit.build(
+    TableDefinition table,
+    List<CellChange> changes, {
+    required Uint8List image,
+  }) {
     if (!table.isViewable || table.isStatic) {
       throw TableEncodeException(TableEncodeFailure.notViewable, table.name);
     }
-    final footprint = table.dataFootprint!;
+    final shift = table.ramOffsetFor(image.length);
+    if (table.matchesImage(image) != ImageMatchVerdict.match ||
+        table.footprint.any(
+          (region) =>
+              region.start - shift < 0 || region.end - shift > image.length,
+        )) {
+      throw TableEncodeException(TableEncodeFailure.imageMismatch, table.name);
+    }
+    final original = table.dataFootprint!;
+    final footprint = AddressInterval(
+      start: original.start - shift,
+      length: original.length,
+    );
     final sizeX = table.sizeX!;
     final sizeY = table.sizeY!;
     final byteSize = table.storageType!.byteSize;
@@ -393,7 +519,7 @@ final class TableEdit {
         );
       }
       final encoded = encodeCell(table, change.value);
-      final address = table.storageAddress! + index * byteSize;
+      final address = footprint.start + index * byteSize;
       // Independent of the index check above: whatever the arithmetic did,
       // a patch outside the table's own bytes never leaves this function.
       if (!footprint.containsInterval(

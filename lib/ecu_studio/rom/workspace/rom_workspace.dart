@@ -2,6 +2,9 @@ library;
 
 // Offline calibration workspace (#141): view, edit, undo/redo, diff, export.
 //
+// Checksum declaration lookup follows RomRaider/RomRaider@9ee89f863c653105c673c694216128b8a426c352,
+// maps/Rom.java:210,443-449,474-486 and maps/RomChecksum.java:29-37,49-64.
+//
 // Pure Dart. Nothing here opens a file, a USB device or a diagnostic link,
 // and nothing here can change the image the workspace was opened on. Every
 // change enters as one table cell edit against a private working copy, and
@@ -15,17 +18,20 @@ library;
 //    internal id) is evaluated over data plus axes as well: a table whose
 //    axis is filler or protected is shown against values nobody read, so it
 //    is not a table to edit blind.
-//  * The containment check after an edit, and diff attribution, use the data
-//    footprint only, because that is all a cell edit may write.
+//  * A cell write must fit its own data and avoid every noneditable owner's
+//    data and axes. The diff names all owners of the bytes actually changed.
 //
 // Only top-level tables of the resolved definition are addressable, and only
 // by name. A caller therefore cannot hand in a table definition of its own
 // making that points at arbitrary bytes. Axes are shown but not edited here.
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../core/address_interval.dart';
 import '../../identity/ecu_profile.dart';
+import '../../identity/ecu_profile_registry.dart';
+import '../../identity/operation_eligibility.dart';
 import '../definition/rom_definition.dart';
 import '../definition/rom_table.dart';
 import '../image/rom_backup_manifest.dart';
@@ -59,8 +65,14 @@ enum DefinitionCompatibility {
   notCheckable,
 }
 
-/// Whether the image has the size the ECU profile's geometry describes.
-enum ProfileCompatibility { noProfile, lengthMatchesGeometry, lengthMismatch }
+/// Geometry and, when available, the profile reference in the validated manifest.
+enum ProfileCompatibility {
+  noProfile,
+  lengthMatchesGeometry,
+  lengthMismatch,
+  referenceMatches,
+  referenceMismatch,
+}
 
 /// Whether the manifest describes this image.
 enum ManifestCompatibility {
@@ -80,6 +92,9 @@ final class WorkspaceCompatibility {
   final ProfileCompatibility profile;
   final ManifestCompatibility manifest;
 
+  /// The identity evaluator's decision for the selected profile and registry.
+  final OperationEligibility? offlineEdit;
+
   /// First offending offset for [ManifestCompatibility.fillByteMismatch].
   final int? manifestMismatchOffset;
 
@@ -88,6 +103,7 @@ final class WorkspaceCompatibility {
     required this.profile,
     required this.manifest,
     required this.manifestMismatchOffset,
+    required this.offlineEdit,
   });
 }
 
@@ -124,13 +140,15 @@ enum TableAccessReason {
   /// The profile's geometry is for an image of another size, so its regions
   /// say nothing about this file.
   profileGeometryMismatch(TableAccessTier.viewOnly),
+  profileReferenceMismatch(TableAccessTier.viewOnly),
+  offlineEditDenied(TableAccessTier.viewOnly),
   overlapsProtectedRegion(TableAccessTier.viewOnly),
   overlapsUnreadableRegion(TableAccessTier.viewOnly),
 
   /// Overlaps a profile region of kind `checksum_table`.
   overlapsChecksumRegion(TableAccessTier.viewOnly),
 
-  /// Overlaps the checksum table of the supplied layout.
+  /// Overlaps the checksum table identified by the matched documents.
   overlapsChecksumTable(TableAccessTier.viewOnly),
 
   /// Overlaps the bytes the definition identifies the image by. Editing them
@@ -209,6 +227,7 @@ enum CellEditRejection {
   /// No top-level table of this workspace's definition has that name.
   unknownTable,
   tableNotEditable,
+  overlapsNonEditableTable,
   cellOutOfRange,
   nonFinite,
   outOfDeclaredRange,
@@ -312,13 +331,11 @@ final class HistoryStepResult {
   });
 }
 
-/// One run of differing bytes and the tables whose data it lies in.
+/// One run of differing bytes and all its data and axis owners.
 final class AttributedInterval {
   final AddressInterval interval;
 
-  /// Names of every available table whose data footprint shares a byte with
-  /// [interval], in definition order. Can hold a view-only table when two
-  /// tables describe the same bytes.
+  /// Includes unavailable owners with known footprints, in definition order.
   final List<String> tables;
 
   AttributedInterval._(this.interval, List<String> tables)
@@ -355,7 +372,7 @@ final class RomWorkspaceDiff {
   /// Exact, whatever [intervalsTruncated] says.
   final int differingByteCount;
 
-  /// Differing bytes that lie in no editable table's data. Always empty for
+  /// Differing bytes outside writable data, including protected aliases. Empty for
   /// changes made through [RomWorkspace.editCell]; anything else means the
   /// working copy was changed by something that is not a table edit, and
   /// [RomWorkspace.export] refuses.
@@ -369,7 +386,7 @@ final class RomWorkspaceDiff {
   final List<CellDelta> cellChanges;
   final bool cellChangesTruncated;
 
-  /// Names of every table with at least one changed cell. Never truncated.
+  /// All data and axis owners of changed bytes, even beyond the interval cap.
   final List<String> changedTables;
 
   RomWorkspaceDiff._({
@@ -390,13 +407,15 @@ final class RomWorkspaceDiff {
 }
 
 enum WorkspaceChecksumState {
-  /// No layout was supplied. The table is never searched for.
+  /// No matched declaration establishes a layout and its convention.
   unknownLayout,
 
   /// The supplied layout does not fit in the image.
   tableOutOfBounds,
+  layoutUnconfirmed,
+  destinationConflict,
 
-  /// [WorkspaceChecksumStatus.report] holds the per-entry result.
+  /// [WorkspaceChecksumStatus.reports] holds the per-table results.
   reported,
 }
 
@@ -404,16 +423,26 @@ enum WorkspaceChecksumState {
 final class WorkspaceChecksumStatus {
   final WorkspaceChecksumState state;
 
-  /// Set exactly for [WorkspaceChecksumState.reported].
-  final ChecksumTableReport? report;
+  /// One report per declared table, in definition order.
+  final List<ChecksumTableReport> reports;
 
-  const WorkspaceChecksumStatus._(this.state, [this.report]);
+  /// The table with the most severe verdict, for single-verdict consumers.
+  /// A mismatch in a later table must also be visible in the review screen.
+  ChecksumTableReport? get report => reports.isEmpty
+      ? null
+      : reports.reduce((a, b) => a.verdict.index >= b.verdict.index ? a : b);
+
+  const WorkspaceChecksumStatus._(this.state, [this.reports = const []]);
 }
 
 /// What stands between an exported image and a programming review.
 enum FlashReviewBlocker {
   noProfile,
   profileGeometryMismatch,
+  profileReferenceMismatch,
+  profileReferenceMissing,
+  offlineEditDenied,
+  syntheticProfile,
   noDefinition,
   definitionSizeMismatch,
   definitionIdMismatch,
@@ -421,13 +450,11 @@ enum FlashReviewBlocker {
   noManifest,
   manifestNotValidated,
 
-  /// The manifest describes the image, but some byte of it is not
-  /// `read_from_ecu`: a desktop import of unknown provenance, a fill, or an
-  /// unread region. Such a file can be edited and exported; it is not a
-  /// device readback to base a programming review on. Not raised next to
-  /// [noManifest] or [manifestNotValidated], which already say that nothing
-  /// is known about the bytes.
+  /// The source lacks a complete device acquisition verified in this process.
   provenanceNotDeviceReadback,
+
+  /// An edited source lacks the workspace-issued evidence for this export.
+  editAncestryUnverified,
   noChecksumLayout,
 
   /// After the recompute, some entry is not `ok`. A disabled slot counts:
@@ -439,14 +466,15 @@ enum FlashReviewBlocker {
 
 /// The blockers for the given facts, in declaration order.
 ///
-/// A pure function so that every blocker can be checked on its own. It
-/// returns reasons, not a [FlashReviewEligibility]: that value is only ever
-/// produced by [RomWorkspace.export] from what the export actually did.
+/// The simulator-only branch always reports a provenance or manifest blocker.
+/// [RomWorkspace.export] uses these reasons to construct its review verdict.
 List<FlashReviewBlocker> flashReviewBlockers({
   required ProfileCompatibility profile,
   required DefinitionCompatibility definition,
   required ManifestCompatibility manifest,
-  required bool everyByteReadFromEcu,
+  required bool offlineEditDenied,
+  required bool syntheticProfile,
+  required bool editAncestryUnverified,
   required bool checksumLayoutSupplied,
   required bool allChecksumEntriesOk,
   required int unattributedByteCount,
@@ -457,8 +485,17 @@ List<FlashReviewBlocker> flashReviewBlockers({
     ProfileCompatibility.lengthMismatch => const [
       FlashReviewBlocker.profileGeometryMismatch,
     ],
-    ProfileCompatibility.lengthMatchesGeometry => const <FlashReviewBlocker>[],
+    ProfileCompatibility.referenceMismatch => const [
+      FlashReviewBlocker.profileReferenceMismatch,
+    ],
+    ProfileCompatibility.lengthMatchesGeometry
+        when manifest == ManifestCompatibility.validated =>
+      const [FlashReviewBlocker.profileReferenceMissing],
+    ProfileCompatibility.lengthMatchesGeometry ||
+    ProfileCompatibility.referenceMatches => const <FlashReviewBlocker>[],
   },
+  if (offlineEditDenied) FlashReviewBlocker.offlineEditDenied,
+  if (syntheticProfile) FlashReviewBlocker.syntheticProfile,
   ...switch (definition) {
     DefinitionCompatibility.noDefinition => const [
       FlashReviewBlocker.noDefinition,
@@ -482,10 +519,10 @@ List<FlashReviewBlocker> flashReviewBlockers({
       FlashReviewBlocker.manifestNotValidated,
     ],
     ManifestCompatibility.validated =>
-      everyByteReadFromEcu
-          ? const <FlashReviewBlocker>[]
-          : const [FlashReviewBlocker.provenanceNotDeviceReadback],
+      // ADR §2.5: only the future #143 wire backend can supply device proof.
+      const [FlashReviewBlocker.provenanceNotDeviceReadback],
   },
+  if (editAncestryUnverified) FlashReviewBlocker.editAncestryUnverified,
   if (!checksumLayoutSupplied)
     FlashReviewBlocker.noChecksumLayout
   else if (!allChecksumEntriesOk)
@@ -557,7 +594,12 @@ enum RomExportRefusal {
   /// checksum value.
   unattributedChanges,
 
-  /// The supplied checksum layout does not fit in the image.
+  /// Location, count or convention could not be bound to the matched documents.
+  checksumLayoutUnconfirmed,
+  checksumDestinationConflict,
+  exportIdentificationMismatch,
+
+  /// The declared checksum layout does not fit in the image.
   checksumTableOutOfBounds,
 
   /// An entry of the checksum table is malformed or sums over the table, so
@@ -569,9 +611,8 @@ enum RomExportRefusal {
   /// `capturedAt` is not a zoned ISO-8601 instant.
   manifestRejected,
 
-  /// The exported bytes contradict the coverage carried over from the
-  /// original manifest: a recomputed checksum value landed in a region
-  /// declared as synthetic fill.
+  /// A value slot touches a declared fill or unread byte, or the exported
+  /// image contradicts the parent manifest's fill claim.
   coverageContradicted,
 }
 
@@ -604,8 +645,10 @@ final class RomExported extends RomExportResult {
   final RomBackupManifest manifest;
   final RomEditReport report;
 
-  /// True when no checksum layout was supplied. The exported file then still
-  /// carries the original checksum values, which no longer cover the edits.
+  /// Validated against the parent image when this edit record was issued.
+  final RomBackupManifest? parentManifest;
+
+  /// No established layout and convention were available for this export.
   final bool checksumsNotUpdated;
 
   /// See [FlashReviewEligibility]: an input to the programming preflight,
@@ -616,6 +659,7 @@ final class RomExported extends RomExportResult {
     required this.image,
     required this.manifest,
     required this.report,
+    required this.parentManifest,
     required this.checksumsNotUpdated,
     required this.flashEligibility,
   });
@@ -654,6 +698,95 @@ List<AddressInterval> bytesChangedOutside(
   return List.unmodifiable(stray);
 }
 
+// Only a matched definition supplies the checksum convention and byte extent.
+final class _WorkspaceChecksum {
+  final List<ChecksumTableLayout> layouts;
+  final List<AddressInterval> footprints;
+  final RomExportRefusal? refusal;
+
+  const _WorkspaceChecksum({
+    this.layouts = const [],
+    this.footprints = const [],
+    this.refusal,
+  });
+
+  static _WorkspaceChecksum resolve({
+    required ChecksumTableLayout? supplied,
+    required ResolvedRomDefinition? definition,
+    required EcuProfile? profile,
+    required EcuProfileRegistry? registry,
+    required RomBackupManifest? manifest,
+    required WorkspaceCompatibility compatibility,
+    required RomImage original,
+  }) {
+    final declarations = [
+      if (compatibility.definition == DefinitionCompatibility.match &&
+          definition?.format == DefinitionFormat.romRaider)
+        ...definition!.tables.where(ChecksumTableLayout.isDeclaration),
+    ];
+    if (declarations.isEmpty && supplied == null) {
+      return const _WorkspaceChecksum();
+    }
+    final footprints = [for (final table in declarations) ?table.dataFootprint];
+    if (definition == null || profile == null || registry == null) {
+      return _WorkspaceChecksum(
+        footprints: footprints,
+        refusal: RomExportRefusal.checksumLayoutUnconfirmed,
+      );
+    }
+    try {
+      final layouts = ChecksumTableLayout.allFromMatchedDefinition(
+        baseline: original,
+        definition: definition,
+        profile: profile,
+        registry: registry,
+        manifest: manifest,
+        requested: supplied,
+      );
+      return _WorkspaceChecksum(layouts: layouts, footprints: footprints);
+    } on RomChecksumRefusal catch (error) {
+      return _WorkspaceChecksum(
+        footprints: footprints,
+        refusal: _checksumRefusal(error.reason),
+      );
+    }
+  }
+}
+
+RomExportRefusal _checksumRefusal(RomChecksumRefusalReason reason) =>
+    switch (reason) {
+      RomChecksumRefusalReason.layoutUnconfirmed =>
+        RomExportRefusal.checksumLayoutUnconfirmed,
+      RomChecksumRefusalReason.destinationConflict =>
+        RomExportRefusal.checksumDestinationConflict,
+      RomChecksumRefusalReason.coverageContradicted =>
+        RomExportRefusal.coverageContradicted,
+      RomChecksumRefusalReason.invalidLayout ||
+      RomChecksumRefusalReason.tableOutOfBounds =>
+        RomExportRefusal.checksumTableOutOfBounds,
+      RomChecksumRefusalReason.entryNotComputable ||
+      RomChecksumRefusalReason.baselineLengthMismatch ||
+      RomChecksumRefusalReason.tableChangedByEdit ||
+      RomChecksumRefusalReason.conventionMismatch ||
+      RomChecksumRefusalReason.baselineNotConsistent =>
+        RomExportRefusal.checksumEntryNotComputable,
+    };
+
+// Intervals are disjoint and sorted. A touching endpoint owns no byte.
+int _firstEndingAfter(List<AddressInterval> intervals, int address) {
+  var low = 0;
+  var high = intervals.length;
+  while (low < high) {
+    final mid = (low + high) ~/ 2;
+    if (intervals[mid].end <= address) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  return low;
+}
+
 final class _HistoryEntry {
   final String table;
   final int row;
@@ -688,12 +821,31 @@ final class RomWorkspace {
   final RomBackupManifest? manifest;
   final ResolvedRomDefinition? definition;
   final EcuProfile? profile;
-  final ChecksumTableLayout? checksumLayout;
 
-  /// Computed once, from the original image.
+  /// A single layout only when it describes the entire declaration.
+  ChecksumTableLayout? get checksumLayout => checksumLayouts.singleOrNull;
+  List<ChecksumTableLayout> get checksumLayouts => _checksum.layouts;
+  final _WorkspaceChecksum _checksum;
+  final List<FlashReviewBlocker> _inheritedBlockers;
+  final bool _editAncestryUnverified;
+
+  /// Computed once for the original image and the supplied registry snapshot.
   final WorkspaceCompatibility compatibility;
 
   final Map<String, WorkspaceTable> _tables;
+  // Removing every noneditable owner's footprint also protects a byte shared
+  // by an otherwise editable table. Both lists are normalized and clipped.
+  late final List<AddressInterval> _writableData = AddressInterval.gaps(
+    original.extent,
+    [
+      ...AddressInterval.gaps(original.extent, [
+        for (final entry in _tables.values)
+          if (entry.access.isEditable) ?entry.definition.dataFootprint,
+      ]),
+      for (final entry in _tables.values)
+        if (!entry.access.isEditable) ...entry.definition.footprint,
+    ],
+  );
   Uint8List _working;
   final List<_HistoryEntry> _undo = [];
   final List<_HistoryEntry> _redo = [];
@@ -704,23 +856,35 @@ final class RomWorkspace {
     required this.manifest,
     required this.definition,
     required this.profile,
-    required this.checksumLayout,
+    required this._checksum,
+    required this._inheritedBlockers,
+    required this._editAncestryUnverified,
     required this.compatibility,
   }) : _working = original.toBytes();
 
   /// Opens a workspace. Never throws for a mismatched document: a mismatch
   /// is recorded in [compatibility] and lowers the access tier of every
   /// table it leaves unestablished.
+  ///
+  /// [registry] must be the active registry that owns [profile]. For a saved
+  /// image, [sourceExport] supplies the issued manifest, edit record and
+  /// cumulative review blockers. A serialized manifest alone has no receipt.
   factory RomWorkspace.open({
     required RomImage original,
     RomBackupManifest? manifest,
     ResolvedRomDefinition? definition,
     EcuProfile? profile,
+    EcuProfileRegistry? registry,
     ChecksumTableLayout? checksumLayout,
+    RomExported? sourceExport,
   }) {
+    manifest ??= sourceExport?.manifest;
     final definitionVerdict = definition == null
         ? DefinitionCompatibility.noDefinition
         : switch (definition.matchesImage(original.bytes)) {
+            ImageMatchVerdict.match
+                when definition.identity.ramOffsetFor(original.length) != 0 =>
+              DefinitionCompatibility.sizeMismatch,
             ImageMatchVerdict.match => DefinitionCompatibility.match,
             ImageMatchVerdict.sizeMismatch =>
               DefinitionCompatibility.sizeMismatch,
@@ -728,11 +892,6 @@ final class RomWorkspace {
             ImageMatchVerdict.notCheckable =>
               DefinitionCompatibility.notCheckable,
           };
-    final profileVerdict = profile == null
-        ? ProfileCompatibility.noProfile
-        : profile.romGeometry.totalSize == original.length
-        ? ProfileCompatibility.lengthMatchesGeometry
-        : ProfileCompatibility.lengthMismatch;
     var manifestVerdict = ManifestCompatibility.noManifest;
     int? mismatchOffset;
     if (manifest != null) {
@@ -751,17 +910,47 @@ final class RomWorkspace {
         };
       }
     }
+    final validated = manifestVerdict == ManifestCompatibility.validated;
+    final reference = validated ? manifest?.profile : null;
+    final profileVerdict = switch (profile) {
+      null => ProfileCompatibility.noProfile,
+      _ when profile.romGeometry.totalSize != original.length =>
+        ProfileCompatibility.lengthMismatch,
+      _ when reference == null => ProfileCompatibility.lengthMatchesGeometry,
+      _
+          when reference.profileId == profile.profileId &&
+              reference.revision == profile.revision &&
+              reference.canonicalHash == profile.canonicalHash =>
+        ProfileCompatibility.referenceMatches,
+      _ => ProfileCompatibility.referenceMismatch,
+    };
+    final offlineEdit = profile == null
+        ? null
+        : evaluateOfflineEdit(
+            registry: registry ?? EcuProfileRegistry.fromJsonStrings(const []),
+            profile: profile,
+          );
     final compatibility = WorkspaceCompatibility._(
       definition: definitionVerdict,
       profile: profileVerdict,
       manifest: manifestVerdict,
       manifestMismatchOffset: mismatchOffset,
+      offlineEdit: offlineEdit,
+    );
+    final internalId = definitionVerdict == DefinitionCompatibility.match
+        ? definition!.identity.internalIdInterval
+        : null;
+    final checksum = _WorkspaceChecksum.resolve(
+      supplied: checksumLayout,
+      definition: definition,
+      profile: profile,
+      registry: registry,
+      manifest: manifest,
+      compatibility: compatibility,
+      original: original,
     );
     final tables = <String, WorkspaceTable>{};
     if (definition != null) {
-      final internalId = definitionVerdict == DefinitionCompatibility.match
-          ? _internalIdInterval(definition.identity)
-          : null;
       for (final table in definition.tables) {
         // A name is the only handle a caller has, so a second table of the
         // same name could never be told apart from the first.
@@ -775,37 +964,47 @@ final class RomWorkspace {
               compatibility: compatibility,
               profile: profile,
               manifest: manifest,
-              checksumLayout: checksumLayout,
+              checksumFootprints: checksum.footprints,
+              checksumDeclaration:
+                  definition.format == DefinitionFormat.romRaider &&
+                  ChecksumTableLayout.isDeclaration(table),
               internalId: internalId,
             ),
           ),
         );
       }
     }
+    // Two exports can have identical file hashes and serialized metadata
+    // while their edit permissions differ. Only the issued manifest binds
+    // these bytes to this particular immutable edit record and verdict.
+    final issued =
+        sourceExport != null &&
+        validated &&
+        identical(manifest, sourceExport.manifest) &&
+        manifest!.origin == RomImageOrigin.editedExport &&
+        sourceExport.report.exportSha256 == original.sha256 &&
+        sourceExport.report.originalSha256 == manifest.parentImageSha256;
+    final linked =
+        issued &&
+        !sourceExport.report.tableChangesTruncated &&
+        !sourceExport.report.changedIntervalsTruncated &&
+        sourceExport.parentManifest != null &&
+        sourceExport.parentManifest!.imageSha256 ==
+            sourceExport.report.originalSha256;
+    final isEdited = manifest?.origin == RomImageOrigin.editedExport;
     return RomWorkspace._(
       tables,
       original: original,
       manifest: manifest,
       definition: definition,
       profile: profile,
-      checksumLayout: checksumLayout,
+      checksum: checksum,
+      inheritedBlockers: issued
+          ? sourceExport.flashEligibility.blockers
+          : const [],
+      editAncestryUnverified: (isEdited || sourceExport != null) && !linked,
       compatibility: compatibility,
     );
-  }
-
-  /// The bytes the definition identifies the image by. Only asked for a
-  /// definition that matched, so the string is one `matchesImage` could read:
-  /// `0x` followed by hex digit pairs, or printable ASCII.
-  static AddressInterval? _internalIdInterval(RomIdentity identity) {
-    final address = identity.internalIdAddress;
-    final text = identity.internalIdString;
-    if (address == null || text == null) return null;
-    final isHex = text.length > 2 && text.substring(0, 2).toLowerCase() == '0x';
-    final length = isHex ? (text.length - 2) ~/ 2 : text.length;
-    if (length <= 0 || address + length > AddressInterval.maxAddress + 1) {
-      return null;
-    }
-    return AddressInterval(start: address, length: length);
   }
 
   static TableAccess _accessFor(
@@ -814,7 +1013,8 @@ final class RomWorkspace {
     required WorkspaceCompatibility compatibility,
     required EcuProfile? profile,
     required RomBackupManifest? manifest,
-    required ChecksumTableLayout? checksumLayout,
+    required List<AddressInterval> checksumFootprints,
+    required bool checksumDeclaration,
     required AddressInterval? internalId,
   }) {
     final footprint = table.footprint;
@@ -836,26 +1036,23 @@ final class RomWorkspace {
       return TableAccess._(TableAccessTier.unavailable, _ordered(unavailable));
     }
 
+    final mismatch = switch (compatibility.definition) {
+      DefinitionCompatibility.match => null,
+      DefinitionCompatibility.sizeMismatch =>
+        TableAccessReason.definitionSizeMismatch,
+      DefinitionCompatibility.idMismatch =>
+        TableAccessReason.definitionIdMismatch,
+      DefinitionCompatibility.notCheckable ||
+      DefinitionCompatibility.noDefinition =>
+        TableAccessReason.definitionNotCheckable,
+    };
+    if (mismatch != null) {
+      return TableAccess._(TableAccessTier.unavailable, [mismatch]);
+    }
+
     bool touches(AddressInterval region) =>
         footprint.any((interval) => interval.overlaps(region));
-
     final reasons = <TableAccessReason>{
-      ...switch (compatibility.definition) {
-        DefinitionCompatibility.match => const <TableAccessReason>[],
-        DefinitionCompatibility.sizeMismatch => const [
-          TableAccessReason.definitionSizeMismatch,
-        ],
-        DefinitionCompatibility.idMismatch => const [
-          TableAccessReason.definitionIdMismatch,
-        ],
-        // A table only exists when a definition was supplied, so
-        // `noDefinition` cannot reach here; it is grouped with the verdict
-        // that also establishes nothing.
-        DefinitionCompatibility.notCheckable ||
-        DefinitionCompatibility.noDefinition => const [
-          TableAccessReason.definitionNotCheckable,
-        ],
-      },
       ...switch (table.writability) {
         TableWritability.writable => const <TableAccessReason>[],
         TableWritability.readOnlyNoInverse => const [
@@ -876,7 +1073,10 @@ final class RomWorkspace {
         reasons.add(TableAccessReason.noProfile);
       case ProfileCompatibility.lengthMismatch:
         reasons.add(TableAccessReason.profileGeometryMismatch);
-      case ProfileCompatibility.lengthMatchesGeometry:
+      case ProfileCompatibility.referenceMismatch:
+        reasons.add(TableAccessReason.profileReferenceMismatch);
+      case ProfileCompatibility.lengthMatchesGeometry ||
+          ProfileCompatibility.referenceMatches:
         for (final region in profile!.romGeometry.regions) {
           if (!touches(region.interval)) continue;
           switch (region.kind) {
@@ -891,7 +1091,10 @@ final class RomWorkspace {
           }
         }
     }
-    if (checksumLayout != null && touches(checksumLayout.interval)) {
+    if (compatibility.offlineEdit?.allowed == false) {
+      reasons.add(TableAccessReason.offlineEditDenied);
+    }
+    if (checksumDeclaration || checksumFootprints.any(touches)) {
       reasons.add(TableAccessReason.overlapsChecksumTable);
     }
     if (internalId != null && touches(internalId)) {
@@ -1013,7 +1216,7 @@ final class RomWorkspace {
     try {
       edit = TableEdit.build(definition, [
         CellChange(x: column, y: row, value: value),
-      ]);
+      ], image: _working);
     } on TableEncodeException catch (refusal) {
       return CellEditRejected._(switch (refusal.reason) {
         TableEncodeFailure.cellOutOfRange => CellEditRejection.cellOutOfRange,
@@ -1025,6 +1228,7 @@ final class RomWorkspace {
         TableEncodeFailure.inverseFailed => CellEditRejection.inverseFailed,
         // The access tier already excludes these; if the definition module
         // still refuses, the table is not one to write to.
+        TableEncodeFailure.imageMismatch ||
         TableEncodeFailure.notViewable ||
         TableEncodeFailure.readOnly => CellEditRejection.tableNotEditable,
         // One change was requested, so a duplicate is a builder defect.
@@ -1040,6 +1244,15 @@ final class RomWorkspace {
     final before = _cellBytes(patch.address, patch.bytes.length);
     if (before == null) {
       return const CellEditRejected._(CellEditRejection.internalInconsistency);
+    }
+    final write = AddressInterval(
+      start: patch.address,
+      length: patch.bytes.length,
+    );
+    if (!_canWrite(write)) {
+      return const CellEditRejected._(
+        CellEditRejection.overlapsNonEditableTable,
+      );
     }
     if (_sameBytes(before, patch.bytes)) {
       return const CellEditRejected._(CellEditRejection.noChange);
@@ -1071,7 +1284,7 @@ final class RomWorkspace {
       valueBefore: cellBefore?.value,
       rawStored: cellAfter?.raw ?? double.nan,
       valueStored: cellAfter?.value,
-      bytes: AddressInterval(start: patch.address, length: patch.bytes.length),
+      bytes: write,
     );
   }
 
@@ -1145,7 +1358,13 @@ final class RomWorkspace {
   /// working copy only after the whole-image check: a refused write leaves
   /// nothing to roll back.
   bool _commit(int address, List<int> bytes, AddressInterval allowed) {
-    if (address < 0 || address + bytes.length > _working.length) return false;
+    if (address < 0 ||
+        bytes.isEmpty ||
+        address > _working.length - bytes.length) {
+      return false;
+    }
+    final write = AddressInterval(start: address, length: bytes.length);
+    if (!allowed.containsInterval(write) || !_canWrite(write)) return false;
     final candidate = Uint8List.fromList(_working)
       ..setRange(address, address + bytes.length, bytes);
     if (bytesChangedOutside(_working, candidate, allowed).isNotEmpty) {
@@ -1155,10 +1374,11 @@ final class RomWorkspace {
     return true;
   }
 
-  List<AddressInterval> _editableDataFootprints() => [
-    for (final entry in _tables.values)
-      if (entry.access.isEditable) ?entry.definition.dataFootprint,
-  ];
+  bool _canWrite(AddressInterval write) {
+    final index = _firstEndingAfter(_writableData, write.start);
+    return index < _writableData.length &&
+        _writableData[index].containsInterval(write);
+  }
 
   /// Differing bytes between [original] and [other] outside [allowed].
   ({List<AddressInterval> intervals, int byteCount}) _outside(
@@ -1176,74 +1396,106 @@ final class RomWorkspace {
 
   /// Compares the working copy with the original and attributes every
   /// differing byte to the tables it belongs to.
-  RomWorkspaceDiff diff() => _diff(RomImage.fromBytes(_working));
+  RomWorkspaceDiff diff() => diffAgainst(RomImage.fromBytes(_working));
 
-  RomWorkspaceDiff _diff(RomImage working) {
-    final comparison = compareImages(original, working);
-    final available = [
-      for (final entry in _tables.values)
-        if (entry.access.tier != TableAccessTier.unavailable &&
-            entry.definition.dataFootprint != null)
-          entry,
-    ];
-    final intervals = [
-      for (final interval in comparison.differingIntervals)
-        AttributedInterval._(interval, [
-          for (final entry in available)
-            if (entry.definition.dataFootprint!.overlaps(interval)) entry.name,
-        ]),
-    ];
-    // Taken over the complement of the editable footprints, not from the
-    // interval list above: one differing run can span two tables, and that
-    // list is capped while this count is exact.
-    final stray = _outside(working, _editableDataFootprints());
-
+  /// Reviews another image against the original under the same ownership
+  /// map. This read-only comparison can also describe bytes no edit may write.
+  RomWorkspaceDiff diffAgainst(RomImage other) {
+    if (other.length != original.length) {
+      throw RomRangeError(
+        offset: 0,
+        width: math.max(original.length, other.length),
+        imageLength: math.min(original.length, other.length),
+      );
+    }
+    final comparison = compareImages(original, other);
+    final runs = comparison.differingIntervals;
+    final owners = [for (final _ in runs) <String>[]];
+    final stray = _outside(other, _writableData);
     final cellChanges = <CellDelta>[];
     final changedTables = <String>[];
     var cellChangesTruncated = false;
-    if (comparison.differingByteCount > 0) {
-      final before = original.bytes;
-      final after = working.bytes;
-      for (final entry in available) {
-        final footprint = entry.definition.dataFootprint!;
+    final before = original.bytes;
+    final after = other.bytes;
+
+    if (comparison.differingByteCount > 0 &&
+        compatibility.definition == DefinitionCompatibility.match) {
+      for (final entry in _tables.values) {
+        var changed = false;
+        var dataChanged = false;
+        final data = entry.definition.dataFootprint;
+        for (final footprint in entry.definition.footprint) {
+          var touched = false;
+          for (
+            var i = _firstEndingAfter(runs, footprint.start);
+            i < runs.length && runs[i].start < footprint.end;
+            i++
+          ) {
+            if (owners[i].lastOrNull != entry.name) owners[i].add(entry.name);
+            touched = true;
+          }
+          // Diagnostics cap the displayed runs. Keep ownership exact beyond
+          // that cap, including the in-image part of an unavailable table.
+          if (!touched && comparison.differingIntervalsTruncated) {
+            final start = footprint.start.clamp(runs.last.end, before.length);
+            final end = footprint.end.clamp(0, before.length);
+            for (var i = start; i < end; i++) {
+              if (before[i] != after[i]) {
+                touched = true;
+                break;
+              }
+            }
+          }
+          if (touched) {
+            changed = true;
+            if (footprint == data) dataChanged = true;
+          }
+        }
+        if (changed) changedTables.add(entry.name);
+        if (!dataChanged ||
+            data == null ||
+            entry.access.tier == TableAccessTier.unavailable) {
+          continue;
+        }
         final size = entry.definition.storageType!.byteSize;
         final sizeX = entry.definition.sizeX!;
         DecodedTable? decodedBefore;
         DecodedTable? decodedAfter;
-        var changed = false;
-        for (var cell = 0; cell * size < footprint.length; cell++) {
-          final offset = footprint.start + cell * size;
+        for (var cell = 0; cell * size < data.length; cell++) {
+          final offset = data.start + cell * size;
           var differs = false;
           for (var i = offset; i < offset + size; i++) {
             if (before[i] != after[i]) differs = true;
           }
           if (!differs) continue;
-          changed = true;
           if (cellChanges.length >= maxReportedCellChanges) {
             cellChangesTruncated = true;
             break;
           }
           decodedBefore ??= _decode(entry, before);
           decodedAfter ??= _decode(entry, after);
-          final cellBefore = decodedBefore?.cells[cell];
-          final cellAfter = decodedAfter?.cells[cell];
+          if (decodedBefore == null || decodedAfter == null) break;
+          final cellBefore = decodedBefore.cells[cell];
+          final cellAfter = decodedAfter.cells[cell];
           cellChanges.add(
             CellDelta._(
               table: entry.name,
               row: cell ~/ sizeX,
               column: cell % sizeX,
-              rawBefore: cellBefore?.raw ?? double.nan,
-              valueBefore: cellBefore?.value,
-              rawAfter: cellAfter?.raw ?? double.nan,
-              valueAfter: cellAfter?.value,
+              rawBefore: cellBefore.raw,
+              valueBefore: cellBefore.value,
+              rawAfter: cellAfter.raw,
+              valueAfter: cellAfter.value,
             ),
           );
         }
-        if (changed) changedTables.add(entry.name);
       }
     }
     return RomWorkspaceDiff._(
-      intervals: intervals,
+      intervals: [
+        for (var i = 0; i < runs.length; i++)
+          AttributedInterval._(runs[i], owners[i]),
+      ],
       intervalsTruncated: comparison.differingIntervalsTruncated,
       differingByteCount: comparison.differingByteCount,
       unattributed: stray.intervals,
@@ -1254,23 +1506,37 @@ final class RomWorkspace {
     );
   }
 
-  /// Verifies the checksum table of the working copy.
+  /// Verifies every declared checksum table of the working copy.
   ///
   /// Without a layout the answer is
   /// [WorkspaceChecksumState.unknownLayout]: the table is never located by
   /// scanning, because a recompute against a guessed table writes into
   /// calibration bytes.
   WorkspaceChecksumStatus checksumStatus() {
-    final layout = checksumLayout;
-    if (layout == null) {
+    final refusal = _checksum.refusal;
+    if (refusal != null) {
+      return WorkspaceChecksumStatus._(switch (refusal) {
+        RomExportRefusal.checksumTableOutOfBounds =>
+          WorkspaceChecksumState.tableOutOfBounds,
+        RomExportRefusal.checksumDestinationConflict ||
+        RomExportRefusal.coverageContradicted =>
+          WorkspaceChecksumState.destinationConflict,
+        _ => WorkspaceChecksumState.layoutUnconfirmed,
+      });
+    }
+    if (checksumLayouts.isEmpty) {
       return const WorkspaceChecksumStatus._(
         WorkspaceChecksumState.unknownLayout,
       );
     }
     try {
+      final image = RomImage.fromBytes(_working);
       return WorkspaceChecksumStatus._(
         WorkspaceChecksumState.reported,
-        verifyChecksumTable(RomImage.fromBytes(_working), layout),
+        List.unmodifiable([
+          for (final layout in checksumLayouts)
+            verifyChecksumTable(image, layout),
+        ]),
       );
     } on RomChecksumRefusal {
       return const WorkspaceChecksumStatus._(
@@ -1288,39 +1554,70 @@ final class RomWorkspace {
     required String capturedAt,
     required RomToolInfo tool,
   }) {
+    final refusal = _checksum.refusal;
+    if (refusal != null) return RomExportRefused._(refusal);
     final working = RomImage.fromBytes(_working);
-    final changes = _diff(working);
+    final changes = diffAgainst(working);
     if (changes.unattributedByteCount != 0) {
       return const RomExportRefused._(RomExportRefusal.unattributedChanges);
     }
     // Not one differing byte: hand back the original object, so "unchanged"
     // is identity and not merely an equal hash.
     var image = changes.isEmpty ? original : working;
-    final layout = checksumLayout;
-    var checksumChanges = const <ChecksumEntryChange>[];
-    var allEntriesOk = false;
-    if (layout != null) {
-      try {
-        final recomputed = recomputeChecksumTable(image, layout);
-        image = recomputed.image;
-        checksumChanges = recomputed.changed;
-        allEntriesOk = verifyChecksumTable(
+    final checksumChanges = <ChecksumEntryChange>[];
+    var allEntriesOk = checksumLayouts.isNotEmpty;
+    try {
+      for (final layout in checksumLayouts) {
+        final recomputed = recomputeChecksumTable(
           image,
           layout,
-        ).entries.every((entry) => entry.status == ChecksumEntryStatus.ok);
-      } on RomChecksumRefusal catch (refusal) {
-        return RomExportRefused._(
-          refusal.reason == RomChecksumRefusalReason.entryNotComputable
-              ? RomExportRefusal.checksumEntryNotComputable
-              : RomExportRefusal.checksumTableOutOfBounds,
-          checksumEntry: refusal.entry,
+          baseline: original,
         );
+        image = recomputed.image;
+        checksumChanges.addAll(recomputed.changed);
       }
+      // Verify all reports on the exact bytes being exported.
+      for (final layout in checksumLayouts) {
+        final entries = verifyChecksumTable(image, layout).entries;
+        if (entries.length != layout.entryCount) {
+          return const RomExportRefused._(
+            RomExportRefusal.checksumEntryNotComputable,
+          );
+        }
+        for (final entry in entries) {
+          switch (entry.status) {
+            case ChecksumEntryStatus.ok:
+              if (entry.summedInterval == null) allEntriesOk = false;
+            case ChecksumEntryStatus.disabled:
+              allEntriesOk = false;
+            case ChecksumEntryStatus.skipped ||
+                ChecksumEntryStatus.notEvaluated ||
+                ChecksumEntryStatus.mismatch ||
+                ChecksumEntryStatus.malformedRange ||
+                ChecksumEntryStatus.overlapsTable:
+              return RomExportRefused._(
+                RomExportRefusal.checksumEntryNotComputable,
+                checksumEntry: entry,
+              );
+          }
+        }
+      }
+    } on RomChecksumRefusal catch (refusal) {
+      return RomExportRefused._(
+        _checksumRefusal(refusal.reason),
+        checksumEntry: refusal.entry,
+      );
+    }
+    if (compatibility.definition == DefinitionCompatibility.match &&
+        definition!.matchesImage(image.bytes) != ImageMatchVerdict.match) {
+      return const RomExportRefused._(
+        RomExportRefusal.exportIdentificationMismatch,
+      );
     }
     // Checked again on the bytes that actually leave: table data plus the
     // value fields the recompute reported, and nothing else.
     final stray = _outside(image, [
-      ..._editableDataFootprints(),
+      ..._writableData,
       for (final change in checksumChanges)
         AddressInterval(start: change.valueAddress, length: 4),
     ]);
@@ -1332,33 +1629,18 @@ final class RomWorkspace {
     final validated = compatibility.manifest == ManifestCompatibility.validated;
     final RomBackupManifest exportManifest;
     try {
-      exportManifest = RomBackupManifest(
-        imageSha256: image.sha256,
-        imageLength: image.length,
-        origin: RomImageOrigin.editedExport,
-        // Coverage is a statement about the original's bytes. It is carried
-        // over only from a manifest that was shown to describe that file.
-        coverage: source != null && validated
-            ? source.coverage
-            : [
-                RomCoverageSegment(
-                  interval: image.extent,
-                  kind: RomCoverageKind.unknownProvenance,
-                ),
-              ],
+      exportManifest = RomBackupManifest.forEditedExport(
+        image: image,
+        parent: original,
+        parentManifest: validated ? source : null,
         tool: tool,
         capturedAt: capturedAt,
-        profile: source != null && validated ? source.profile : null,
-        parentImageSha256: original.sha256,
       );
     } on RomManifestRejected catch (rejection) {
       return RomExportRefused._(
         RomExportRefusal.manifestRejected,
         manifestRejection: rejection.reason,
       );
-    }
-    try {
-      exportManifest.validateAgainst(image);
     } on RomManifestImageMismatch {
       return const RomExportRefused._(RomExportRefusal.coverageContradicted);
     }
@@ -1370,6 +1652,7 @@ final class RomWorkspace {
     return RomExported._(
       image: image,
       manifest: exportManifest,
+      parentManifest: validated ? source : null,
       report: RomEditReport._(
         tableChanges: changes.cellChanges,
         tableChangesTruncated: changes.cellChangesTruncated,
@@ -1380,22 +1663,23 @@ final class RomWorkspace {
         originalSha256: original.sha256,
         exportSha256: image.sha256,
       ),
-      checksumsNotUpdated: layout == null,
+      checksumsNotUpdated: checksumLayouts.isEmpty,
       flashEligibility: FlashReviewEligibility._(
-        flashReviewBlockers(
-          profile: compatibility.profile,
-          definition: compatibility.definition,
-          manifest: compatibility.manifest,
-          everyByteReadFromEcu:
-              source != null &&
-              validated &&
-              source.byteCountOfKind(RomCoverageKind.readFromEcu) ==
-                  original.length,
-          checksumLayoutSupplied: layout != null,
-          allChecksumEntriesOk: allEntriesOk,
-          unattributedByteCount: stray.byteCount,
-          everyChangedTableEditable: everyChangedTableEditable,
-        ),
+        {
+          ..._inheritedBlockers,
+          ...flashReviewBlockers(
+            profile: compatibility.profile,
+            definition: compatibility.definition,
+            manifest: compatibility.manifest,
+            editAncestryUnverified: _editAncestryUnverified,
+            offlineEditDenied: compatibility.offlineEdit?.allowed == false,
+            syntheticProfile: profile?.isSynthetic ?? false,
+            checksumLayoutSupplied: checksumLayouts.isNotEmpty,
+            allChecksumEntriesOk: allEntriesOk,
+            unattributedByteCount: stray.byteCount,
+            everyChangedTableEditable: everyChangedTableEditable,
+          ),
+        }.toList()..sort((a, b) => a.index.compareTo(b.index)),
       ),
     );
   }

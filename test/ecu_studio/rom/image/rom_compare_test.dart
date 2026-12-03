@@ -1,3 +1,5 @@
+library;
+
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,8 @@ import 'package:torque_obd/ecu_studio/core/address_interval.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_backup_manifest.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_compare.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_image.dart';
+
+import 'support/manifest_record.dart';
 
 // FIPS 180-2 appendix B.1 and B.2 digests, used here only as two distinct
 // well-formed profile hashes.
@@ -54,7 +58,7 @@ RomBackup _backup(
   String? calibration,
 }) => RomBackup(
   image: image,
-  manifest: RomBackupManifest(
+  manifest: storedManifest(
     imageSha256: image.sha256,
     imageLength: image.length,
     origin: RomImageOrigin.ecuReadback,

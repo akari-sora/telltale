@@ -3,7 +3,6 @@ library;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:torque_obd/ecu_studio/core/content_hash.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_backup_manifest.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_checksum.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_image.dart';
@@ -51,9 +50,18 @@ List<String> _blockers(RomExported exported) => [
 num? _raw(RomWorkspace workspace, String table, int row, int column) =>
     workspace.viewTable(table).table?.cellAt(column, row).raw;
 
+// Python hashlib.sha256 over the hand-built 4096 bytes above, then over
+// that vector with exactly 0x305=0x64 and 0xE09=0x62.
+const _baselineSha =
+    'b8e4931255e74deddedd1a1ef27bb5511cc0244dc0dbc7acb4068b6dbb8ddc8a';
+const _editedSha =
+    'd1609c3418e9c13d813a8b6d466f620b13a0b0892454e6ea7b78d9ac2ff526ef';
+
 /// The definition with a different `<romid>` and the same tables.
-RomWorkspace _withRomId(String romId) =>
-    openBaseline(definition: romRaiderDefinition(romId: romId));
+RomWorkspace _withRomId(String romId) => openBaseline(
+  definition: romRaiderDefinition(romId: romId),
+  withLayout: false,
+);
 
 /// The baseline with the mixed-coverage manifest: a fill at 0x800, unread
 /// bytes at 0x900 and unknown provenance at 0xA00.
@@ -61,7 +69,11 @@ RomWorkspace _openMixed({RomImage? image, ChecksumTableLayout? layout}) {
   final original = image ?? baselineImage();
   return openBaseline(
     image: original,
-    manifest: manifestFor(original, coverage: mixedCoverage()),
+    manifest: manifestFor(
+      original,
+      coverage: mixedCoverage(),
+      profile: profileRef(fixtureProfile()),
+    ),
     layout: layout,
   );
 }
@@ -75,7 +87,7 @@ void main() {
     test('the baseline is positive on all three pairings', () {
       final verdict = openBaseline().compatibility;
       expect(verdict.definition, DefinitionCompatibility.match);
-      expect(verdict.profile, ProfileCompatibility.lengthMatchesGeometry);
+      expect(verdict.profile, ProfileCompatibility.referenceMatches);
       expect(verdict.manifest, ManifestCompatibility.validated);
       expect(verdict.manifestMismatchOffset, isNull);
     });
@@ -188,7 +200,7 @@ void main() {
     });
 
     test('each view-only reason on its own', () {
-      final workspace = openBaseline();
+      final workspace = openBaseline(withLayout: false);
       const expected = {
         'No Inverse': 'scalingHasNoInverse',
         'Bad Inverse': 'scalingInverseInvalid',
@@ -251,15 +263,21 @@ void main() {
       ]);
     });
 
-    test('a table lying on the supplied checksum table is view-only', () {
-      // Cks Overlap is at 0x604. With the real layout at 0xE00 it is
-      // editable; a layout at 0x600 puts it inside the table.
-      expect(_tier(openBaseline(), 'Cks Overlap'), TableAccessTier.editable);
-      final workspace = openBaseline(
-        layout: ChecksumTableLayout(tableAddress: 0x600, entryCount: 1),
+    test('an unconfirmed layout cannot relocate a checksum table', () {
+      final ws = openBaseline(
+        layout: ChecksumTableLayout(
+          convention: const TuneforgeChecksumConvention(),
+          tableAddress: 0x600,
+          entryCount: 1,
+        ),
       );
-      expect(_reasons(workspace, 'Cks Overlap'), ['overlapsChecksumTable']);
-      expect(_tier(workspace, 'Fuel Map'), TableAccessTier.editable);
+      expect(_tier(ws, 'Cks Overlap'), TableAccessTier.editable);
+      expect(_tier(ws, 'Checksum Region Tbl'), TableAccessTier.viewOnly);
+      expect(
+        ws.checksumStatus().state,
+        WorkspaceChecksumState.layoutUnconfirmed,
+      );
+      expect(_refused(ws).reason, RomExportRefusal.checksumLayoutUnconfirmed);
     });
 
     test('a hexadecimal internal id covers one byte per digit pair', () {
@@ -432,8 +450,8 @@ void main() {
       );
       expect(groups[3].tables.first.name, 'Div Table');
       expect(groups[3].tables.first.access.tier, TableAccessTier.editable);
-      expect(groups[3].tables.last.name, 'Axis Outside');
-      expect(groups[3].tables.last.access.tier, TableAccessTier.unavailable);
+      expect(groups[3].tables.last.name, 'Checksum Fix');
+      expect(groups[3].tables.last.access.tier, TableAccessTier.viewOnly);
     });
 
     test('decoded values, working copy against original', () {
@@ -984,42 +1002,41 @@ void main() {
       expect([limit.valueBefore, limit.valueAfter], [7000.0, 6500.0]);
     });
 
-    test('a run across two adjacent tables names both, and any alias', () {
-      final workspace = openBaseline();
-      // Boost Target column 1 (0x502..0x503): 00 C8 -> 00 7B, so 0x503.
-      _applied(
-        workspace.editCell(
-          table: 'Boost Target',
-          row: 0,
-          column: 1,
-          value: 1.23,
-        ),
-      );
-      // Boost Trim (0x504): 00 -> 05. Trim Alias is a view-only table over
-      // the same byte.
-      _applied(
-        workspace.editCell(table: 'Boost Trim', row: 0, column: 0, value: 5),
-      );
-      final diff = workspace.diff();
-      expect(diff.intervals, hasLength(1));
-      expect(diff.intervals.single.interval, iv(0x503, 2));
-      expect(diff.intervals.single.tables, [
-        'Boost Target',
-        'Boost Trim',
-        'Trim Alias',
-      ]);
-      // The merged run is not held against either table: every byte of it
-      // is inside an editable table.
-      expect(diff.unattributed, isEmpty);
-      expect(diff.changedTables, ['Boost Target', 'Boost Trim', 'Trim Alias']);
-      final alias = diff.cellChanges.last;
-      // Trim Alias scales by 2: raw 0 -> 5 reads 0.0 -> 10.0.
-      expect(
-        [alias.table, alias.rawBefore, alias.rawAfter],
-        ['Trim Alias', 0, 5],
-      );
-      expect([alias.valueBefore, alias.valueAfter], [0.0, 10.0]);
-    });
+    test(
+      'a run across two adjacent tables names both and the read-only alias',
+      () {
+        // An external image can contain edits the workspace itself forbids.
+        final workspace = openBaseline();
+        final diff = workspace.diffAgainst(
+          RomImage.fromBytes(
+            bytesWith({
+              0x503: [0x7B, 0x05],
+            }),
+          ),
+        );
+        expect(diff.intervals, hasLength(1));
+        expect(diff.intervals.single.interval, iv(0x503, 2));
+        expect(diff.intervals.single.tables, [
+          'Boost Target',
+          'Boost Trim',
+          'Trim Alias',
+        ]);
+        // 0x504 belongs to the view-only alias and cannot be written through Boost Trim.
+        expect(diff.unattributed, [iv(0x504, 1)]);
+        expect(diff.changedTables, [
+          'Boost Target',
+          'Boost Trim',
+          'Trim Alias',
+        ]);
+        final alias = diff.cellChanges.last;
+        // Trim Alias scales by 2: raw 0 -> 5 reads 0.0 -> 10.0.
+        expect(
+          [alias.table, alias.rawBefore, alias.rawAfter],
+          ['Trim Alias', 0, 5],
+        );
+        expect([alias.valueBefore, alias.valueAfter], [0.0, 10.0]);
+      },
+    );
 
     test('unattributed stays empty across every kind of operation', () {
       final workspace = openBaseline();
@@ -1034,7 +1051,7 @@ void main() {
         ('Fuel Map', 1, 2, 127.5),
         ('Rev Limit', 0, 0, 10000.0),
         ('Boost Target', 0, 0, 655.35),
-        ('Boost Trim', 0, 0, 255.0),
+        ('Unknown Tbl', 0, 0, 255.0),
         ('Div Table', 0, 0, 255.0),
         ('Cks Overlap', 0, 0, 1.0),
       ]) {
@@ -1067,7 +1084,11 @@ void main() {
     test('a layout that does not fit the image', () {
       // One 12-byte entry at 0xFFC would end at 0x1008.
       final status = openBaseline(
-        layout: ChecksumTableLayout(tableAddress: 0xFFC, entryCount: 1),
+        layout: ChecksumTableLayout(
+          convention: const TuneforgeChecksumConvention(),
+          tableAddress: 0xFFC,
+          entryCount: 1,
+        ),
       ).checksumStatus();
       expect(status.state, WorkspaceChecksumState.tableOutOfBounds);
       expect(status.report, isNull);
@@ -1104,14 +1125,14 @@ void main() {
       final workspace = openBaseline(image: image);
       final exported = _exported(workspace);
       expect(identical(exported.image, image), isTrue);
-      expect(exported.image.sha256, image.sha256);
+      expect(exported.image.sha256, _baselineSha);
       expect(exported.image.bytes, baselineBytes());
       expect(exported.report.changedByteCount, 0);
       expect(exported.report.changedIntervals, isEmpty);
       expect(exported.report.tableChanges, isEmpty);
       expect(exported.report.checksumEntriesChanged, isEmpty);
-      expect(exported.report.originalSha256, image.sha256);
-      expect(exported.report.exportSha256, image.sha256);
+      expect(exported.report.originalSha256, _baselineSha);
+      expect(exported.report.exportSha256, _baselineSha);
       expect(exported.checksumsNotUpdated, isFalse);
     });
 
@@ -1132,7 +1153,9 @@ void main() {
     });
 
     test('without a manifest the coverage is unknown provenance', () {
-      final exported = _exported(openBaseline(withManifest: false));
+      final exported = _exported(
+        openBaseline(withManifest: false, withLayout: false),
+      );
       expect(exported.manifest.coverage, [
         RomCoverageSegment(
           interval: iv(0, 0x1000),
@@ -1147,7 +1170,9 @@ void main() {
           0x700: const [0x01],
         }),
       );
-      final exported = _exported(openBaseline(manifest: manifestFor(sibling)));
+      final exported = _exported(
+        openBaseline(manifest: manifestFor(sibling), withLayout: false),
+      );
       expect(
         exported.manifest.coverage.single.kind.stableId,
         'unknown_provenance',
@@ -1182,10 +1207,16 @@ void main() {
         openBaseline(
           image: image,
           manifest: manifestFor(sibling, profile: reference),
+          withLayout: false,
         ),
       );
       expect(dropped.manifest.profile, isNull);
-      expect(_exported(openBaseline()).manifest.profile, isNull);
+      expect(
+        _exported(openBaseline(manifest: manifestFor(image), withLayout: false))
+            .manifest
+            .profile,
+        isNull,
+      );
     });
 
     test('an edit changes the table byte and the one checksum value', () {
@@ -1204,12 +1235,20 @@ void main() {
         0xE08: const [0x56, 0x62, 0xD6, 0x68],
       });
       expect(exported.image.bytes, expected);
-      expect(exported.image.sha256, sha256Hex(expected));
-      expect(exported.report.exportSha256, sha256Hex(expected));
-      expect(exported.report.originalSha256, image.sha256);
+      expect(exported.image.sha256, _editedSha);
+      expect(exported.report.exportSha256, _editedSha);
+      expect(exported.report.originalSha256, _baselineSha);
       expect(exported.report.changedIntervals, [iv(0x305, 1), iv(0xE09, 1)]);
       expect(exported.report.changedByteCount, 2);
       expect(exported.report.changedIntervalsTruncated, isFalse);
+      expect(
+        exported.manifest.coverage
+            .where(
+              (segment) => segment.kind == RomCoverageKind.unknownProvenance,
+            )
+            .map((segment) => segment.interval),
+        [iv(0, 0x1000)],
+      );
 
       final change = exported.report.checksumEntriesChanged.single;
       expect(change.index, 0);
@@ -1223,7 +1262,7 @@ void main() {
 
       expect(exported.checksumsNotUpdated, isFalse);
       expect(exported.manifest.parentImageSha256, image.sha256);
-      expect(exported.manifest.imageSha256, sha256Hex(expected));
+      expect(exported.manifest.imageSha256, _editedSha);
       expect(
         verifyChecksumTable(exported.image, baselineLayout()).verdict,
         ChecksumTableVerdict.allActiveEntriesOk,
@@ -1264,12 +1303,15 @@ void main() {
           0x305: const [0x64],
         }),
       );
-      expect(_blockers(exported), ['noChecksumLayout']);
+      expect(_blockers(exported), [
+        'syntheticProfile',
+        'provenanceNotDeviceReadback',
+        'noChecksumLayout',
+      ]);
     });
 
     test('refused when a checksum entry cannot be computed', () {
-      // Entry 1 rewritten as {0x400, 0x7FE}: 0x3FE bytes is 2 modulo 4, a
-      // range the upstream tools sum differently.
+      // Entry 1 ends outside this 0x1000-byte image under all three conventions.
       final image = _imageWithEntry1(const [
         0x00,
         0x00,
@@ -1277,8 +1319,8 @@ void main() {
         0x00,
         0x00,
         0x00,
-        0x07,
-        0xFE,
+        0x10,
+        0x04,
         0x59,
         0x29,
         0xA4,
@@ -1291,7 +1333,7 @@ void main() {
       expect(refused.checksumEntry!.index, 1);
       expect(
         refused.checksumEntry!.rangeDefect,
-        ChecksumRangeDefect.endNotOnWordBoundary,
+        ChecksumRangeDefect.outOfBounds,
       );
       // ...and with an edit: no file leaves with a stale entry 0.
       _applied(
@@ -1304,7 +1346,11 @@ void main() {
     test('refused when the checksum layout does not fit the image', () {
       final refused = _refused(
         openBaseline(
-          layout: ChecksumTableLayout(tableAddress: 0xFFC, entryCount: 1),
+          layout: ChecksumTableLayout(
+            convention: const TuneforgeChecksumConvention(),
+            tableAddress: 0xFFC,
+            entryCount: 1,
+          ),
         ),
       );
       expect(refused.reason, RomExportRefusal.checksumTableOutOfBounds);
@@ -1318,119 +1364,137 @@ void main() {
     });
 
     test('refused when a recomputed value would land in a declared fill', () {
-      // A one-entry table at 0x7F8: start and end (0x7F8..0x7FF) are in
-      // bytes read from the ECU, the value field (0x800..0x803) is the
-      // first four bytes of the 0xFF fill. The entry reads
-      // {0x200, 0x400, FFFFFFFF}; its range needs 5666D668 (the fixture's
-      // entry 0 sum), so a recompute would write into the fill.
-      final image = RomImage.fromBytes(
-        bytesWith({
-          0x7F8: const [0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x04, 0x00],
-        }),
-      );
-      final workspace = _openMixed(
+      final image = baselineImage();
+      final workspace = openBaseline(
         image: image,
-        layout: ChecksumTableLayout(tableAddress: 0x7F8, entryCount: 1),
+        manifest: manifestFor(
+          image,
+          profile: profileRef(fixtureProfile()),
+          coverage: [
+            RomCoverageSegment(
+              interval: iv(0, 0xE09),
+              kind: RomCoverageKind.unknownProvenance,
+            ),
+            RomCoverageSegment(
+              interval: iv(0xE09, 1),
+              kind: RomCoverageKind.syntheticFill,
+              fillByte: 0x66,
+            ),
+            RomCoverageSegment(
+              interval: iv(0xE0A, 0x1F6),
+              kind: RomCoverageKind.unknownProvenance,
+            ),
+          ],
+        ),
       );
-      expect(workspace.compatibility.manifest, ManifestCompatibility.validated);
-      final entry = workspace.checksumStatus().report!.entries.single;
-      expect(entry.status, ChecksumEntryStatus.mismatch);
-      expect(entry.expectedValue, 0x5666D668);
-      final refused = _refused(workspace);
-      expect(refused.reason, RomExportRefusal.coverageContradicted);
-      expect(workspace.diff().isEmpty, isTrue);
-      expect(workspace.original.sha256, image.sha256);
+      expect(
+        workspace.checksumStatus().state,
+        WorkspaceChecksumState.destinationConflict,
+      );
+      _applied(
+        workspace.editCell(table: 'Fuel Map', row: 1, column: 2, value: 50),
+      );
+      expect(_refused(workspace).reason, RomExportRefusal.coverageContradicted);
+      expect(workspace.original.bytes[0xE09], 0x66);
     });
 
-    test('a stale checksum in the original is corrected and reported', () {
-      // Entry 0's stored value is off by one (..69 instead of ..68). No
-      // table is edited, yet the export is not the original file.
+    test('a stale checksum in the original prevents export', () {
       final image = RomImage.fromBytes(
         bytesWith({
           0xE0B: const [0x69],
         }),
       );
-      final exported = _exported(openBaseline(image: image));
-      expect(exported.report.tableChanges, isEmpty);
-      expect(exported.report.changedIntervals, [iv(0xE0B, 1)]);
-      final change = exported.report.checksumEntriesChanged.single;
-      expect(change.oldValue, 0x5666D669);
-      expect(change.newValue, 0x5666D668);
-      expect(exported.image.bytes, baselineBytes());
-      expect(exported.manifest.parentImageSha256, image.sha256);
+      final workspace = openBaseline(image: image);
+      final refused = _refused(workspace);
+      expect(refused.reason, RomExportRefusal.checksumEntryNotComputable);
+      expect(refused.checksumEntry!.index, 0);
+      expect(refused.checksumEntry!.expectedValue, 0x5666D668);
+      expect(workspace.original.bytes[0xE0B], 0x69);
+      expect(workspace.diff().isEmpty, isTrue);
     });
   });
 
   group('flash review eligibility', () {
-    test('the baseline export is eligible for review, edited or not', () {
+    test('the synthetic baseline remains ineligible through editing', () {
       final workspace = openBaseline();
-      var exported = _exported(workspace);
-      expect(
-        exported.flashEligibility.verdict,
-        FlashReviewVerdict.eligibleForReview,
-      );
-      expect(exported.flashEligibility.blockers, isEmpty);
-      _applied(
-        workspace.editCell(table: 'Fuel Map', row: 1, column: 2, value: 50),
-      );
-      exported = _exported(workspace);
-      expect(
-        exported.flashEligibility.verdict,
-        FlashReviewVerdict.eligibleForReview,
-      );
-    });
-
-    test('each blocker an export can produce, on its own', () {
-      void expectOnly(RomWorkspace workspace, String blocker) {
+      for (final edited in [false, true]) {
+        if (edited) {
+          _applied(
+            workspace.editCell(table: 'Fuel Map', row: 1, column: 2, value: 50),
+          );
+        }
         final exported = _exported(workspace);
         expect(
           exported.flashEligibility.verdict,
           FlashReviewVerdict.notEligible,
-          reason: blocker,
         );
-        expect(_blockers(exported), [blocker]);
+        expect(_blockers(exported), [
+          'syntheticProfile',
+          'provenanceNotDeviceReadback',
+        ]);
       }
-
-      expectOnly(openBaseline(withProfile: false), 'noProfile');
-      expectOnly(
-        openBaseline(profile: fixtureProfile(totalSize: 0x2000)),
-        'profileGeometryMismatch',
-      );
-      expectOnly(openBaseline(withDefinition: false), 'noDefinition');
-      expectOnly(
-        _withRomId(
-          '<internalidaddress>200</internalidaddress>'
-          '<internalidstring>TTSYNTH1</internalidstring>'
-          '<filesize>8kb</filesize>',
-        ),
-        'definitionSizeMismatch',
-      );
-      expectOnly(
-        _withRomId(
-          '<internalidaddress>200</internalidaddress>'
-          '<internalidstring>TTSYNTH2</internalidstring>',
-        ),
-        'definitionIdMismatch',
-      );
-      expectOnly(
-        _withRomId('<filesize>4kb</filesize>'),
-        'definitionNotCheckable',
-      );
-      expectOnly(openBaseline(withManifest: false), 'noManifest');
-      expectOnly(
-        openBaseline(
-          manifest: manifestFor(
-            RomImage.fromBytes(
-              bytesWith({
-                0x700: const [0x01],
-              }),
-            ),
-          ),
-        ),
-        'manifestNotValidated',
-      );
-      expectOnly(openBaseline(withLayout: false), 'noChecksumLayout');
     });
+
+    test('unchecked exports retain the compatibility reasons', () {
+      final other = RomImage.fromBytes(
+        bytesWith({
+          0x700: [1],
+        }),
+      );
+      final cases = [
+        (openBaseline(withProfile: false, withLayout: false), 'noProfile'),
+        (
+          openBaseline(
+            profile: fixtureProfile(totalSize: 0x2000),
+            withLayout: false,
+          ),
+          'profileGeometryMismatch',
+        ),
+        (
+          openBaseline(withDefinition: false, withLayout: false),
+          'noDefinition',
+        ),
+        (_withRomId('<filesize>8kb</filesize>'), 'definitionSizeMismatch'),
+        (
+          _withRomId(
+            '<internalidaddress>200</internalidaddress><internalidstring>TTSYNTH2</internalidstring>',
+          ),
+          'definitionIdMismatch',
+        ),
+        (_withRomId('<filesize>4kb</filesize>'), 'definitionNotCheckable'),
+        (openBaseline(withManifest: false, withLayout: false), 'noManifest'),
+        (
+          openBaseline(manifest: manifestFor(other), withLayout: false),
+          'manifestNotValidated',
+        ),
+      ];
+      for (final (workspace, blocker) in cases) {
+        final result = _exported(workspace);
+        expect(result.flashEligibility.verdict, FlashReviewVerdict.notEligible);
+        expect(_blockers(result), containsAll([blocker, 'noChecksumLayout']));
+      }
+    });
+
+    test(
+      'a FastECU slot that checks no image bytes cannot qualify for review',
+      () {
+        final image = RomImage.fromBytes(
+          bytesWith({
+            0xE08: [0x5A, 0xA5, 0xA5, 0x5A],
+          }),
+        );
+        final ws = openBaseline(
+          image: image,
+          layout: ChecksumTableLayout(
+            tableAddress: 0xE00,
+            entryCount: 2,
+            convention: const FastEcuChecksumConvention(offset: 0),
+          ),
+        );
+        expect(ws.checksumStatus().report, isNull);
+        expect(_refused(ws).reason, RomExportRefusal.checksumLayoutUnconfirmed);
+      },
+    );
 
     test('a disabled checksum slot blocks', () {
       // Entry 1 is the disabled sentinel {0, 0, 5AA5A55A}. The table still
@@ -1455,14 +1519,44 @@ void main() {
         workspace.checksumStatus().report!.verdict,
         ChecksumTableVerdict.allActiveEntriesOk,
       );
-      expect(_blockers(_exported(workspace)), ['checksumEntriesNotAllOk']);
+      expect(_blockers(_exported(workspace)), [
+        'syntheticProfile',
+        'provenanceNotDeviceReadback',
+        'checksumEntriesNotAllOk',
+      ]);
+    });
+
+    test('reopening fixture metadata cannot establish acquisition', () {
+      final image = baselineImage();
+      final record = RomBackupManifest.parse(
+        manifestFor(image, profile: profileRef(fixtureProfile())).encode(),
+      );
+      final exported = _exported(openBaseline(image: image, manifest: record));
+      expect(_blockers(exported), [
+        'syntheticProfile',
+        'provenanceNotDeviceReadback',
+      ]);
+      expect(exported.manifest.byteCountOfKind(RomCoverageKind.readFromEcu), 0);
     });
 
     test('coverage that is not all read from the ECU blocks', () {
       // One fill, one unread and one unknown segment; nothing edited.
       final exported = _exported(_openMixed());
-      expect(_blockers(exported), ['provenanceNotDeviceReadback']);
-      expect(exported.manifest.coverage, mixedCoverage());
+      expect(_blockers(exported), [
+        'syntheticProfile',
+        'provenanceNotDeviceReadback',
+      ]);
+      expect(exported.manifest.byteCountOfKind(RomCoverageKind.readFromEcu), 0);
+      expect(exported.manifest.intervalsOfKind(RomCoverageKind.syntheticFill), [
+        iv(0x800, 0x100),
+      ]);
+      expect(exported.manifest.intervalsOfKind(RomCoverageKind.notRead), [
+        iv(0x900, 0x100),
+      ]);
+      expect(
+        exported.manifest.byteCountOfKind(RomCoverageKind.unknownProvenance),
+        0xE00,
+      );
     });
 
     test('an edited desktop import exports but is not eligible', () {
@@ -1471,6 +1565,7 @@ void main() {
         image: image,
         manifest: RomBackupManifest.forDesktopImport(
           image: image,
+          profile: profileRef(fixtureProfile()),
           tool: fixtureTool(),
           capturedAt: capturedAt,
         ),
@@ -1492,38 +1587,45 @@ void main() {
         'unknown_provenance',
       );
       expect(exported.flashEligibility.verdict, FlashReviewVerdict.notEligible);
-      expect(_blockers(exported), ['provenanceNotDeviceReadback']);
+      expect(_blockers(exported), [
+        'syntheticProfile',
+        'provenanceNotDeviceReadback',
+      ]);
     });
 
-    test('a change that also lands in a view-only table blocks', () {
-      // Boost Trim is editable; Trim Alias describes the same byte and has
-      // no inverse.
+    test('a view-only alias blocks the patch before export', () {
       final workspace = openBaseline();
-      _applied(
-        workspace.editCell(table: 'Boost Trim', row: 0, column: 0, value: 5),
+      expect(
+        _rejection(
+          workspace.editCell(table: 'Boost Trim', row: 0, column: 0, value: 5),
+        ),
+        CellEditRejection.overlapsNonEditableTable,
       );
       final exported = _exported(workspace);
-      expect(_blockers(exported), ['changedTableNotEditable']);
-      expect(exported.report.changedIntervals.first, iv(0x504, 1));
+      expect(exported.report.changedIntervals, isEmpty);
+      expect(exported.image.sha256, _baselineSha);
     });
 
     group('reason table of the pure evaluator', () {
       List<String> blockers({
-        ProfileCompatibility profile =
-            ProfileCompatibility.lengthMatchesGeometry,
+        ProfileCompatibility profile = ProfileCompatibility.referenceMatches,
         DefinitionCompatibility definition = DefinitionCompatibility.match,
         ManifestCompatibility manifest = ManifestCompatibility.validated,
         bool layout = true,
         bool entriesOk = true,
         int unattributed = 0,
         bool tablesEditable = true,
-        bool readFromEcu = true,
+        bool offlineEditDenied = false,
+        bool syntheticProfile = false,
+        bool editAncestryUnverified = false,
       }) => [
         for (final blocker in flashReviewBlockers(
           profile: profile,
           definition: definition,
           manifest: manifest,
-          everyByteReadFromEcu: readFromEcu,
+          offlineEditDenied: offlineEditDenied,
+          syntheticProfile: syntheticProfile,
+          editAncestryUnverified: editAncestryUnverified,
           checksumLayoutSupplied: layout,
           allChecksumEntriesOk: entriesOk,
           unattributedByteCount: unattributed,
@@ -1532,28 +1634,57 @@ void main() {
           blocker.name,
       ];
 
-      test('nothing blocks when every condition holds', () {
-        expect(blockers(), isEmpty);
-      });
+      test(
+        'without a wire backend even otherwise qualified inputs stay blocked',
+        () {
+          expect(blockers(), ['provenanceNotDeviceReadback']);
+        },
+      );
 
-      test('every condition alone', () {
+      test('each additional condition reports its own reason', () {
         expect(blockers(profile: ProfileCompatibility.noProfile), [
           'noProfile',
+          'provenanceNotDeviceReadback',
         ]);
         expect(blockers(profile: ProfileCompatibility.lengthMismatch), [
           'profileGeometryMismatch',
+          'provenanceNotDeviceReadback',
+        ]);
+        expect(blockers(profile: ProfileCompatibility.referenceMismatch), [
+          'profileReferenceMismatch',
+          'provenanceNotDeviceReadback',
+        ]);
+        expect(blockers(profile: ProfileCompatibility.lengthMatchesGeometry), [
+          'profileReferenceMissing',
+          'provenanceNotDeviceReadback',
+        ]);
+        expect(blockers(offlineEditDenied: true), [
+          'offlineEditDenied',
+          'provenanceNotDeviceReadback',
+        ]);
+        expect(blockers(syntheticProfile: true), [
+          'syntheticProfile',
+          'provenanceNotDeviceReadback',
+        ]);
+        expect(blockers(editAncestryUnverified: true), [
+          'provenanceNotDeviceReadback',
+          'editAncestryUnverified',
         ]);
         expect(blockers(definition: DefinitionCompatibility.noDefinition), [
           'noDefinition',
+          'provenanceNotDeviceReadback',
         ]);
         expect(blockers(definition: DefinitionCompatibility.sizeMismatch), [
           'definitionSizeMismatch',
+          'provenanceNotDeviceReadback',
         ]);
         expect(blockers(definition: DefinitionCompatibility.idMismatch), [
           'definitionIdMismatch',
+          'provenanceNotDeviceReadback',
         ]);
         expect(blockers(definition: DefinitionCompatibility.notCheckable), [
           'definitionNotCheckable',
+          'provenanceNotDeviceReadback',
         ]);
         expect(blockers(manifest: ManifestCompatibility.noManifest), [
           'noManifest',
@@ -1565,29 +1696,36 @@ void main() {
         ]) {
           expect(blockers(manifest: manifest), ['manifestNotValidated']);
         }
-        expect(blockers(readFromEcu: false), ['provenanceNotDeviceReadback']);
+        expect(blockers(), ['provenanceNotDeviceReadback']);
         // Without a manifest that describes the image there is no coverage
         // to judge; the manifest blocker already says so.
-        expect(
-          blockers(
-            manifest: ManifestCompatibility.noManifest,
-            readFromEcu: false,
-          ),
-          ['noManifest'],
-        );
-        expect(
-          blockers(
-            manifest: ManifestCompatibility.shaMismatch,
-            readFromEcu: false,
-          ),
-          ['manifestNotValidated'],
-        );
-        expect(blockers(layout: false), ['noChecksumLayout']);
+        expect(blockers(manifest: ManifestCompatibility.noManifest), [
+          'noManifest',
+        ]);
+        expect(blockers(manifest: ManifestCompatibility.shaMismatch), [
+          'manifestNotValidated',
+        ]);
+        expect(blockers(layout: false), [
+          'provenanceNotDeviceReadback',
+          'noChecksumLayout',
+        ]);
         // Without a layout there are no entries to be "not ok".
-        expect(blockers(layout: false, entriesOk: false), ['noChecksumLayout']);
-        expect(blockers(entriesOk: false), ['checksumEntriesNotAllOk']);
-        expect(blockers(unattributed: 1), ['unattributedBytes']);
-        expect(blockers(tablesEditable: false), ['changedTableNotEditable']);
+        expect(blockers(layout: false, entriesOk: false), [
+          'provenanceNotDeviceReadback',
+          'noChecksumLayout',
+        ]);
+        expect(blockers(entriesOk: false), [
+          'provenanceNotDeviceReadback',
+          'checksumEntriesNotAllOk',
+        ]);
+        expect(blockers(unattributed: 1), [
+          'provenanceNotDeviceReadback',
+          'unattributedBytes',
+        ]);
+        expect(blockers(tablesEditable: false), [
+          'provenanceNotDeviceReadback',
+          'changedTableNotEditable',
+        ]);
       });
 
       test('everything wrong at once lists every blocker in order', () {
@@ -1617,7 +1755,7 @@ void main() {
     test('bytes and hash survive every operation', () {
       final image = baselineImage();
       final sha = image.sha256;
-      expect(sha, sha256Hex(baselineBytes()));
+      expect(sha, _baselineSha);
       final workspace = openBaseline(image: image);
       void check() {
         expect(identical(workspace.original, image), isTrue);

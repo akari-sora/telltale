@@ -1,3 +1,5 @@
+library;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,15 +12,19 @@ import 'package:torque_obd/ecu_studio/rom/definition/scaling_expression.dart';
 // Definitions and image bytes below are synthetic and written by hand for
 // these tests.
 
-ResolvedRomDefinition _rom(String tables, {String romId = ''}) =>
-    DefinitionSet.parse({
-      'one.xml': Uint8List.fromList(
-        utf8.encode(
-          '<roms><rom><romid><xmlid>ONE</xmlid>$romId</romid>$tables</rom>'
-          '</roms>',
-        ),
-      ),
-    }).resolve('ONE');
+ResolvedRomDefinition _rom(
+  String tables, {
+  String romId = '',
+  bool automaticRamOffset = false,
+}) => DefinitionSet.parse({
+  'one.xml': Uint8List.fromList(
+    utf8.encode(
+      '<roms><rom><romid><xmlid>ONE</xmlid><internalidaddress>0</internalidaddress><internalidstring>0x00</internalidstring>'
+      '${automaticRamOffset ? '' : '<noramoffset/>'}$romId</romid>$tables</rom>'
+      '</roms>',
+    ),
+  ),
+}).resolve('ONE');
 
 /// A RomRaider-style table named T.
 TableDefinition _table(String attributes, [String children = '']) =>
@@ -68,7 +74,227 @@ Matcher _encodeRefused(TableEncodeFailure reason) => throwsA(
 
 const String _identity = '<scaling expression="x" to_byte="x"/>';
 
+// Byte zero identifies the synthetic image in _rom.
+TableEdit _edit(TableDefinition table, List<CellChange> changes) =>
+    TableEdit.build(table, changes, image: Uint8List(256));
+
 void main() {
+  test('round 2 D1 a float inverse mapping 2 to zero refuses before returning bytes', () {
+    final t = _row(
+      'float',
+      1,
+      scaling:
+          '<scaling expression="x" to_byte="x-x*1e-9/((x-2)*(x-2)+1e-9)"/>',
+    );
+    expect(t.writability, TableWritability.writable);
+    expect(
+      () => encodeCell(t, 2),
+      _encodeRefused(TableEncodeFailure.inverseFailed),
+    );
+  });
+  test(
+    'round 2 D1 validates the decoded bytes at the declared decimal precision',
+    () {
+      final t = _row(
+        'uint8',
+        1,
+        scaling: '<scaling expression="x" to_byte="x" format="0.00"/>',
+      );
+      expect(encodeCell(t, 2.004).bytes, [2]);
+      expect(
+        () => encodeCell(t, 2.02),
+        _encodeRefused(TableEncodeFailure.inverseFailed),
+      );
+    },
+  );
+  test('explicit printf precision checks stored float32 bytes and unknown formats require an exact value', () {
+    final precise = _row(
+      'float',
+      1,
+      scaling: '<scaling expression="x" to_byte="x" format="%.9f"/>',
+    );
+    expect(encodeCell(precise, 1.5).bytes, [0x3F, 0xC0, 0, 0]);
+    expect(
+      () => encodeCell(precise, 11.7),
+      _encodeRefused(TableEncodeFailure.inverseFailed),
+    );
+    final unknown = _row(
+      'uint8',
+      1,
+      scaling: '<scaling expression="x" to_byte="x" format="0.0E0"/>',
+    );
+    expect(encodeCell(unknown, 2).bytes, [2]);
+    expect(
+      () => encodeCell(unknown, 2.4),
+      _encodeRefused(TableEncodeFailure.inverseFailed),
+    );
+  });
+
+  test('round 2 N4 rounds the unrounded reciprocal inverse in raw space', () {
+    final t = _rom(
+      '<table type="1D" name="T" storagetype="uint8" storageaddress="10">'
+      '<scaling expression="1/(x+1)" to_byte="1/x-1"/></table>',
+      romId: '<filesize>32</filesize>',
+      automaticRamOffset: true,
+    ).table('T')!;
+    expect(t.writability, TableWritability.writable);
+    expect(encodeCell(t, .41).bytes, [1]);
+  });
+  test(
+    'round 2 D2 standalone axes overlapping writable data disable both owners',
+    () {
+      for (final (axis, size) in [('X Axis', 'sizex'), ('Y Axis', 'sizey')]) {
+        final rom = _rom(
+          '<table type="1D" name="D" storagetype="uint8" storageaddress="30">'
+          '$_identity</table><table type="$axis" name="A" storagetype="uint8" '
+          'storageaddress="2F" $size="2">$_identity</table>',
+        );
+        for (final name in ['D', 'A']) {
+          final t = rom.table(name)!;
+          expect(
+            t.issues.map((issue) => issue.code),
+            contains(TableIssueCode.dataOverlapsAxis),
+          );
+          expect(
+            () => _edit(t, const [CellChange(x: 0, y: 0, value: 7)]),
+            _encodeRefused(TableEncodeFailure.notViewable),
+          );
+        }
+      }
+    },
+  );
+  test('round 2 D2 fileSize translates a cell at 0x30 into file byte 0x10', () {
+    final t = _rom(
+      '<table type="1D" name="T" storagetype="uint8" storageaddress="30">'
+      '$_identity</table>',
+      romId: '<fileSize>96</fileSize>',
+      automaticRamOffset: true,
+    ).table('T')!;
+    final bytes = Uint8List(64)
+      ..[0x10] = 11
+      ..[0x30] = 123;
+    expect(decodeTable(t, ByteData.sublistView(bytes)).cells.single.raw, 11);
+    expect(
+      TableEdit.build(t, const [
+        CellChange(x: 0, y: 0, value: 7),
+      ], image: bytes).patches.single.address,
+      0x10,
+    );
+  });
+  test('RomRaider maps axes with the data and honors explicit zero offsets', () {
+    const tables =
+        '<table type="2D" name="D" storagetype="uint8" storageaddress="30" sizex="2">'
+        '$_identity<table type="X Axis" name="A" storagetype="uint8" storageaddress="38">'
+        '$_identity</table></table>';
+    final bytes = Uint8List(64)
+      ..[0x10] = 7
+      ..[0x18] = 9
+      ..[0x30] = 17
+      ..[0x38] = 19;
+    for (final (marker, d, a) in [
+      ('', 0x10, 0x18),
+      ('<noRamOffset/>', 0x30, 0x38),
+      ('<OFFSET>0</OFFSET>', 0x30, 0x38),
+    ]) {
+      final t = _rom(
+        tables,
+        romId: '<FILESIZE>96b</FILESIZE>$marker',
+        automaticRamOffset: true,
+      ).table('D')!;
+      final decoded = decodeTable(t, ByteData.sublistView(bytes));
+      expect(decoded.cells.first.raw, bytes[d]);
+      expect(decoded.xAxis!.values.first.raw, bytes[a]);
+      expect(
+        TableEdit.build(t.xAxis!, const [
+          CellChange(x: 1, y: 0, value: 1),
+        ], image: bytes).patches.single.address,
+        a + 1,
+      );
+    }
+    final unresolved = _rom(
+      tables,
+      romId: '<fileSize>96</fileSize><OFFSET>20</OFFSET>',
+      automaticRamOffset: true,
+    ).table('D')!;
+    expect(unresolved.resolution, TableResolution.unresolved);
+    expect(unresolved.xAxis!.resolution, TableResolution.unresolved);
+  });
+
+  test('the ID of a ByteData subview is checked within the view', () {
+    final t = _row('uint8', 1, scaling: _identity);
+    final backing = Uint8List(64)..[8] = 1;
+    expect(
+      () => decodeTable(t, ByteData.sublistView(backing, 8, 40)),
+      _decodeRefused(TableDecodeFailure.notViewable),
+    );
+    backing[0] = 1;
+    backing[8] = 0;
+    backing[24] = 123;
+    expect(
+      decodeTable(t, ByteData.sublistView(backing, 8, 40)).cells.single.raw,
+      123,
+    );
+  });
+
+  test('a missing RomRaider file size cannot imply direct file addressing', () {
+    final t = _rom(
+      '<table name="T" type="1D" storageaddress="10" storagetype="uint8">$_identity</table>',
+      automaticRamOffset: true,
+    ).table('T')!;
+    final bytes = Uint8List(32)..[16] = 123;
+    expect(
+      () => decodeTable(t, ByteData.sublistView(bytes)),
+      _decodeRefused(TableDecodeFailure.outOfBounds),
+    );
+    expect(
+      () => TableEdit.build(t, const [
+        CellChange(x: 0, y: 0, value: 7),
+      ], image: bytes),
+      _encodeRefused(TableEncodeFailure.imageMismatch),
+    );
+  });
+
+  test('round 2 D2 a same-size image with another ID cannot decode 123', () {
+    final t = _row('uint8', 1, scaling: _identity);
+    final data = _image(32, {
+      0: [1],
+      16: [123],
+    });
+    expect(
+      () => decodeTable(t, data),
+      _decodeRefused(TableDecodeFailure.notViewable),
+    );
+  });
+
+  test('patches require a matching internal ID, image size and axis bounds', () {
+    final t = _rom(
+      '<table type="1D" name="T" storagetype="uint8" storageaddress="10">'
+      '$_identity</table>',
+      romId: '<filesize>64</filesize>',
+      automaticRamOffset: true,
+    ).table('T')!;
+    const change = [CellChange(x: 0, y: 0, value: 7)];
+    expect(
+      () => TableEdit.build(t, change, image: Uint8List(64)..[0] = 1),
+      _encodeRefused(TableEncodeFailure.imageMismatch),
+    );
+    expect(
+      () => TableEdit.build(t, change, image: Uint8List(32)),
+      _encodeRefused(TableEncodeFailure.imageMismatch),
+    );
+    expect(
+      () => decodeTable(t, ByteData(32)),
+      _decodeRefused(TableDecodeFailure.outOfBounds),
+    );
+    final axisOutside = _table(
+      'type="2D" storagetype="uint8" storageaddress="10" sizex="2"',
+      '$_identity<table type="X Axis" name="X" storagetype="uint8" storageaddress="80"/>',
+    );
+    expect(
+      () => TableEdit.build(axisOutside, change, image: Uint8List(64)),
+      _encodeRefused(TableEncodeFailure.imageMismatch),
+    );
+  });
   group('decode: storage type and byte order', () {
     test('uint8 and int8, including the sign bit', () {
       const bytes = [0x00, 0x7F, 0x80, 0xFF];
@@ -247,7 +473,7 @@ void main() {
       final rom = DefinitionSet.parse({
         'one.xml': Uint8List.fromList(
           utf8.encode(
-            '<rom><romid><xmlid>ONE</xmlid></romid>'
+            '<rom><romid><xmlid>ONE</xmlid><internalidaddress>0</internalidaddress><internalidstring>0x00</internalidstring></romid>'
             '<scaling name="S" toexpr="x" frexpr="x" storagetype="uint8"/>'
             '<table name="T" type="3D" address="20" scaling="S">'
             '<table name="X" type="X Axis" elements="3" address="10" '
@@ -359,7 +585,7 @@ void main() {
       );
       expect(
         () => decodeTable(table, _image(0, {})),
-        _decodeRefused(TableDecodeFailure.outOfBounds),
+        _decodeRefused(TableDecodeFailure.notViewable),
       );
     });
 
@@ -424,7 +650,7 @@ void main() {
           _encodeRefused(TableEncodeFailure.notViewable),
         );
         expect(
-          () => TableEdit.build(table, const []),
+          () => _edit(table, const []),
           _encodeRefused(TableEncodeFailure.notViewable),
         );
       }
@@ -432,6 +658,47 @@ void main() {
   });
 
   group('encode: rounding and bytes', () {
+    test('a biased float inverse near zero makes the table read-only', () {
+      for (final bias in ['1e-8', '1e-60']) {
+        final t = _row(
+          'float',
+          1,
+          scaling: '<scaling expression="x" to_byte="x+$bias"/>',
+        );
+        expect(t.writability, TableWritability.inverseInconsistent);
+        expect(
+          () => encodeCell(t, 0),
+          _encodeRefused(TableEncodeFailure.readOnly),
+        );
+      }
+    });
+    test(
+      'decode the edited value even when the inverse passes every sample',
+      () {
+        // At 2 the extra term is 20. Of 22 and its two adjacent float32
+        // values the lower neighbor is strictly closer to 2.
+        final table = _row(
+          'float',
+          1,
+          scaling:
+              '<scaling expression="x" to_byte="x+1e-8*x/((x-2)*(x-2)+1e-9)"/>',
+        );
+        expect(table.writability, TableWritability.writable);
+        expect(encodeCell(table, 1).raw, 1);
+        expect(
+          () => encodeCell(table, 2),
+          _encodeRefused(TableEncodeFailure.inverseFailed),
+        );
+      },
+    );
+
+    test('a nonzero engineering value that narrows to zero is refused', () {
+      final t = _row('float', 1, scaling: _identity);
+      expect(
+        () => encodeCell(t, 1e-49),
+        _encodeRefused(TableEncodeFailure.outsideStorageRange),
+      );
+    });
     test('goes through the inverse expression', () {
       final table = _row(
         'uint8',
@@ -455,6 +722,8 @@ void main() {
       expect(encodeCell(table, 2.6).raw, 3);
       expect(encodeCell(table, -2.4).raw, -2);
       expect(encodeCell(table, -2.6).raw, -3);
+      expect(encodeCell(table, 0.49999999999999994).raw, 0);
+      expect(encodeCell(table, -0.5000000000000001).raw, -1);
       expect(encodeCell(table, 0.5).raw, 1);
       expect(encodeCell(table, -0.5).raw, 0);
       expect(encodeCell(table, -2.5).bytes, [0xFE]);
@@ -697,8 +966,7 @@ void main() {
           ),
         );
         expect(
-          () =>
-              TableEdit.build(table, const [CellChange(x: 0, y: 0, value: 4)]),
+          () => _edit(table, const [CellChange(x: 0, y: 0, value: 4)]),
           _encodeRefused(TableEncodeFailure.readOnly),
         );
       });
@@ -720,7 +988,7 @@ void main() {
         _encodeRefused(TableEncodeFailure.notViewable),
       );
       expect(
-        () => TableEdit.build(table.yAxis!, const []),
+        () => _edit(table.yAxis!, const []),
         _encodeRefused(TableEncodeFailure.notViewable),
       );
     });
@@ -740,7 +1008,7 @@ void main() {
     );
 
     test('exact patches, sorted by address', () {
-      final edit = TableEdit.build(table(), const [
+      final edit = _edit(table(), const [
         // Cell (2, 1) is number 1*3 + 2 = 5: address 0x20 + 5*2 = 0x2A.
         CellChange(x: 2, y: 1, value: 4660),
         // Cell (0, 0): address 0x20.
@@ -757,7 +1025,7 @@ void main() {
 
     test('patches stay inside the data footprint and off the axes', () {
       final t = table();
-      final edit = TableEdit.build(t, [
+      final edit = _edit(t, [
         for (var y = 0; y < 2; y++)
           for (var x = 0; x < 3; x++)
             CellChange(x: x, y: y, value: (10 * y + x).toDouble()),
@@ -790,9 +1058,7 @@ void main() {
         ..setAll(0x10, [1, 2, 3])
         ..setAll(0x14, [5, 0, 9, 0])
         ..setAll(0x20, [0, 11, 0, 12, 0, 13, 0, 21, 0, 22, 0, 23]);
-      final edit = TableEdit.build(t, const [
-        CellChange(x: 1, y: 1, value: 999),
-      ]);
+      final edit = _edit(t, const [CellChange(x: 1, y: 1, value: 999)]);
       for (final patch in edit.patches) {
         bytes.setAll(patch.address, patch.bytes);
       }
@@ -815,7 +1081,7 @@ void main() {
         CellChange(x: 2, y: 2, value: 1),
       ]) {
         expect(
-          () => TableEdit.build(t, [change]),
+          () => _edit(t, [change]),
           _encodeRefused(TableEncodeFailure.cellOutOfRange),
           reason: '${change.x},${change.y}',
         );
@@ -824,7 +1090,7 @@ void main() {
 
     test('two changes to one cell are refused', () {
       expect(
-        () => TableEdit.build(table(), const [
+        () => _edit(table(), const [
           CellChange(x: 1, y: 1, value: 1),
           CellChange(x: 1, y: 1, value: 2),
         ]),
@@ -834,7 +1100,7 @@ void main() {
 
     test('one refused change refuses the whole edit', () {
       expect(
-        () => TableEdit.build(table(), const [
+        () => _edit(table(), const [
           CellChange(x: 0, y: 0, value: 1),
           CellChange(x: 1, y: 0, value: 70000),
         ]),
@@ -843,33 +1109,27 @@ void main() {
     });
 
     test('no changes, no patches', () {
-      expect(TableEdit.build(table(), const []).patches, isEmpty);
+      expect(_edit(table(), const []).patches, isEmpty);
     });
 
     test('an axis is edited only as its own target', () {
       final t = table();
       // X axis cell 1: address 0x11, one byte.
-      final xEdit = TableEdit.build(t.xAxis!, const [
-        CellChange(x: 1, y: 0, value: 77),
-      ]);
+      final xEdit = _edit(t.xAxis!, const [CellChange(x: 1, y: 0, value: 77)]);
       expect(xEdit.patches.single.address, 0x11);
       expect(xEdit.patches.single.bytes, [77]);
       // Y axis cell 1: address 0x14 + 2 = 0x16, little-endian 0x0102.
-      final yEdit = TableEdit.build(t.yAxis!, const [
-        CellChange(x: 0, y: 1, value: 258),
-      ]);
+      final yEdit = _edit(t.yAxis!, const [CellChange(x: 0, y: 1, value: 258)]);
       expect(yEdit.patches.single.address, 0x16);
       expect(yEdit.patches.single.bytes, [0x02, 0x01]);
       // The X axis has one row: there is no y = 1.
       expect(
-        () =>
-            TableEdit.build(t.xAxis!, const [CellChange(x: 0, y: 1, value: 1)]),
+        () => _edit(t.xAxis!, const [CellChange(x: 0, y: 1, value: 1)]),
         _encodeRefused(TableEncodeFailure.cellOutOfRange),
       );
       // And it has three cells, not six.
       expect(
-        () =>
-            TableEdit.build(t.xAxis!, const [CellChange(x: 3, y: 0, value: 1)]),
+        () => _edit(t.xAxis!, const [CellChange(x: 3, y: 0, value: 1)]),
         _encodeRefused(TableEncodeFailure.cellOutOfRange),
       );
     });
@@ -981,7 +1241,7 @@ void main() {
       final diagnostics = tableDiagnostics(
         decodeTable(table, _image(0x10 + 2000, {})),
       );
-      expect(diagnostics, hasLength(maxTableDiagnostics + 1));
+      expect(diagnostics, hasLength(1025));
       expect(diagnostics.last.code, TableDiagnosticCode.truncated);
       expect(
         diagnostics.first,

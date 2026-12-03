@@ -1,23 +1,24 @@
-/// A closed arithmetic evaluator for the scaling formulas found in
-/// user-supplied ECU definition files.
-///
-/// Definition files are hostile input: the upstream readers hand the same
-/// attribute text to general expression engines that also accept function
-/// calls and extra variables (RomRaider@9ee89f86
-/// `src/main/java/com/romraider/util/JEPUtil.java:46-60` registers the JEP
-/// standard functions and a `BitWise` function). Nothing of that is accepted
-/// here. The grammar is numbers, the variable `x`, `+ - * /`, unary sign and
-/// parentheses, and every other character is a typed parse error.
-///
-/// The exponent operator `^` is deliberately absent. Its precedence against
-/// unary minus could not be established from upstream source (JEP and meval
-/// are binary/registry dependencies of the upstreams, and FastECU@7361fafc
-/// `file_actions.cpp:2740-2855` does not parse it at all), and a formula
-/// evaluated with the wrong precedence is a plausible wrong number.
-///
-/// No upstream code is adapted in this file; only the accepted surface was
-/// established from the readers cited above.
 library;
+
+// A closed arithmetic evaluator for the scaling formulas found in
+// user-supplied ECU definition files.
+//
+// Definition files are hostile input: the upstream readers hand the same
+// attribute text to general expression engines that also accept function
+// calls and extra variables (RomRaider@9ee89f86
+// `src/main/java/com/romraider/util/JEPUtil.java:46-60` registers the JEP
+// standard functions and a `BitWise` function). Nothing of that is accepted
+// here. The grammar is numbers, the variable `x`, `+ - * /`, unary sign and
+// parentheses, and every other character is a typed parse error.
+//
+// The exponent operator `^` is deliberately absent. Its precedence against
+// unary minus could not be established from upstream source (JEP and meval
+// are binary/registry dependencies of the upstreams, and FastECU@7361fafc
+// `file_actions.cpp:2740-2855` does not parse it at all), and a formula
+// evaluated with the wrong precedence is a plausible wrong number.
+//
+// No upstream code is adapted in this file; only the accepted surface was
+// established from the readers cited above.
 
 /// Longest expression text accepted, in UTF-16 code units.
 const int maxExpressionLength = 256;
@@ -67,6 +68,9 @@ enum ScalingEvalFailure {
   /// An intermediate or final result overflowed or was NaN.
   nonFiniteResult,
   nonFiniteInput,
+
+  /// A nonzero result rounded to zero at double precision.
+  underflow,
 
   /// The definition gives no engineering-to-raw expression.
   noInverse,
@@ -216,11 +220,17 @@ final class ScalingExpression {
             result = a - b;
           case _TokenType.star:
             result = a * b;
+            if (result == 0 && a != 0 && b != 0) {
+              throw const _EvalAbort(ScalingEvalFailure.underflow);
+            }
           case _TokenType.slash:
             if (b == 0) {
               throw const _EvalAbort(ScalingEvalFailure.divisionByZero);
             }
             result = a / b;
+            if (result == 0 && a != 0) {
+              throw const _EvalAbort(ScalingEvalFailure.underflow);
+            }
           case _TokenType.number ||
               _TokenType.variable ||
               _TokenType.open ||
@@ -338,7 +348,10 @@ final class ScalingExpression {
     if (text.startsWith('.')) text = '0$text';
     text = text.replaceFirst(RegExp(r'\.(?=$|[eE])'), '.0');
     final value = double.tryParse(text);
-    if (value == null || !value.isFinite) {
+    if (value == null ||
+        !value.isFinite ||
+        (value == 0 &&
+            RegExp(r'[1-9]').hasMatch(text.split(RegExp('[eE]')).first))) {
       throw ScalingExpressionException(
         ExpressionParseFailure.malformedNumber,
         start,

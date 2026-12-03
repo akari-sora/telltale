@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../../core/address_interval.dart';
 import '../../core/content_hash.dart';
 import 'rom_image.dart';
+import 'rom_readback.dart';
 
 /// What is known about how the bytes of one region got into the file.
 enum RomCoverageKind {
@@ -36,6 +37,8 @@ enum RomCoverageKind {
 /// How the file as a whole came to exist.
 enum RomImageOrigin {
   desktopToolImport('desktop_tool_import'),
+
+  /// Historical schema-v1 label. Imports expose desktopToolImport as origin.
   ecuReadback('ecu_readback'),
   syntheticFixture('synthetic_fixture'),
   editedExport('edited_export');
@@ -111,6 +114,9 @@ enum RomManifestRejection {
 
   /// Readback results may only be labelled as a device read or a fixture.
   originNotAllowedForReadback,
+  sameAcquisition,
+  comparisonUnproven,
+  comparisonMismatch,
 }
 
 /// A manifest that breaks the schema or one of its invariants.
@@ -309,16 +315,11 @@ final class RomProfileRef {
   };
 }
 
-/// Schema v1 record of what a ROM file actually is.
+/// A schema-v1 description of an image and the acquisition it records.
 ///
-/// The manifest exists so that a file can never claim more than was done:
-/// which bytes came from the ECU, which were invented by a tool, and which
-/// were never read. Every invariant is checked in the constructor, and
-/// parsing goes through the constructor, so no instance can break one.
-///
-/// There is deliberately no flag that marks an image as a full dump.
-/// [isCompleteDeviceReadback] is derived from the coverage and the origin
-/// and cannot be set.
+/// Imported verification and coverage describe the saved record. A device
+/// origin will be added with the wire backend under #143. Until then neither
+/// a file nor a simulated acquisition can qualify for workspace flash review.
 final class RomBackupManifest {
   static const int schemaVersion = 1;
 
@@ -330,9 +331,17 @@ final class RomBackupManifest {
 
   final String imageSha256;
   final int imageLength;
-  final RomImageOrigin origin;
 
-  /// Ascending segments that tile `[0, imageLength)` exactly.
+  /// Origin of the saved record, retained for schema-v1 round trips.
+  final RomImageOrigin _recordedOrigin;
+
+  /// How this process obtained the image. Historical device claims are imports.
+  RomImageOrigin get origin => _recordedOrigin == RomImageOrigin.ecuReadback
+      ? RomImageOrigin.desktopToolImport
+      : _recordedOrigin;
+
+  /// Ascending segments that tile `[0, imageLength)` exactly. In a saved
+  /// device record these describe the coverage originally claimed.
   final List<RomCoverageSegment> coverage;
   final RomToolInfo tool;
   final RomAdapterInfo? adapter;
@@ -352,10 +361,13 @@ final class RomBackupManifest {
   final String? parentImageSha256;
   final String? notes;
 
-  RomBackupManifest({
+  /// Physical verification requires the wire acquisition backend tracked by #143.
+  bool get verifiedInProcess => false;
+
+  RomBackupManifest._({
     required String imageSha256,
     required this.imageLength,
-    required this.origin,
+    required RomImageOrigin origin,
     required List<RomCoverageSegment> coverage,
     required this.tool,
     required String capturedAt,
@@ -366,7 +378,8 @@ final class RomBackupManifest {
     String? baselineSha256,
     String? parentImageSha256,
     String? notes,
-  }) : imageSha256 = _checkSha(imageSha256, 'image_sha256'),
+  }) : _recordedOrigin = origin,
+       imageSha256 = _checkSha(imageSha256, 'image_sha256'),
        coverage = List.unmodifiable(coverage),
        capturedAt = _checkTimestamp(capturedAt, 'captured_at'),
        calibrationFingerprint = calibrationFingerprint == null
@@ -414,13 +427,6 @@ final class RomBackupManifest {
         'parent_image_sha256',
       );
     }
-    if (verification != RomVerification.unverified &&
-        byteCountOfKind(RomCoverageKind.notRead) > 0) {
-      throw const RomManifestRejected(
-        RomManifestRejection.verificationWithUnreadBytes,
-        'verification',
-      );
-    }
   }
 
   void _checkTiling() {
@@ -459,12 +465,31 @@ final class RomBackupManifest {
     }
   }
 
-  /// Manifest for a file produced by a desktop tool.
-  ///
-  /// Only the caller knows which regions the tool really read (from the ECU
-  /// profile geometry), so it states them in [statedCoverage]. Without a
-  /// statement the whole file is [RomCoverageKind.unknownProvenance]: the
-  /// bytes are never inspected to guess a kind.
+  /// Constructed by the readback path. The receipt fixes source, coverage
+  /// and bytes together; metadata supplied here cannot create evidence.
+  factory RomBackupManifest.fromAcquisition(
+    ReadbackAcquisition acquisition, {
+    required RomToolInfo tool,
+    required String capturedAt,
+    RomAdapterInfo? adapter,
+    RomProfileRef? profile,
+    String? calibrationFingerprint,
+    String? notes,
+  }) => RomBackupManifest._(
+    imageSha256: acquisition.image.sha256,
+    imageLength: acquisition.image.length,
+    origin: RomImageOrigin.syntheticFixture,
+    coverage: acquisition.coverage,
+    tool: tool,
+    capturedAt: capturedAt,
+    adapter: adapter,
+    profile: profile,
+    calibrationFingerprint: calibrationFingerprint,
+    notes: notes,
+  );
+
+  /// A desktop file can substantiate a declared constant fill. Its other
+  /// bytes have unknown device provenance, including old read declarations.
   factory RomBackupManifest.forDesktopImport({
     required RomImage image,
     required RomToolInfo tool,
@@ -473,47 +498,92 @@ final class RomBackupManifest {
     RomProfileRef? profile,
     String? calibrationFingerprint,
     String? notes,
-  }) => RomBackupManifest(
-    imageSha256: image.sha256,
-    imageLength: image.length,
-    origin: RomImageOrigin.desktopToolImport,
-    coverage:
-        statedCoverage ??
-        [
-          RomCoverageSegment(
-            interval: image.extent,
-            kind: RomCoverageKind.unknownProvenance,
-          ),
-        ],
-    tool: tool,
-    capturedAt: capturedAt,
-    profile: profile,
-    calibrationFingerprint: calibrationFingerprint,
-    notes: notes,
-  );
+  }) {
+    final manifest = RomBackupManifest._(
+      imageSha256: image.sha256,
+      imageLength: image.length,
+      origin: RomImageOrigin.desktopToolImport,
+      coverage: statedCoverage == null
+          ? [
+              RomCoverageSegment(
+                interval: image.extent,
+                kind: RomCoverageKind.unknownProvenance,
+              ),
+            ]
+          : [for (final item in statedCoverage) _desktopCoverage(item)],
+      tool: tool,
+      capturedAt: capturedAt,
+      profile: profile,
+      calibrationFingerprint: calibrationFingerprint,
+      notes: notes,
+    );
+    manifest.validateAgainst(image);
+    return manifest;
+  }
 
-  /// The same manifest with a different verification claim.
-  ///
-  /// Goes through the constructor, so an image with unread bytes still
-  /// cannot be given a claim.
-  RomBackupManifest withVerification(
-    RomVerification verification, {
-    String? baselineSha256,
-  }) => RomBackupManifest(
-    imageSha256: imageSha256,
-    imageLength: imageLength,
-    origin: origin,
-    coverage: coverage,
-    tool: tool,
-    capturedAt: capturedAt,
-    adapter: adapter,
-    profile: profile,
-    calibrationFingerprint: calibrationFingerprint,
-    verification: verification,
-    baselineSha256: baselineSha256,
-    parentImageSha256: parentImageSha256,
-    notes: notes,
-  );
+  static RomCoverageSegment _desktopCoverage(RomCoverageSegment item) =>
+      item.kind == RomCoverageKind.syntheticFill
+      ? item
+      : RomCoverageSegment(
+          interval: item.interval,
+          kind: RomCoverageKind.unknownProvenance,
+        );
+
+  /// A byte-validated parent supplies its fill and unread regions. Historical
+  /// device coverage becomes unknown on export. Every stated fill is checked
+  /// against the edited bytes, including checksum changes.
+  factory RomBackupManifest.forEditedExport({
+    required RomImage image,
+    required RomImage parent,
+    RomBackupManifest? parentManifest,
+    required RomToolInfo tool,
+    required String capturedAt,
+  }) {
+    if (image.length != parent.length) {
+      throw const RomManifestImageMismatch(
+        RomManifestImageMismatchReason.lengthMismatch,
+      );
+    }
+    parentManifest?.validateAgainst(parent);
+    final coverage = parentManifest == null
+        ? [
+            RomCoverageSegment(
+              interval: image.extent,
+              kind: RomCoverageKind.unknownProvenance,
+            ),
+          ]
+        : [
+            for (final item in parentManifest.coverage)
+              if (item.kind == RomCoverageKind.readFromEcu)
+                _desktopCoverage(item)
+              else
+                item,
+          ];
+    final manifest = RomBackupManifest._(
+      imageSha256: image.sha256,
+      imageLength: image.length,
+      origin: RomImageOrigin.editedExport,
+      coverage: coverage,
+      tool: tool,
+      capturedAt: capturedAt,
+      parentImageSha256: parent.sha256,
+      profile: parentManifest?.profile,
+    );
+    manifest.validateAgainst(image);
+    return manifest;
+  }
+
+  /// Caller-delivered buffers cannot attest two physical reads (ADR §2.5, #143).
+  static RomBackupManifest verifyReadTwice(
+    CompleteReadback first,
+    CompleteReadback second,
+  ) => throw const RomManifestRejected(RomManifestRejection.comparisonUnproven);
+
+  /// A caller-delivered baseline cannot attest a physical read (ADR §2.5, #143).
+  static RomBackupManifest verifyAgainstBaseline(
+    CompleteReadback read,
+    RomBackup baseline,
+  ) => throw const RomManifestRejected(RomManifestRejection.comparisonUnproven);
 
   /// Merged intervals whose bytes are of [kind].
   List<AddressInterval> intervalsOfKind(RomCoverageKind kind) =>
@@ -530,15 +600,8 @@ final class RomBackupManifest {
     return total;
   }
 
-  /// Whether every byte of the file was returned by an ECU.
-  ///
-  /// False as soon as one byte is a fill, unread or of unknown provenance.
-  /// Also false for fixtures and edited exports whatever their coverage
-  /// says: a mock read and an edited file are not what a device holds.
-  bool get isCompleteDeviceReadback =>
-      (origin == RomImageOrigin.ecuReadback ||
-          origin == RomImageOrigin.desktopToolImport) &&
-      byteCountOfKind(RomCoverageKind.readFromEcu) == imageLength;
+  /// No public acquisition is a device readback before the #143 wire backend.
+  bool get isCompleteDeviceReadback => false;
 
   /// Checks that [image] is the file this manifest describes.
   ///
@@ -577,7 +640,7 @@ final class RomBackupManifest {
     'schema_version': schemaVersion,
     'image_sha256': imageSha256,
     'image_length': imageLength,
-    'origin': origin.stableId,
+    'origin': _recordedOrigin.stableId,
     'coverage': [for (final segment in coverage) segment.toJson()],
     'tool': tool.toJson(),
     'adapter': adapter?.toJson(),
@@ -665,6 +728,14 @@ final class RomBackupManifest {
         _segment(rawCoverage[i], 'coverage[$i]'),
     ];
 
+    if (verification != RomVerification.unverified &&
+        coverage.any((segment) => segment.kind == RomCoverageKind.notRead)) {
+      throw const RomManifestRejected(
+        RomManifestRejection.verificationWithUnreadBytes,
+        'verification',
+      );
+    }
+
     final tool = _object(root['tool'], 'tool', const {'name', 'version'});
     final rawAdapter = root['adapter'];
     final adapter = rawAdapter == null
@@ -679,11 +750,21 @@ final class RomBackupManifest {
             'canonical_hash',
           });
 
-    return RomBackupManifest(
+    return RomBackupManifest._(
       imageSha256: _string(root, 'image_sha256', 'image_sha256'),
       imageLength: _int(root, 'image_length', 'image_length'),
       origin: origin,
-      coverage: coverage,
+      coverage: origin == RomImageOrigin.desktopToolImport
+          ? coverage.map(_desktopCoverage).toList()
+          : origin == RomImageOrigin.syntheticFixture
+          ? [
+              for (final item in coverage)
+                if (item.kind == RomCoverageKind.readFromEcu)
+                  _desktopCoverage(item)
+                else
+                  item,
+            ]
+          : coverage,
       tool: RomToolInfo(
         name: _string(tool, 'name', 'tool.name'),
         version: _string(tool, 'version', 'tool.version'),

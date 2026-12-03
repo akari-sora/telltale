@@ -5,13 +5,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:torque_obd/ecu_studio/core/address_interval.dart';
-import 'package:torque_obd/ecu_studio/core/content_hash.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:torque_obd/ecu_studio/identity/ecu_profile.dart';
+import 'package:torque_obd/ecu_studio/identity/ecu_profile_registry.dart';
 import 'package:torque_obd/ecu_studio/rom/definition/rom_definition.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_backup_manifest.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_checksum.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_image.dart';
+import 'package:torque_obd/ecu_studio/rom/image/rom_readback.dart';
 import 'package:torque_obd/ecu_studio/rom/workspace/rom_workspace.dart';
+
+import '../../image/support/manifest_record.dart';
 
 // Everything here is synthetic and written by hand for these tests: the
 // image bytes, the definitions, the profile and the manifests. No byte comes
@@ -29,12 +33,12 @@ import 'package:torque_obd/ecu_studio/rom/workspace/rom_workspace.dart';
 //   0xE00  checksum table, two 12-byte entries {start, end, value}
 //
 // Profile regions:  [0x000,0x100) protected, [0x100,0x200) unreadable over
-// OBD, [0x200,0xE00) calibration and code, [0xE00,0x1000) checksum table.
+// OBD, [0xE00,0xE18) checksum table, remaining bytes calibration and code.
 //
-// Baseline manifest coverage: the whole image read from ECU.
-// Mixed manifest coverage (mixedCoverage): [0x000,0x800) read from ECU,
+// Baseline manifest coverage: the whole image is synthetic, provenance unknown.
+// Mixed manifest coverage (mixedCoverage): [0x000,0x800) unknown provenance,
 // [0x800,0x900) synthetic fill 0xFF, [0x900,0xA00) not read, [0xA00,0xB00)
-// unknown provenance, [0xB00,0x1000) read from ECU.
+// unknown provenance, [0xB00,0x1000) unknown provenance.
 //
 // Checksum arithmetic (big-endian 32-bit words, sum modulo 2^32, value =
 // 0x5AA5A55A - sum), worked by hand:
@@ -85,8 +89,11 @@ Uint8List bytesWith(Map<int, List<int>> patches) {
 
 RomImage baselineImage() => RomImage.fromBytes(baselineBytes());
 
-ChecksumTableLayout baselineLayout() =>
-    ChecksumTableLayout(tableAddress: 0xE00, entryCount: 2);
+ChecksumTableLayout baselineLayout() => ChecksumTableLayout(
+  convention: const RomRaiderChecksumConvention(ramOffset: 0),
+  tableAddress: 0xE00,
+  entryCount: 2,
+);
 
 const String _identityScaling = '<scaling expression="x" to_byte="x"/>';
 
@@ -135,7 +142,7 @@ final String fixtureTables = [
   ),
   _byteTable('Protected Tbl', '80'),
   _byteTable('Unreadable Tbl', '180'),
-  _byteTable('Checksum Region Tbl', 'F00'),
+  _byteTable('Checksum Region Tbl', 'E00'),
   _byteTable('Fill Tbl', '800'),
   _byteTable('Unread Tbl', '900'),
   _byteTable('Unknown Tbl', 'A00'),
@@ -151,12 +158,15 @@ final String fixtureTables = [
       'storageaddress="550" swapxy="true">$_identityScaling</table>',
   _byteTable('Invalid', '554', '<scaling expression="x^2" to_byte="x"/>'),
   '<table type="1D" name="Outside" storagetype="uint16" endian="big" '
-      'storageaddress="FFF">$_identityScaling</table>',
+      'storageaddress="1004">$_identityScaling</table>',
   '<table type="2D" name="Axis Outside" storagetype="uint8" '
       'storageaddress="560" sizey="2">$_identityScaling'
       '<table type="Y Axis" name="Beyond" storagetype="uint8" '
       'storageaddress="FFF">$_identityScaling</table></table>',
 ].join();
+
+const String fixtureChecksumTable =
+    '<table type="2D" name="Checksum Fix" storagetype="uint8" storageaddress="E00" sizey="24"/>';
 
 const String matchingRomId =
     '<internalidaddress>200</internalidaddress>'
@@ -170,7 +180,7 @@ ResolvedRomDefinition romRaiderDefinition({
 }) => DefinitionSet.parse({
   'fixture.xml': Uint8List.fromList(
     utf8.encode(
-      '<roms><rom><romid><xmlid>TTWS1</xmlid>$romId</romid>'
+      '<roms><rom><romid><xmlid>TTWS1</xmlid><noramoffset/>$romId</romid>'
       '${tables ?? fixtureTables}</rom></roms>',
     ),
   ),
@@ -217,7 +227,13 @@ String _canonicalJson(Object? value) {
 
 /// A synthetic profile whose geometry describes an image of [totalSize]
 /// bytes. The last region grows with [totalSize].
-EcuProfile fixtureProfile({int totalSize = imageLength}) {
+EcuProfile fixtureProfile({
+  int totalSize = imageLength,
+  bool revoked = false,
+  bool synthetic = true,
+  bool grantsOfflineEdit = true,
+  List<Map<String, Object?>>? regions,
+}) {
   final document = <String, Object?>{
     'profile_id': 'workspace_test_ecu',
     'schema_version': 1,
@@ -233,12 +249,15 @@ EcuProfile fixtureProfile({int totalSize = imageLength}) {
     },
     'rom_geometry': {
       'total_size': totalSize,
-      'regions': [
-        _region(0x000, 0x100, 'protected'),
-        _region(0x100, 0x100, 'unreadable_over_obd'),
-        _region(0x200, 0xC00, 'calibration_and_code'),
-        _region(0xE00, totalSize - 0xE00, 'checksum_table'),
-      ],
+      'regions':
+          regions ??
+          [
+            _region(0x000, 0x100, 'protected'),
+            _region(0x100, 0x100, 'unreadable_over_obd'),
+            _region(0x200, 0xC00, 'calibration_and_code'),
+            _region(0xE00, 24, 'checksum_table'),
+            _region(0xE18, totalSize - 0xE18, 'calibration_and_code'),
+          ],
     },
     'addressing': {
       'bus': 'can_11bit_500k',
@@ -260,22 +279,36 @@ EcuProfile fixtureProfile({int totalSize = imageLength}) {
         'bench_program',
         'live_program',
       ])
-        operation: {
-          'qualification': 'syntheticFixture',
-          'evidence': <Object?>[],
-        },
+        if (operation != 'offline_edit' || grantsOfflineEdit)
+          operation: {
+            'qualification': synthetic ? 'syntheticFixture' : 'needsSource',
+            'evidence': <Object?>[],
+          },
     },
     'sources': <Object?>[],
     'supersedes': null,
-    'is_revoked': false,
+    'is_revoked': revoked,
   };
   return EcuProfile.fromJsonString(
     jsonEncode({
       ...document,
-      'canonical_hash': sha256Hex(utf8.encode(_canonicalJson(document))),
+      'canonical_hash': crypto.sha256
+          .convert(utf8.encode(_canonicalJson(document)))
+          .toString(),
     }),
   );
 }
+
+RomProfileRef profileRef(
+  EcuProfile profile, {
+  String? id,
+  int? revision,
+  String? hash,
+}) => RomProfileRef(
+  profileId: id ?? profile.profileId,
+  revision: revision ?? profile.revision,
+  canonicalHash: hash ?? profile.canonicalHash,
+);
 
 RomToolInfo fixtureTool() => RomToolInfo(name: 'telltale-test', version: '0');
 
@@ -284,14 +317,14 @@ const String capturedAt = '2026-01-02T03:04:05Z';
 List<RomCoverageSegment> baselineCoverage() => [
   RomCoverageSegment(
     interval: iv(0x000, 0x1000),
-    kind: RomCoverageKind.readFromEcu,
+    kind: RomCoverageKind.unknownProvenance,
   ),
 ];
 
 List<RomCoverageSegment> mixedCoverage() => [
   RomCoverageSegment(
     interval: iv(0x000, 0x800),
-    kind: RomCoverageKind.readFromEcu,
+    kind: RomCoverageKind.unknownProvenance,
   ),
   RomCoverageSegment(
     interval: iv(0x800, 0x100),
@@ -305,7 +338,7 @@ List<RomCoverageSegment> mixedCoverage() => [
   ),
   RomCoverageSegment(
     interval: iv(0xB00, 0x500),
-    kind: RomCoverageKind.readFromEcu,
+    kind: RomCoverageKind.unknownProvenance,
   ),
 ];
 
@@ -314,35 +347,69 @@ RomBackupManifest manifestFor(
   RomImage image, {
   RomProfileRef? profile,
   List<RomCoverageSegment>? coverage,
-}) => RomBackupManifest(
-  profile: profile,
-  imageSha256: image.sha256,
-  imageLength: image.length,
-  origin: RomImageOrigin.syntheticFixture,
-  coverage: coverage ?? baselineCoverage(),
-  tool: fixtureTool(),
-  capturedAt: '2025-12-31T23:59:59Z',
-);
+}) {
+  if (coverage != null) {
+    return storedManifest(
+      profile: profile,
+      imageSha256: image.sha256,
+      imageLength: image.length,
+      origin: RomImageOrigin.syntheticFixture,
+      coverage: coverage,
+      tool: fixtureTool(),
+      capturedAt: capturedAt,
+    );
+  }
+  final pass = RomReadbackAccumulator.simulated(image.length)
+    ..addChunk(offset: 0, requestedLength: image.length, bytes: image.bytes);
+  return (pass.finish(
+    tool: fixtureTool(),
+    capturedAt: capturedAt,
+    profile: profile,
+  ) as CompleteReadback).manifest;
+}
 
-/// The all-green workspace: matching definition, profile, validated manifest
-/// and checksum layout. Each negative test changes exactly one of these.
+/// An offline synthetic workspace.
 RomWorkspace openBaseline({
   RomImage? image,
   bool withDefinition = true,
   ResolvedRomDefinition? definition,
   bool withProfile = true,
   EcuProfile? profile,
+  EcuProfileRegistry? registry,
+  bool withRegistry = true,
+  RomExported? sourceExport,
   bool withManifest = true,
   RomBackupManifest? manifest,
   bool withLayout = true,
   ChecksumTableLayout? layout,
 }) {
   final original = image ?? baselineImage();
+  final candidate = profile ?? fixtureProfile();
+  final activeRegistry = withRegistry
+      ? registry ??
+            EcuProfileRegistry.fromJsonStrings([jsonEncode(candidate.toJson())])
+      : null;
+  final selected = registry == null && activeRegistry != null
+      ? activeRegistry.profiles.single
+      : candidate;
   return RomWorkspace.open(
     original: original,
-    definition: withDefinition ? definition ?? romRaiderDefinition() : null,
-    profile: withProfile ? profile ?? fixtureProfile() : null,
-    manifest: withManifest ? manifest ?? manifestFor(original) : null,
+    definition: withDefinition
+        ? definition ??
+              romRaiderDefinition(
+                tables: withLayout
+                    ? fixtureTables + fixtureChecksumTable
+                    : fixtureTables,
+              )
+        : null,
+    profile: withProfile ? selected : null,
+    registry: activeRegistry,
+    sourceExport: sourceExport,
+    manifest: withManifest
+        ? manifest ??
+              sourceExport?.manifest ??
+              manifestFor(original, profile: profileRef(selected))
+        : null,
     checksumLayout: withLayout ? layout ?? baselineLayout() : null,
   );
 }

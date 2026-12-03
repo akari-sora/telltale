@@ -1,3 +1,5 @@
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/ecu_studio/rom/definition/scaling_expression.dart';
 
@@ -12,6 +14,19 @@ Matcher _refused(ExpressionParseFailure reason) => throwsA(
 );
 
 void main() {
+  test('nonzero decimal literal underflow is a parse failure', () {
+    expect(
+      () => ScalingExpression.parse('1e-400'),
+      throwsA(
+        isA<ScalingExpressionException>().having(
+          (e) => e.reason,
+          'reason',
+          ExpressionParseFailure.malformedNumber,
+        ),
+      ),
+    );
+    expect(ScalingExpression.parse('0.0e-400').evaluate(1).value, 0);
+  });
   group('evaluation vectors (expectations worked out by hand)', () {
     test('variable, literals and number spellings', () {
       expect(_eval('x', 42), 42);
@@ -81,6 +96,16 @@ void main() {
         ScalingExpression.parse('(x-x)/(x-x)').evaluate(3).failure,
         ScalingEvalFailure.divisionByZero,
       );
+    });
+
+    test('a nonzero product or quotient that rounds to zero fails', () {
+      for (final formula in ['x*1e-300', 'x/1e300']) {
+        expect(
+          ScalingExpression.parse(formula).evaluate(1e-300).failure?.name,
+          'underflow',
+        );
+        expect(ScalingExpression.parse(formula).evaluate(0).value, 0);
+      }
     });
 
     test('overflow of the final result', () {
@@ -243,7 +268,7 @@ void main() {
 
   group('caps', () {
     test('input length', () {
-      final atCap = '${' ' * (maxExpressionLength - 1)}x';
+      final atCap = '${' ' * 255}x';
       expect(atCap.length, 256);
       expect(_eval(atCap, 3), 3);
       expect(
@@ -259,7 +284,7 @@ void main() {
       expect(_eval(atCap, 5), 310);
       // One more "+x" makes 130 tokens while staying under the length cap.
       final over = '$atCap+x';
-      expect(over.length, lessThan(maxExpressionLength));
+      expect(over.length, lessThan(256));
       expect(
         () => ScalingExpression.parse(over),
         _refused(ExpressionParseFailure.tooManyTokens),
@@ -268,18 +293,18 @@ void main() {
 
     test('parenthesis depth', () {
       String nested(int depth) => '${'(' * depth}x${')' * depth}';
-      expect(_eval(nested(maxExpressionDepth), 9), 9);
+      expect(_eval(nested(32), 9), 9);
       expect(
-        () => ScalingExpression.parse(nested(maxExpressionDepth + 1)),
+        () => ScalingExpression.parse(nested(33)),
         _refused(ExpressionParseFailure.tooDeep),
       );
     });
 
     test('unary sign chains count toward depth', () {
       // 32 minus signs: an even number, so the value is x itself.
-      expect(_eval('${'-' * maxExpressionDepth}x', 4), 4);
+      expect(_eval('${'-' * 32}x', 4), 4);
       expect(
-        () => ScalingExpression.parse('${'-' * (maxExpressionDepth + 1)}x'),
+        () => ScalingExpression.parse('${'-' * (33)}x'),
         _refused(ExpressionParseFailure.tooDeep),
       );
       // 20 signs inside 20 parentheses is 40 levels.
@@ -341,15 +366,9 @@ void main() {
 
     test('sample count is bounded', () {
       final s = scaling('x', 'x');
+      expect(s.inverseAgrees(List<num>.filled(1024, 1), (_) => 0.5), isTrue);
       expect(
-        s.inverseAgrees(List<num>.filled(maxInverseSamples, 1), (_) => 0.5),
-        isTrue,
-      );
-      expect(
-        () => s.inverseAgrees(
-          List<num>.filled(maxInverseSamples + 1, 1),
-          (_) => 0.5,
-        ),
+        () => s.inverseAgrees(List<num>.filled(1025, 1), (_) => 0.5),
         throwsArgumentError,
       );
     });

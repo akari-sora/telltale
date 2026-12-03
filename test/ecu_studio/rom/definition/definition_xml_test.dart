@@ -1,3 +1,5 @@
+library;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -87,9 +89,59 @@ void main() {
   });
 
   group('DTD and entity refusal', () {
+    test(
+      'inert external identifiers and ATTLIST defaults never reach the parser',
+      () {
+        for (final prolog in [
+          '<!DOCTYPE logger>',
+          '<!DOCTYPE logger SYSTEM "absent.dtd"[]>',
+          '<!DOCTYPE logger PUBLIC "synthetic" "https://example.invalid/missing" [<!-- inert -->'
+              '<!ELEMENT logger EMPTY><!ATTLIST logger injected CDATA "default">]>',
+        ]) {
+          final doc = _parse('$prolog<logger/>');
+          expect(doc.root.name, 'logger');
+          expect(doc.root.attributes, isEmpty);
+        }
+        expect(
+          _parse('<r a="&quot;&apos;&#65;&#x42;">&amp;&lt;&gt;</r>').root.text,
+          '&<>',
+        );
+        for (final content in ['<r>&custom;</r>', '<r a="&custom;"/>']) {
+          expect(
+            () => _parse(content),
+            _refused(DefinitionFailure.entityReferenceForbidden),
+          );
+        }
+      },
+    );
+
+    test(
+      'unrecognized declarations and parameter entities refuse the prolog',
+      () {
+        for (final subset in [
+          '%x;',
+          '<!ELEMENT r (%x;)>',
+          '<!NOTATION r SYSTEM "a">',
+          '<!ATTLISTED r EMPTY>',
+        ]) {
+          expect(
+            () => _parse('<!DOCTYPE r [$subset]><r/>'),
+            _refused(DefinitionFailure.doctypeForbidden),
+          );
+        }
+        expect(
+          () => _parse('<!DOCTYPE r [<!ENTITY % x "a">]><r/>'),
+          _refused(DefinitionFailure.entityDeclarationForbidden),
+        );
+        expect(
+          () => _parse('<!DOCTYPE r SYSTEM "${'a' * 65536}"><r/>'),
+          _refused(DefinitionFailure.doctypeForbidden),
+        );
+      },
+    );
     test('a document type declaration is refused in any letter case', () {
       for (final doctype in [
-        '<!DOCTYPE roms SYSTEM "ecu_defs.dtd">',
+        '<!DOCTYPE roms [<!ELEMENTARY roms ANY>]>',
         '<!doctype roms>',
         '<!DocType roms PUBLIC "-//X//Y" "http://example.invalid/x.dtd">',
       ]) {
@@ -107,7 +159,10 @@ void main() {
           '<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
           '<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]>'
           '<roms>&c;</roms>';
-      expect(() => _parse(bomb), _refused(DefinitionFailure.doctypeForbidden));
+      expect(
+        () => _parse(bomb),
+        _refused(DefinitionFailure.entityDeclarationForbidden),
+      );
     });
 
     test('an external entity reference is refused', () {
@@ -116,7 +171,7 @@ void main() {
           '<roms>&x;</roms>';
       expect(
         () => _parse(external),
-        _refused(DefinitionFailure.doctypeForbidden),
+        _refused(DefinitionFailure.entityDeclarationForbidden),
       );
     });
 
@@ -137,16 +192,40 @@ void main() {
         expect(
           () => parseDefinitionXml(
             'a.xml',
-            _utf16('<!DOCTYPE roms><roms/>', bigEndian: bigEndian),
+            _utf16('<!DOCTYPE roms [%unknown;]><roms/>', bigEndian: bigEndian),
           ),
           _refused(DefinitionFailure.doctypeForbidden),
         );
       }
     });
 
+    test('entity text requires a complete reference to an XML character', () {
+      for (final entity in [
+        '&',
+        '&;',
+        '&#xD800;',
+        '&#65534;',
+        '&#x110000;',
+        '&#+65;',
+        '&#X41;',
+      ]) {
+        expect(
+          () => _parse('<r>$entity</r>'),
+          _refused(DefinitionFailure.entityReferenceForbidden),
+          reason: entity,
+        );
+      }
+      expect(
+        _parse('<r>&#x1F642;&#x9;&#xD;&#xA;</r>').root.text,
+        '\u{1F642}\t\r\n',
+      );
+    });
+
     test('an undeclared entity reference is not expanded', () {
-      final document = _parse('<roms a="&unknown;"/>');
-      expect(document.root.attributes['a'], '&unknown;');
+      expect(
+        () => _parse('<roms a="&unknown;"/>'),
+        _refused(DefinitionFailure.entityReferenceForbidden),
+      );
     });
   });
 
@@ -228,12 +307,12 @@ void main() {
   group('caps', () {
     test('file size', () {
       // Padded with trailing blanks, which are legal after the root element.
-      final atCap = Uint8List(maxDefinitionFileBytes)
-        ..fillRange(0, maxDefinitionFileBytes, 0x20)
+      final atCap = Uint8List(16777216)
+        ..fillRange(0, 16777216, 0x20)
         ..setAll(0, utf8.encode('<rom/>'));
       expect(parseDefinitionXml('a.xml', atCap).root.name, 'rom');
-      final over = Uint8List(maxDefinitionFileBytes + 1)
-        ..fillRange(0, maxDefinitionFileBytes + 1, 0x20)
+      final over = Uint8List(16777216 + 1)
+        ..fillRange(0, 16777216 + 1, 0x20)
         ..setAll(0, utf8.encode('<rom/>'));
       expect(
         () => parseDefinitionXml('a.xml', over),
@@ -251,46 +330,34 @@ void main() {
         _refused(DefinitionFailure.invalidFileName),
       );
       expect(
-        () => parseDefinitionXml(
-          'n' * (maxDefinitionNameLength + 1),
-          _utf8('<rom/>'),
-        ),
+        () => parseDefinitionXml('n' * (255 + 1), _utf8('<rom/>')),
         _refused(DefinitionFailure.invalidFileName),
       );
-      expect(
-        parseDefinitionXml(
-          'n' * maxDefinitionNameLength,
-          _utf8('<rom/>'),
-        ).root.name,
-        'rom',
-      );
+      expect(parseDefinitionXml('n' * 255, _utf8('<rom/>')).root.name, 'rom');
     });
 
     test('nesting depth', () {
       String nested(int depth) => '${'<a>' * depth}${'</a>' * depth}';
-      var element = _parse(nested(maxXmlDepth)).root;
+      var element = _parse(nested(8)).root;
       var depth = 1;
       while (element.children.isNotEmpty) {
         element = element.children.single;
         depth++;
       }
       expect(depth, 8);
-      expect(
-        () => _parse(nested(maxXmlDepth + 1)),
-        _refused(DefinitionFailure.tooDeep),
-      );
+      expect(() => _parse(nested(8 + 1)), _refused(DefinitionFailure.tooDeep));
     });
 
     test('element count', () {
       // One root plus (cap - 1) children is exactly the cap.
-      final atCap = '<r>${'<a/>' * (maxXmlElements - 1)}</r>';
-      expect(_parse(atCap).root.children.length, 199999);
-      final over = '<r>${'<a/>' * maxXmlElements}</r>';
+      final atCap = '<r>${'<a/>' * (400000 - 1)}</r>';
+      expect(_parse(atCap).root.children.length, 399999);
+      final over = '<r>${'<a/>' * 400000}</r>';
       expect(() => _parse(over), _refused(DefinitionFailure.tooManyElements));
     });
 
     test('attribute value and name length', () {
-      final atCap = 'v' * maxXmlAttributeLength;
+      final atCap = 'v' * 4096;
       expect(_parse('<r a="$atCap"/>').root.attributes['a']!.length, 4096);
       expect(
         () => _parse('<r a="${atCap}v"/>'),
@@ -309,15 +376,9 @@ void main() {
     test('attribute count', () {
       String withAttributes(int count) =>
           '<r ${[for (var i = 0; i < count; i++) 'a$i="1"'].join(' ')}/>';
+      expect(_parse(withAttributes(32)).root.attributes.length, 32);
       expect(
-        _parse(withAttributes(maxXmlAttributesPerElement))
-            .root
-            .attributes
-            .length,
-        32,
-      );
-      expect(
-        () => _parse(withAttributes(maxXmlAttributesPerElement + 1)),
+        () => _parse(withAttributes(32 + 1)),
         _refused(DefinitionFailure.tooManyAttributes),
       );
     });
@@ -330,7 +391,7 @@ void main() {
     });
 
     test('text length', () {
-      final atCap = 't' * maxXmlTextLength;
+      final atCap = 't' * 16384;
       expect(_parse('<r>$atCap</r>').root.text.length, 16384);
       expect(
         () => _parse('<r>${atCap}t</r>'),
@@ -345,9 +406,9 @@ void main() {
     });
 
     test('table count', () {
-      final atCap = '<rom>${'<table/>' * maxDefinitionTables}</rom>';
-      expect(_parse(atCap).root.children.length, 32768);
-      final over = '<rom>${'<table/>' * (maxDefinitionTables + 1)}</rom>';
+      final atCap = '<rom>${'<table/>' * 200000}</rom>';
+      expect(_parse(atCap).root.children.length, 200000);
+      final over = '<rom>${'<table/>' * (200000 + 1)}</rom>';
       expect(() => _parse(over), _refused(DefinitionFailure.tooManyTables));
     });
   });
@@ -448,22 +509,19 @@ void main() {
         () => parseDefinitionSet({}),
         _refused(DefinitionFailure.emptySet),
       );
-      final many = {
-        for (var i = 0; i <= maxDefinitionFiles; i++)
-          'f$i.xml': _utf8('<rom/>'),
-      };
-      expect(many.length, 65);
+      final many = {for (var i = 0; i <= 2048; i++) 'f$i.xml': _utf8('<rom/>')};
+      expect(many.length, 2049);
       expect(
         () => parseDefinitionSet(many),
         _refused(DefinitionFailure.tooManyFiles),
       );
       many.remove('f0.xml');
-      expect(parseDefinitionSet(many).length, 64);
-      // Nine files at the per-file cap are 36 MiB, above the 32 MiB set cap.
+      expect(parseDefinitionSet(many).length, 2048);
+      // Seventeen 16 MiB files exceed the 256 MiB set cap.
       // The same buffer is shared; only the total matters here.
-      final big = Uint8List(maxDefinitionFileBytes);
+      final big = Uint8List(16777216);
       expect(
-        () => parseDefinitionSet({for (var i = 0; i < 9; i++) 'f$i.xml': big}),
+        () => parseDefinitionSet({for (var i = 0; i < 17; i++) 'f$i.xml': big}),
         _refused(DefinitionFailure.setTooLarge),
       );
     });
@@ -472,7 +530,7 @@ void main() {
       expect(
         () => parseDefinitionSet({
           'good.xml': _utf8('<rom/>'),
-          'bad.xml': _utf8('<!DOCTYPE rom><rom/>'),
+          'bad.xml': _utf8('<!DOCTYPE rom [%unknown;]><rom/>'),
         }),
         throwsA(
           isA<DefinitionException>()

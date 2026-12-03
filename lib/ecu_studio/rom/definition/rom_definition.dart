@@ -1,41 +1,42 @@
-/// The ROM definition model and its deterministic inheritance.
-///
-/// Two community formats are read and normalised into one model:
-///
-///  * RomRaider style (`<roms><rom base="ID">`, tables with `storageaddress`,
-///    `sizex`/`sizey`, `storagetype`, `endian` and an inline `<scaling
-///    expression= to_byte=>`).
-///  * EcuFlash style (`<rom><include>ID</include>`, named `<scaling name=
-///    toexpr= frexpr= storagetype= endian=>` and tables with `address`,
-///    `elements`, `scaling="name"`).
-///
-/// What was established from the upstream readers (facts and reading rules;
-/// the merge code itself is written for this model):
-///
-///  * RomRaider@9ee89f86 `src/main/java/com/romraider/xml/`
-///    `DOMRomUnmarshaller.java:142-311` (romid fields, `base` inheritance),
-///    `TableScaleUnmarshaller.java:78-290` (table attributes, a same-named
-///    child table overriding the base attribute by attribute, axis sizes
-///    forced to the table's, `omit`), `:411-460` (scaling attributes),
-///    `RomAttributeParser.java:48-71,238-250` and
-///    `util/HexUtil.java:161-163` (addresses are hexadecimal with an optional
-///    `0x`; file size is decimal with a `kb`/`mb`/`b` suffix),
-///    `DOMHelper.java:48-59` (sizes are decimal; the literal `NaN` means
-///    absent).
-///  * tuneforge@2c384000 `crates/tuneforge-defs/src/resolve.rs:108-206,
-///    325-385` (root-first layering, cycle detection, axes merged by name or
-///    kind), `crates/tuneforge-core/src/address.rs:42-55` (hex addresses),
-///    `crates/tuneforge-defs/src/typed.rs:77-105` (storage type and endian
-///    spellings).
-///  * FastECU@7361fafc `file_defs_ecuflash.cpp:303-521` (EcuFlash element and
-///    attribute names; `toexpr` is raw-to-value and `frexpr` value-to-raw),
-///    `:761-775` (a table without axis sizes holds one cell),
-///    `file_actions.cpp:2386-2400` (EcuFlash addresses are hexadecimal).
-///
-/// Where those readers fall back to a default (an unknown endian becoming
-/// little, a missing inverse being approximated, an unknown attribute being
-/// skipped) this module reports the table as not viewable instead.
 library;
+
+// The ROM definition model and its deterministic inheritance.
+//
+// Two community formats are read and normalised into one model:
+//
+//  * RomRaider style (`<roms><rom base="ID">`, tables with `storageaddress`,
+//    `sizex`/`sizey`, `storagetype`, `endian` and an inline `<scaling
+//    expression= to_byte=>`).
+//  * EcuFlash style (`<rom><include>ID</include>`, named `<scaling name=
+//    toexpr= frexpr= storagetype= endian=>` and tables with `address`,
+//    `elements`, `scaling="name"`).
+//
+// What was established from the upstream readers (facts and reading rules;
+// the merge code itself is written for this model):
+//
+//  * RomRaider@9ee89f86 `src/main/java/com/romraider/xml/`
+//    `DOMRomUnmarshaller.java:142-311` (romid fields, `base` inheritance),
+//    `TableScaleUnmarshaller.java:78-290` (table attributes, a same-named
+//    child table overriding the base attribute by attribute, axis sizes
+//    forced to the table's, `omit`), `:411-460` (scaling attributes),
+//    `RomAttributeParser.java:48-71,238-250` and
+//    `util/HexUtil.java:161-163` (addresses are hexadecimal with an optional
+//    `0x`; file size is decimal with a `kb`/`mb`/`b` suffix),
+//    `DOMHelper.java:48-59` (sizes are decimal; the literal `NaN` means
+//    absent).
+//  * tuneforge@2c384000 `crates/tuneforge-defs/src/resolve.rs:108-206,
+//    325-385` (root-first layering, cycle detection, axes merged by name or
+//    kind), `crates/tuneforge-core/src/address.rs:42-55` (hex addresses),
+//    `crates/tuneforge-defs/src/typed.rs:77-105` (storage type and endian
+//    spellings).
+//  * FastECU@7361fafc `file_defs_ecuflash.cpp:303-521` (EcuFlash element and
+//    attribute names; `toexpr` is raw-to-value and `frexpr` value-to-raw),
+//    `:761-775` (a table without axis sizes holds one cell),
+//    `file_actions.cpp:2386-2400` (EcuFlash addresses are hexadecimal).
+//
+// Where those readers fall back to a default (an unknown endian becoming
+// little, a missing inverse being approximated, an unknown attribute being
+// skipped) this module reports the table as not viewable instead.
 
 import 'dart:typed_data';
 
@@ -59,6 +60,10 @@ const int maxReportedOverlaps = 1000;
 const int maxDefinitionIdLength = 128;
 
 enum DefinitionFormat { romRaider, ecuFlash }
+
+/// Rom.java:210,443-449 indexes names in lower case before testing this prefix.
+bool isRomRaiderChecksumName(String name) =>
+    name.toLowerCase().startsWith('checksum fix');
 
 enum TableKind {
   table1D,
@@ -148,6 +153,15 @@ enum TableIssueCode {
 
   /// One of the table's axes is itself not viewable.
   axisNotViewable,
+
+  /// The table's data bytes overlap an axis (its own, detail `own`, or
+  /// another table's, detail `other`), or an axis overlaps the data of the
+  /// table it belongs to. Writing a cell would silently change the other.
+  dataOverlapsAxis,
+
+  /// The definition declares an address offset this reader does not
+  /// translate, so its addresses are not file offsets.
+  untranslatedAddressSpace,
 }
 
 final class TableIssue {
@@ -256,10 +270,13 @@ final class ScalingDefinition {
 /// One table (or axis) after inheritance.
 final class TableDefinition {
   final String name;
+
+  /// Last ROM in the inheritance chain that actually names this table.
+  final String lastDefinitionId;
   final String? category;
   final TableKind? kind;
 
-  /// Offset of the first cell in the image file.
+  /// Definition address of the first cell. Subtract [ramOffsetFor] for a file offset.
   final int? storageAddress;
   final StorageType? storageType;
 
@@ -291,8 +308,33 @@ final class TableDefinition {
   final List<TableIssue> issues;
   final TableWritability writability;
 
+  final RomIdentity _imageIdentity;
+
+  /// Size declared by the definition, in bytes.
+  int? get expectedImageLength => _imageIdentity.fileSize;
+
+  /// RomRaider subtracts declared size minus actual size from table and axis
+  /// addresses. The internal ID is read at its original file address.
+  /// See RomRaider@9ee89f86 DOMRomUnmarshaller.java:75-77,267-282,
+  /// RomID.java:236-253 and DataCell.java:156-185.
+  int ramOffsetFor(int imageLength) => _imageIdentity.ramOffsetFor(imageLength);
+
+  ImageMatchVerdict matchesImage(Uint8List image) {
+    // At a nonzero offset a beforeram table can move relative to another
+    // table's axis. The overlap checks require a common address space.
+    if (_imageIdentity.hasBeforeRamTables && ramOffsetFor(image.length) != 0) {
+      return ImageMatchVerdict.sizeMismatch;
+    }
+    return _matchesImage(
+      _imageIdentity,
+      image,
+      checkSize: !_imageIdentity.romRaiderAddressing,
+    );
+  }
+
   TableDefinition._({
     required this.name,
+    required this.lastDefinitionId,
     required this.category,
     required this.kind,
     required this.storageAddress,
@@ -309,17 +351,63 @@ final class TableDefinition {
     required Set<TableAttribute> formatDefaults,
     required List<TableIssue> issues,
     required this.writability,
+    required this._imageIdentity,
   }) : staticLabels = List.unmodifiable(staticLabels),
        sources = Map.unmodifiable(sources),
        formatDefaults = Set.unmodifiable(formatDefaults),
        issues = List.unmodifiable(issues);
 
+  /// The same table with [extra] issues added, which makes it view-disabled
+  /// and not editable.
+  TableDefinition _withIssues(
+    List<TableIssue> extra, {
+    TableDefinition? xAxis,
+    TableDefinition? yAxis,
+  }) => TableDefinition._(
+    name: name,
+    lastDefinitionId: lastDefinitionId,
+    category: category,
+    kind: kind,
+    storageAddress: storageAddress,
+    storageType: storageType,
+    endian: endian,
+    sizeX: sizeX,
+    sizeY: sizeY,
+    scaling: scaling,
+    xAxis: xAxis ?? this.xAxis,
+    yAxis: yAxis ?? this.yAxis,
+    description: description,
+    staticLabels: staticLabels,
+    sources: sources,
+    formatDefaults: formatDefaults,
+    issues: [...issues, ...extra],
+    writability: TableWritability.notEditable,
+    imageIdentity: _imageIdentity,
+  );
+
+  /// Whether an image of [imageLength] bytes is one this table's addresses
+  /// apply to without translation.
+  bool addressesApplyTo(int imageLength) =>
+      !issues.any(
+        (issue) => issue.code == TableIssueCode.untranslatedAddressSpace,
+      ) &&
+      (_imageIdentity.romRaiderAddressing
+          ? ramOffsetFor(imageLength) == 0
+          : expectedImageLength == null || expectedImageLength == imageLength);
+
   TableResolution get resolution {
+    if (issues.any(
+      (issue) => issue.code == TableIssueCode.untranslatedAddressSpace,
+    )) {
+      return TableResolution.unresolved;
+    }
     var result = TableResolution.resolved;
     for (final issue in issues) {
       final TableResolution level;
       switch (issue.code) {
-        case TableIssueCode.missingAttribute || TableIssueCode.axisNotViewable:
+        case TableIssueCode.missingAttribute ||
+            TableIssueCode.axisNotViewable ||
+            TableIssueCode.untranslatedAddressSpace:
           level = TableResolution.unresolved;
         case TableIssueCode.unsupportedAttribute ||
             TableIssueCode.unsupportedStorageType ||
@@ -335,7 +423,8 @@ final class TableDefinition {
             TableIssueCode.footprintOutsideAddressSpace ||
             TableIssueCode.axisUnmatched ||
             TableIssueCode.unexpectedAxis ||
-            TableIssueCode.staticAxisSizeMismatch:
+            TableIssueCode.staticAxisSizeMismatch ||
+            TableIssueCode.dataOverlapsAxis:
           level = TableResolution.invalid;
       }
       if (level.index > result.index) result = level;
@@ -390,6 +479,28 @@ final class RomIdentity {
   final int? internalIdAddress;
   final String? internalIdString;
   final int? fileSize;
+  final bool romRaiderAddressing;
+  final bool fixedZeroRamOffset;
+  final bool hasBeforeRamTables;
+
+  /// RomID.java:50,236-253 and DOMRomUnmarshaller.java:75-77,267-282.
+  /// With no declared size Java's fileSize starts at zero. An explicit
+  /// noramoffset (or zero offset) turns off the automatic subtraction.
+  int ramOffsetFor(int imageLength) =>
+      romRaiderAddressing && !fixedZeroRamOffset
+      ? (fileSize ?? 0) - imageLength
+      : 0;
+
+  AddressInterval? get internalIdInterval {
+    final address = internalIdAddress;
+    final bytes = _internalIdBytes(internalIdString);
+    return address == null ||
+            bytes == null ||
+            address + bytes.length > AddressInterval.maxAddress + 1
+        ? null
+        : AddressInterval(start: address, length: bytes.length);
+  }
+
   final String? memoryModel;
   final String? flashMethod;
   final String? market;
@@ -404,6 +515,9 @@ final class RomIdentity {
     this.internalIdAddress,
     this.internalIdString,
     this.fileSize,
+    this.romRaiderAddressing = false,
+    this.fixedZeroRamOffset = false,
+    this.hasBeforeRamTables = false,
     this.memoryModel,
     this.flashMethod,
     this.market,
@@ -537,12 +651,11 @@ final class ResolvedRomDefinition {
        tables = List.unmodifiable(tables),
        omittedTables = List.unmodifiable(omittedTables);
 
-  TableDefinition? table(String name) {
-    for (final table in tables) {
-      if (table.name == name) return table;
-    }
-    return null;
-  }
+  late final Map<String, TableDefinition> _tablesByName = {
+    for (final table in tables) table.name: table,
+  };
+
+  TableDefinition? table(String name) => _tablesByName[name];
 
   /// Tables that are not viewable, with the reasons in their `issues`.
   List<TableDefinition> get notViewableTables => [
@@ -558,7 +671,12 @@ final class ResolvedRomDefinition {
     }
 
     for (final table in tables) {
-      add(table.name, FootprintRole.data, table.dataFootprint);
+      final role = table.kind?.isXAxis == true
+          ? FootprintRole.xAxis
+          : table.kind?.isYAxis == true
+          ? FootprintRole.yAxis
+          : FootprintRole.data;
+      add(table.name, role, table.dataFootprint);
       add(table.name, FootprintRole.xAxis, table.xAxis?.dataFootprint);
       add(table.name, FootprintRole.yAxis, table.yAxis?.dataFootprint);
     }
@@ -567,15 +685,23 @@ final class ResolvedRomDefinition {
 
   /// Footprints that do not lie entirely inside an image of [imageLength]
   /// bytes. Empty means every known footprint fits.
-  List<TableFootprint> footprintsOutside(int imageLength) => [
-    for (final footprint in footprints)
-      if (footprint.interval.end > imageLength) footprint,
-  ];
+  List<TableFootprint> footprintsOutside(int imageLength) {
+    final offset = identity.ramOffsetFor(imageLength);
+    return [
+      for (final footprint in footprints)
+        if (footprint.interval.start - offset < 0 ||
+            footprint.interval.end - offset > imageLength)
+          footprint,
+    ];
+  }
 
-  /// Footprints of different tables that share bytes.
+  /// Footprints that share bytes: between different tables, and between
+  /// the data and axes of one table.
   ///
-  /// A diagnostic, not a rejection: tables legitimately share an axis, and
-  /// some definitions describe the same bytes twice under two names.
+  /// A diagnostic. Two tables legitimately share an axis, and some
+  /// definitions describe the same bytes twice under two names. The one
+  /// overlap that is not tolerated, a table's data against an axis, already
+  /// makes that table not viewable ([TableIssueCode.dataOverlapsAxis]).
   FootprintOverlapReport overlappingFootprints() {
     // Ties are broken by name and role so that the report order does not
     // depend on the sort algorithm.
@@ -592,7 +718,6 @@ final class ResolvedRomDefinition {
       for (var j = i + 1; j < sorted.length; j++) {
         final b = sorted[j];
         if (b.interval.start >= a.interval.end) break;
-        if (a.tableName == b.tableName) continue;
         if (overlaps.length >= maxReportedOverlaps) {
           return FootprintOverlapReport._(overlaps, true);
         }
@@ -609,26 +734,33 @@ final class ResolvedRomDefinition {
   /// RomRaider treats an id string of `force` as matching any file
   /// (RomRaider@9ee89f86 `maps/RomID.java:62-63`); here that is
   /// [ImageMatchVerdict.notCheckable], because it identifies nothing.
-  ImageMatchVerdict matchesImage(Uint8List image) {
-    final size = identity.fileSize;
-    if (size != null && size != image.length) {
-      return ImageMatchVerdict.sizeMismatch;
-    }
-    final address = identity.internalIdAddress;
-    final expected = _internalIdBytes(identity.internalIdString);
-    if (address == null || expected == null) {
-      return ImageMatchVerdict.notCheckable;
-    }
-    if (address + expected.length > image.length) {
+  ImageMatchVerdict matchesImage(Uint8List image) =>
+      _matchesImage(identity, image);
+}
+
+ImageMatchVerdict _matchesImage(
+  RomIdentity identity,
+  Uint8List image, {
+  bool checkSize = true,
+}) {
+  final size = identity.fileSize;
+  if (checkSize && size != null && size != image.length) {
+    return ImageMatchVerdict.sizeMismatch;
+  }
+  final address = identity.internalIdAddress;
+  final expected = _internalIdBytes(identity.internalIdString);
+  if (address == null || expected == null) {
+    return ImageMatchVerdict.notCheckable;
+  }
+  if (address + expected.length > image.length) {
+    return ImageMatchVerdict.idMismatch;
+  }
+  for (var i = 0; i < expected.length; i++) {
+    if (image[address + i] != expected[i]) {
       return ImageMatchVerdict.idMismatch;
     }
-    for (var i = 0; i < expected.length; i++) {
-      if (image[address + i] != expected[i]) {
-        return ImageMatchVerdict.idMismatch;
-      }
-    }
-    return ImageMatchVerdict.match;
   }
+  return ImageMatchVerdict.match;
 }
 
 /// The bytes an internal id string stands for, or null when it cannot be
@@ -799,24 +931,35 @@ const Map<String, StorageType> _storageNames = {
 ///
 /// Integer types: every value of an 8-bit type, otherwise 257 evenly spaced
 /// values including both ends of the type's range. float32 has no raw step,
-/// so a fixed spread of magnitudes is used.
+/// so a fixed spread of magnitudes and fractions is used, each narrowed to
+/// the float32 that would actually be stored.
 List<num> inverseSamplesFor(StorageType type) {
   if (type.isFloat) {
-    return const <num>[
+    final narrowed = Float32List.fromList(const [
       -100000.0,
       -1000.0,
       -100.0,
+      -14.7,
       -10.0,
       -1.0,
       -0.5,
+      -0.001,
       0.0,
+      0.001,
+      0.1,
       0.5,
       1.0,
+      3.3,
       10.0,
+      14.7,
       100.0,
+      255.0,
       1000.0,
+      65535.0,
       100000.0,
-    ];
+      1000000.0,
+    ]);
+    return List<num>.of(narrowed);
   }
   final min = type.minRaw;
   final span = type.maxRaw - min;
@@ -824,13 +967,37 @@ List<num> inverseSamplesFor(StorageType type) {
   return [for (var i = 0; i <= 256; i++) min + (span * i) ~/ 256];
 }
 
-/// Largest round-trip error accepted at [raw]: half a raw step. For float32
-/// the step is the spacing of 32-bit floats at that magnitude (2^-23
-/// relative), taken as at least the spacing at 1.0.
+/// Largest round-trip error accepted at [raw] by the sampled comparison:
+/// half a raw step. For float32 the step is the spacing of 32-bit floats at
+/// that magnitude (2^-23 relative), taken as at least the spacing at 1.0.
+///
+/// For float32 storage this bound alone is not what decides writability: a
+/// constant error far below it near large samples still changes the stored
+/// number near zero. Float tables are therefore held to the exact test in
+/// [_floatInverseIsExact].
 double inverseToleranceFor(StorageType type, num raw) {
   if (!type.isFloat) return 0.5;
   final magnitude = raw.abs() < 1 ? 1.0 : raw.abs().toDouble();
   return magnitude / 16777216;
+}
+
+/// Whether, at every float32 sample, the inverse of the forward value
+/// narrows back to exactly the float32 it started from.
+///
+/// This is the float counterpart of "within half a raw step": the stored
+/// number must come back as the same stored number. An inverse that is off
+/// by any constant fails at the zero sample, however small the constant.
+bool _floatInverseIsExact(Scaling scaling) {
+  final narrow = Float32List(1);
+  for (final raw in inverseSamplesFor(StorageType.float32)) {
+    final engineering = scaling.toEngineering(raw).value;
+    if (engineering == null) return false;
+    final back = scaling.toRaw(engineering).value;
+    if (back == null) return false;
+    narrow[0] = back;
+    if (narrow[0] != raw || (back != 0 && narrow[0] == 0)) return false;
+  }
+  return true;
 }
 
 final class _ScalingLayer {
@@ -893,6 +1060,7 @@ final class _ScalingLayer {
 
 final class _TableLayer {
   String? name;
+  bool beforeRam = false;
   TableKind? kind;
   String? unknownKind;
   String? category;
@@ -923,6 +1091,14 @@ final class _Sourced<T> {
 
 final class _MergedTable {
   String? name;
+  late String lastDefinitionId;
+  bool beforeRam = false;
+  bool get hasBeforeRam => beforeRam || axes.any((axis) => axis.hasBeforeRam);
+  bool get hasInvalidBeforeRam =>
+      unsupported.contains('beforeram') ||
+      axes.any((axis) => axis.hasInvalidBeforeRam);
+  // The 2D axis gets its parent's count when its own XML node is processed.
+  _Sourced<int>? parentSizeWhenParsed;
   _Sourced<TableKind>? kind;
   String? unknownKind;
   _Sourced<String>? category;
@@ -939,12 +1115,15 @@ final class _MergedTable {
   String? scalingSource;
   bool ambiguousScaling = false;
   bool axisUnmatched = false;
+  bool conflictingAxisAddresses = false;
   List<String>? staticLabels;
   final List<_MergedTable> axes = [];
   final Set<String> unsupported = {};
   final Set<String> unknownChildren = {};
 
-  void apply(_TableLayer layer, String source) {
+  void apply(_TableLayer layer, String source, DefinitionFormat format) {
+    lastDefinitionId = source;
+    beforeRam = beforeRam || layer.beforeRam;
     name = layer.name ?? name;
     if (layer.kind != null) {
       kind = _Sourced(layer.kind!, source);
@@ -963,6 +1142,15 @@ final class _MergedTable {
       unsupportedStorage = layer.unsupportedStorage;
     }
     if (layer.endian != null) endian = _Sourced(layer.endian!, source);
+    final romRaider2D =
+        format == DefinitionFormat.romRaider &&
+        kind?.value == TableKind.table2D;
+    if (romRaider2D && (layer.sizeX != null || layer.sizeY != null)) {
+      // Each node assigns a single count. Keep a contradiction written
+      // within this node visible to the finaliser.
+      sizeX = null;
+      sizeY = null;
+    }
     if (layer.sizeX != null) sizeX = _Sourced(layer.sizeX!, source);
     if (layer.sizeY != null) sizeY = _Sourced(layer.sizeY!, source);
     if (layer.elements != null) elements = _Sourced(layer.elements!, source);
@@ -986,15 +1174,35 @@ final class _MergedTable {
     if (layer.staticLabels != null) staticLabels = layer.staticLabels;
     unsupported.addAll(layer.unsupported);
     unknownChildren.addAll(layer.unknownChildren);
+    final inheritedAxis = romRaider2D && layer.axes.length == 1
+        ? axes.singleOrNull
+        : null;
+    int? firstAxisAddress;
     for (final axisLayer in layer.axes) {
-      final target = _matchAxis(axisLayer);
+      final target =
+          inheritedAxis != null &&
+              _numericAxis(inheritedAxis.kind?.value) &&
+              _numericAxis(axisLayer.kind)
+          ? inheritedAxis
+          : _matchAxis(axisLayer);
       if (target == null) {
         axisUnmatched = true;
       } else {
-        target.apply(axisLayer, source);
+        target.apply(axisLayer, source, format);
+        if (romRaider2D) {
+          target.parentSizeWhenParsed = sizeY ?? sizeX;
+          // Only a later table node may replace the inherited axis address.
+          firstAxisAddress ??= axisLayer.address;
+          if (axisLayer.address != null && axisLayer.address != firstAxisAddress) {
+            conflictingAxisAddresses = true;
+          }
+        }
       }
     }
   }
+
+  static bool _numericAxis(TableKind? kind) =>
+      kind == TableKind.xAxis || kind == TableKind.yAxis;
 
   /// Finds the axis a child layer refers to, creating it when the layer
   /// introduces a new one.
@@ -1041,6 +1249,7 @@ final class _RawRom {
   final TableEndian? memoryModelEndian;
   final List<_TableLayer> tables;
   final int unnamedTables;
+  final bool declaresOffset;
 
   /// Named scalings visible from this definition: its own EcuFlash
   /// `<scaling name>` elements, or its document's RomRaider `<scalingbase>`s.
@@ -1055,6 +1264,7 @@ final class _RawRom {
     required this.memoryModelEndian,
     required this.tables,
     required this.unnamedTables,
+    required this.declaresOffset,
     required this.namedScalings,
   });
 }
@@ -1208,13 +1418,7 @@ void _parseKind(_TableLayer layer, String text) {
 
 /// Attributes that change which bytes a cell lives in, or whether the table
 /// may be touched, written with the value that means "off".
-const Set<String> _neutralWhenFalse = {
-  'swapxy',
-  'flipx',
-  'flipy',
-  'beforeram',
-  'locked',
-};
+const Set<String> _neutralWhenFalse = {'swapxy', 'flipx', 'flipy', 'locked'};
 
 _TableLayer _parseRomRaiderTable(
   DefinitionElement element,
@@ -1243,6 +1447,12 @@ _TableLayer _parseRomRaiderTable(
         layer.sizeX = _parseElementCount(value, name);
       case 'sizey':
         layer.sizeY = _parseElementCount(value, name);
+      case 'beforeram':
+        if (value.toLowerCase() == 'true') {
+          layer.beforeRam = true;
+        } else if (value.toLowerCase() != 'false') {
+          layer.unsupported.add(name);
+        }
       case 'userlevel' || 'logparam':
         // Display metadata; no effect on which bytes are read.
         break;
@@ -1357,6 +1567,46 @@ _TableLayer _parseEcuFlashTable(
   return layer;
 }
 
+final _zeroAddressOffset = RegExp(r'^(?:0[xX])?0+$');
+
+// Reader-specific address-space declarations have no portable translation.
+bool _declaresAddressMapping(DefinitionElement rom, DefinitionElement romId) {
+  const offsets = {
+    'offset',
+    'ramoffset',
+    'ram_offset',
+    'baseaddress',
+    'base_address',
+    'addressbase',
+    'memorybase',
+    'rambase',
+  };
+  bool marker(String key) => offsets.contains(key.toLowerCase());
+  bool nonzero(String value) => !_zeroAddressOffset.hasMatch(value.trim());
+  for (final node in [
+    rom,
+    romId,
+    ...romId.childrenNamed('memmodel'),
+    ...rom.childrenNamed('memmodel'),
+  ]) {
+    for (final attr in node.attributes.entries) {
+      if ((marker(attr.key) ||
+              (node.name == 'memmodel' && attr.key.toLowerCase() == 'base')) &&
+          nonzero(attr.value)) {
+        return true;
+      }
+    }
+    for (final child in node.children) {
+      if ((marker(child.name) ||
+              (node.name == 'memmodel' && child.name == 'base')) &&
+          nonzero(child.text)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 _RawRom _parseRom(
   DefinitionElement rom,
   String rootName,
@@ -1382,7 +1632,7 @@ _RawRom _parseRom(
     }
   }
 
-  final baseIds = <String>[];
+  final baseIds = <String>{};
   void addBase(String? reference) {
     final base = reference == null ? '' : _trimAscii(reference);
     if (isPathLikeReference(base)) {
@@ -1399,19 +1649,20 @@ _RawRom _parseRom(
         subject: id,
       );
     }
-    if (baseIds.contains(base)) {
+    if (!baseIds.add(base)) {
       throw DefinitionException(
         DefinitionFailure.duplicateBaseReference,
         file: file,
         subject: base,
       );
     }
-    baseIds.add(base);
   }
 
   TableEndian? memoryModelEndian;
   final tables = <_TableLayer>[];
-  final named = <String, _ScalingLayer>{};
+  final named = format == DefinitionFormat.romRaider
+      ? scalingBases
+      : <String, _ScalingLayer>{};
   if (format == DefinitionFormat.romRaider) {
     final base = rom.attributes['base'];
     // RomRaider spells "no base" as the literal none
@@ -1423,7 +1674,6 @@ _RawRom _parseRom(
     if (memModelEndian != null) {
       memoryModelEndian = guarded(() => _parseEndian(memModelEndian));
     }
-    named.addAll(scalingBases);
     for (final table in rom.childrenNamed('table')) {
       tables.add(
         guarded(() => _parseRomRaiderTable(table, scalingBases, isAxis: false)),
@@ -1451,8 +1701,24 @@ _RawRom _parseRom(
   }
 
   final addressText = _elementText(romId!, 'internalidaddress');
-  final sizeText = _elementText(romId, 'filesize');
+  // RomRaider visits these children in order and ignores tag-name case.
+  final rr = format == DefinitionFormat.romRaider;
+  final sizeText = rr
+      ? romId.children
+            .where((n) => n.name.toLowerCase() == 'filesize')
+            .lastOrNull
+            ?.text
+      : _elementText(romId, 'filesize');
   final identity = RomIdentity(
+    romRaiderAddressing: rr,
+    fixedZeroRamOffset:
+        rr &&
+        romId.children.any(
+          (n) =>
+              n.name.toLowerCase() == 'noramoffset' ||
+              (n.name.toLowerCase() == 'offset' &&
+                  _zeroAddressOffset.hasMatch(n.text.trim())),
+        ),
     // RomRaider writes -1 next to an id string of "force"; that pair
     // identifies nothing, so the address is simply left absent.
     internalIdAddress: addressText == null || addressText == '-1'
@@ -1481,11 +1747,12 @@ _RawRom _parseRom(
     id: id,
     format: format,
     logicalName: file,
-    baseIds: baseIds,
+    baseIds: baseIds.toList(),
     identity: identity,
     memoryModelEndian: memoryModelEndian,
     tables: namedTables,
     unnamedTables: tables.length - namedTables.length,
+    declaresOffset: _declaresAddressMapping(rom, romId),
     namedScalings: named,
   );
 }
@@ -1507,9 +1774,10 @@ final class DefinitionSet {
   /// The result does not depend on the map's iteration order: files are
   /// processed sorted by name, and definitions are found by id.
   factory DefinitionSet.parse(Map<String, Uint8List> files) {
-    final documents = parseDefinitionSet(files);
+    checkDefinitionSetCaps(files);
     final roms = <String, _RawRom>{};
-    for (final document in documents) {
+    for (final name in files.keys.toList()..sort()) {
+      final document = parseDefinitionXml(name, files[name]!);
       final root = document.root;
       final file = document.logicalName;
       final List<DefinitionElement> romElements;
@@ -1650,16 +1918,22 @@ final class DefinitionSet {
     final finaliser = _Finaliser(target.format);
 
     final merged = <String, _MergedTable>{};
-    final omitted = <String>[];
+    // Insertion-ordered set: a base with tens of thousands of tables must
+    // not make this loop quadratic.
+    final omitted = <String>{};
+    var declaresOffset = false;
     var unnamed = 0;
     TableEndian? memoryModelEndian;
     var identity = const RomIdentity();
     for (final rom in chain) {
       unnamed += rom.unnamedTables;
+      declaresOffset = declaresOffset || rom.declaresOffset;
       memoryModelEndian = rom.memoryModelEndian ?? memoryModelEndian;
       final own = rom.identity;
       identity = RomIdentity(
         fileSize: own.fileSize ?? identity.fileSize,
+        fixedZeroRamOffset:
+            own.fixedZeroRamOffset || identity.fixedZeroRamOffset,
         memoryModel: own.memoryModel ?? identity.memoryModel,
         flashMethod: own.flashMethod ?? identity.flashMethod,
         market: own.market ?? identity.market,
@@ -1683,11 +1957,11 @@ final class DefinitionSet {
         // it would keep a base address live in an image without the table.
         if (layer.omit) {
           merged.remove(name);
-          if (!omitted.contains(name)) omitted.add(name);
+          omitted.add(name);
           continue;
         }
         omitted.remove(name);
-        (merged[name] ??= _MergedTable()).apply(layer, rom.id);
+        (merged[name] ??= _MergedTable()).apply(layer, rom.id, rom.format);
       }
     }
     final own = target.identity;
@@ -1695,6 +1969,9 @@ final class DefinitionSet {
       internalIdAddress: own.internalIdAddress,
       internalIdString: own.internalIdString,
       fileSize: identity.fileSize,
+      romRaiderAddressing: target.format == DefinitionFormat.romRaider,
+      fixedZeroRamOffset: identity.fixedZeroRamOffset,
+      hasBeforeRamTables: merged.values.any((table) => table.hasBeforeRam),
       memoryModel: identity.memoryModel,
       flashMethod: identity.flashMethod,
       market: identity.market,
@@ -1706,6 +1983,14 @@ final class DefinitionSet {
       ecuId: identity.ecuId,
     );
     finaliser.memoryModelEndian = memoryModelEndian;
+    finaliser.imageIdentity = identity;
+    finaliser.untranslatedAddressSpace =
+        declaresOffset ||
+        (identity.romRaiderAddressing &&
+            ((identity.fileSize ?? 0) > 0x7FFFFFFF ||
+                (identity.fileSize != null &&
+                    !identity.fixedZeroRamOffset &&
+                    merged.values.any((table) => table.hasInvalidBeforeRam))));
 
     return ResolvedRomDefinition._(
       id: target.id,
@@ -1718,13 +2003,99 @@ final class DefinitionSet {
             in finaliser.namedScalings.entries)
           name: finaliser.scalingDefinition(sourced.value, sourced.source),
       },
-      tables: [
+      tables: _markAxisOverlaps([
         for (final table in merged.values) finaliser.finalise(table, null),
-      ],
-      omittedTables: omitted,
+      ]),
+      omittedTables: omitted.toList(),
       unnamedTableCount: unnamed,
       definitionSetSha256: definitionSetSha256,
     );
+  }
+}
+
+/// Disables every table whose data bytes overlap an axis.
+///
+/// An edit is confined to the data footprint of its table. That protects
+/// nothing when the definition puts an axis inside that footprint: the
+/// patch stays "in bounds" and still rewrites the axis, of this table or of
+/// another one. Such a table is not shown, and its own overlapped axes are
+/// not editable either.
+List<TableDefinition> _markAxisOverlaps(List<TableDefinition> tables) {
+  final data = <({TableDefinition table, AddressInterval range})>[];
+  final axes = <({TableDefinition table, AddressInterval range})>[];
+  for (final table in tables) {
+    final range = table.dataFootprint;
+    if (range != null) {
+      final group = table.kind?.isAxis == true ? axes : data;
+      group.add((table: table, range: range));
+    }
+    for (final axis in [table.xAxis, table.yAxis].nonNulls) {
+      final range = axis.dataFootprint;
+      if (range != null) axes.add((table: axis, range: range));
+    }
+  }
+  if (axes.isEmpty || data.isEmpty) return tables;
+  // Addresses have exactly four bytes. Four stable counting-sort passes
+  // bound indexing cost linearly even for a consolidated definition.
+  _sortByStart(data);
+  _sortByStart(axes);
+  final conflicts = <TableDefinition>{};
+  void mark(List<_LocatedTable> queries, List<_LocatedTable> others) {
+    var i = 0;
+    for (final query in queries) {
+      while (i < others.length && others[i].range.end <= query.range.start) {
+        i++;
+      }
+      if (i == others.length) break;
+      if (others[i].range.start < query.range.end) conflicts.add(query.table);
+    }
+  }
+
+  mark(data, axes);
+  mark(axes, data);
+  const issue = TableIssue(TableIssueCode.dataOverlapsAxis);
+  TableDefinition? axisWithIssue(TableDefinition? axis) =>
+      axis != null && conflicts.contains(axis)
+      ? axis._withIssues(const [issue])
+      : null;
+  return [
+    for (final table in tables)
+      if (conflicts.contains(table) ||
+          conflicts.contains(table.xAxis) ||
+          conflicts.contains(table.yAxis))
+        table._withIssues(
+          const [issue],
+          xAxis: axisWithIssue(table.xAxis),
+          yAxis: axisWithIssue(table.yAxis),
+        )
+      else
+        table,
+  ];
+}
+
+typedef _LocatedTable = ({TableDefinition table, AddressInterval range});
+
+void _sortByStart(List<_LocatedTable> input) {
+  var from = input;
+  var to = List<_LocatedTable>.of(input);
+  for (var shift = 0; shift < 32; shift += 8) {
+    final offsets = Uint32List(256);
+    int digit(_LocatedTable item) => (item.range.start >>> shift) & 255;
+    for (final item in from) {
+      offsets[digit(item)]++;
+    }
+    var total = 0;
+    for (var i = 0; i < 256; i++) {
+      final count = offsets[i];
+      offsets[i] = total;
+      total += count;
+    }
+    for (final item in from) {
+      to[offsets[digit(item)]++] = item;
+    }
+    final swap = to;
+    to = from;
+    from = swap;
   }
 }
 
@@ -1733,6 +2104,8 @@ final class _Finaliser {
   final DefinitionFormat format;
   final Map<String, _Sourced<_ScalingLayer>> namedScalings = {};
   TableEndian? memoryModelEndian;
+  late RomIdentity imageIdentity;
+  bool untranslatedAddressSpace = false;
 
   final Map<String, ScalingExpression?> _expressions = {};
   final Map<String, ExpressionParseFailure> _failures = {};
@@ -1787,10 +2160,12 @@ final class _Finaliser {
       return TableWritability.readOnlyInverseInvalid;
     }
     final key = (scaling.forwardSource!, scaling.inverseSource!, type);
-    final agrees = _agreement[key] ??= compiled.inverseAgrees(
-      inverseSamplesFor(type),
-      (raw) => inverseToleranceFor(type, raw),
-    );
+    final agrees = _agreement[key] ??= type.isFloat
+        ? _floatInverseIsExact(compiled)
+        : compiled.inverseAgrees(
+            inverseSamplesFor(type),
+            (raw) => inverseToleranceFor(type, raw),
+          );
     return agrees
         ? TableWritability.writable
         : TableWritability.inverseInconsistent;
@@ -1798,7 +2173,11 @@ final class _Finaliser {
 
   /// Builds one table or axis. [parentSize] is the size a RomRaider table
   /// imposes on this axis.
-  TableDefinition finalise(_MergedTable merged, _Sourced<int>? parentSize) {
+  TableDefinition finalise(
+    _MergedTable merged,
+    _Sourced<int>? parentSize, {
+    bool axisOf2D = false,
+  }) {
     final issues = <TableIssue>[];
     final sources = <TableAttribute, String>{};
     final formatDefaults = <TableAttribute>{};
@@ -1884,11 +2263,27 @@ final class _Finaliser {
     }
 
     final isStatic = kind?.isStaticAxis ?? false;
+    final checksumSwitch =
+        format == DefinitionFormat.romRaider &&
+        kind == TableKind.switchTable &&
+        isRomRaiderChecksumName(merged.name ?? '');
+    // TableSwitch.java:37-40 defines byte storage. Keep Switch cells
+    // unavailable for editing, including those used as checksum metadata.
+    final type =
+        storageType?.value ??
+        (checksumSwitch && unsupportedStorage == null
+            ? StorageType.uint8
+            : null);
     TableEndian? endian;
+    if (untranslatedAddressSpace) {
+      issues.add(const TableIssue(TableIssueCode.untranslatedAddressSpace));
+    }
     if (!isStatic) {
       if (merged.address == null) missing(TableAttribute.storageAddress);
       record(TableAttribute.storageType, storageType);
-      final type = storageType?.value;
+      if (storageType == null && type != null) {
+        formatDefaults.add(TableAttribute.storageType);
+      }
       if (type == null) {
         if (unsupportedStorage == null && !scalingMissing) {
           missing(TableAttribute.storageType);
@@ -1901,10 +2296,8 @@ final class _Finaliser {
       } else {
         endian = declaredEndian?.value;
         record(TableAttribute.endian, declaredEndian);
-        // An unstated byte order on a multi-byte integer is not defaulted:
-        // the upstream readers disagree with themselves about the fallback
-        // (RomRaider@9ee89f86 `maps/Table.java:56` starts big,
-        // `xml/RomAttributeParser.java:43-45` falls back to little).
+        // RomRaider inherits byte order, initially big (Table.java:56,
+        // TableScaleUnmarshaller.java:162-165). We require a declaration.
         if (endian == null && type.byteSize > 1) missing(TableAttribute.endian);
       }
     }
@@ -1931,8 +2324,8 @@ final class _Finaliser {
             kind == TableKind.table1D ||
             (kind == TableKind.table2D &&
                 format == DefinitionFormat.romRaider &&
-                mergedX != null &&
-                mergedY != null))) {
+                (merged.conflictingAxisAddresses ||
+                    (mergedX != null && mergedY != null))))) {
       issues.add(const TableIssue(TableIssueCode.unexpectedAxis));
     }
 
@@ -1945,8 +2338,10 @@ final class _Finaliser {
     if (kind != null && kind.isAxis) {
       _Sourced<int>? own;
       if (format == DefinitionFormat.romRaider) {
-        own = merged.sizeX ?? merged.sizeY;
-        if (own != null &&
+        final imposed = axisOf2D ? merged.parentSizeWhenParsed : null;
+        own = imposed ?? merged.sizeX ?? merged.sizeY;
+        if (imposed == null &&
+            own != null &&
             parentSize != null &&
             own.value != parentSize.value) {
           issues.add(const TableIssue(TableIssueCode.sizeConflict));
@@ -1988,9 +2383,7 @@ final class _Finaliser {
           if (sizeX == null) missing(TableAttribute.sizeX);
           if (sizeY == null) missing(TableAttribute.sizeY);
         case TableKind.table2D:
-          // RomRaider takes sizey, then sizex (RomRaider@9ee89f86
-          // `xml/TableScaleUnmarshaller.java:185-186`). Two different values
-          // are a contradiction, not a preference.
+          // Conflicting counts on the same node remain ambiguous here.
           if (merged.sizeX != null &&
               merged.sizeY != null &&
               merged.sizeX!.value != merged.sizeY!.value) {
@@ -2006,6 +2399,13 @@ final class _Finaliser {
             sizeX = count;
             sizeY = one;
           }
+        case TableKind.switchTable when checksumSwitch:
+          sizeX = one;
+          sizeY = merged.sizeY;
+          if (sizeY == null) missing(TableAttribute.sizeY);
+          if (merged.sizeX != null && merged.sizeX!.value != sizeY?.value) {
+            issues.add(const TableIssue(TableIssueCode.sizeConflict));
+          }
         case TableKind.table1D:
           // A 1D table without a size holds one cell (RomRaider@9ee89f86
           // `maps/Table.java:60`).
@@ -2020,8 +2420,12 @@ final class _Finaliser {
         case _:
           break;
       }
-      if (mergedX != null) xAxis = finalise(mergedX, sizeX);
-      if (mergedY != null) yAxis = finalise(mergedY, sizeY);
+      if (mergedX != null) {
+        xAxis = finalise(mergedX, sizeX, axisOf2D: kind == TableKind.table2D);
+      }
+      if (mergedY != null) {
+        yAxis = finalise(mergedY, sizeY, axisOf2D: kind == TableKind.table2D);
+      }
     } else {
       if (mergedX != null) xAxis = finalise(mergedX, null);
       if (mergedY != null) yAxis = finalise(mergedY, null);
@@ -2090,7 +2494,6 @@ final class _Finaliser {
       issues.add(const TableIssue(TableIssueCode.tooManyCells));
     }
     final address = merged.address?.value;
-    final type = storageType?.value;
     if (!isStatic &&
         cells != null &&
         address != null &&
@@ -2121,6 +2524,7 @@ final class _Finaliser {
 
     return TableDefinition._(
       name: merged.name ?? '',
+      lastDefinitionId: merged.lastDefinitionId,
       category: merged.category?.value,
       kind: kind,
       storageAddress: isStatic ? null : address,
@@ -2137,6 +2541,7 @@ final class _Finaliser {
       formatDefaults: formatDefaults,
       issues: issues,
       writability: writability,
+      imageIdentity: imageIdentity,
     );
   }
 }

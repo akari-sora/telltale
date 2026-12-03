@@ -1,3 +1,5 @@
+library;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/ecu_studio/core/address_interval.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_backup_manifest.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_image.dart';
+
+import 'package:torque_obd/ecu_studio/rom/image/rom_readback.dart';
+
+import 'support/manifest_record.dart';
 
 // FIPS 180-2 appendix B.1: SHA-256("abc").
 const _shaAbc =
@@ -40,7 +46,7 @@ RomBackupManifest _manifest({
   String? baseline,
   String? parent,
   String capturedAt = _when,
-}) => RomBackupManifest(
+}) => storedManifest(
   imageSha256: _shaAbc,
   imageLength: length,
   origin: origin,
@@ -86,12 +92,12 @@ const _goldenJson =
     '"canonical_hash":"$_shaB2"},'
     '"calibration_fingerprint":"SYNTHETIC-CAL",'
     '"verification":"matches_baseline",'
-    '"baseline_sha256":"$_shaB2",'
+    '"baseline_sha256":"$_shaAbc",'
     '"captured_at":"2026-01-02T03:04:05Z",'
     '"parent_image_sha256":null,'
     '"notes":"bench fixture"}';
 
-RomBackupManifest _golden() => RomBackupManifest(
+RomBackupManifest _golden() => storedManifest(
   imageSha256: _shaAbc,
   imageLength: 3,
   origin: RomImageOrigin.ecuReadback,
@@ -109,7 +115,7 @@ RomBackupManifest _golden() => RomBackupManifest(
   ),
   calibrationFingerprint: 'SYNTHETIC-CAL',
   verification: RomVerification.matchesBaseline,
-  baselineSha256: _shaB2,
+  baselineSha256: _shaAbc,
   capturedAt: _when,
   notes: 'bench fixture',
 );
@@ -245,9 +251,12 @@ void main() {
   });
 
   group('isCompleteDeviceReadback', () {
-    test('is true when every byte was read from the ECU', () {
-      expect(_manifest().isCompleteDeviceReadback, isTrue);
-    });
+    test(
+      'a file claiming every byte is never in-process acquisition evidence',
+      () {
+        expect(_manifest().isCompleteDeviceReadback, isFalse);
+      },
+    );
 
     test('is false with a filled prefix (#140)', () {
       final manifest = _manifest(
@@ -323,23 +332,144 @@ void main() {
       );
     });
 
-    test('withVerification cannot upgrade a partial image either', () {
-      final manifest = _manifest(coverage: partial);
-      expect(
-        () => manifest.withVerification(RomVerification.readTwiceIdentical),
-        _rejects(.verificationWithUnreadBytes),
-      );
+    RomReadbackAccumulator pass(List<int> bytes) =>
+        RomReadbackAccumulator.simulated(bytes.length)
+          ..addChunk(offset: 0, requestedLength: bytes.length, bytes: bytes);
+    CompleteReadback finish(RomReadbackAccumulator accumulator) =>
+        accumulator.finish(tool: _tool(), capturedAt: _when)
+            as CompleteReadback;
+    RomBackup backup(CompleteReadback read) =>
+        RomBackup(manifest: read.manifest, image: read.image);
+
+    test(
+      'round 2 R1 two caller-filled abc buffers cannot establish a device read',
+      () {
+        final first = finish(pass(ascii.encode('abc')));
+        final second = finish(pass(ascii.encode('abc')));
+        expect(first.manifest.imageSha256, _shaAbc);
+        expect(
+          () => RomBackupManifest.verifyReadTwice(first, second),
+          _rejects(.comparisonUnproven),
+        );
+        expect(
+          () => RomBackupManifest.verifyAgainstBaseline(first, backup(second)),
+          _rejects(.comparisonUnproven),
+        );
+        expect(first.manifest.origin, RomImageOrigin.syntheticFixture);
+        expect(first.manifest.isCompleteDeviceReadback, isFalse);
+        expect(first.manifest.verifiedInProcess, isFalse);
+        expect(first.manifest.byteCountOfKind(read), 0);
+        final desk = RomBackupManifest.forDesktopImport(
+          image: second.image,
+          tool: _tool(),
+          capturedAt: _when,
+        );
+        expect(desk.origin, RomImageOrigin.desktopToolImport);
+        expect(desk.verifiedInProcess, isFalse);
+        expect(
+          () => RomBackupManifest.verifyAgainstBaseline(
+            first,
+            RomBackup(image: second.image, manifest: desk),
+          ),
+          _rejects(.comparisonUnproven),
+        );
+      },
+    );
+
+    test('round 2 R1 imported device claims have desktop origin', () {
+      final imported = RomBackupManifest.parse(_goldenJson);
+      expect(imported.origin, RomImageOrigin.desktopToolImport);
+      expect(imported.isCompleteDeviceReadback, isFalse);
+      expect(imported.verifiedInProcess, isFalse);
     });
 
-    test('withVerification keeps everything else', () {
-      final upgraded = _manifest().withVerification(
+    test('each schema-v1 origin and historical verification stays offline on reopen and export', () {
+      final image = _abc();
+      for (final origin in RomImageOrigin.values) {
+        for (final claim in RomVerification.values) {
+          final record = _manifest(
+            length: 3,
+            origin: origin,
+            verification: claim,
+            baseline: claim == RomVerification.matchesBaseline ? _shaAbc : null,
+            parent: origin == RomImageOrigin.editedExport ? _shaAbc : null,
+          );
+          final loaded = RomBackupManifest.parse(record.encode());
+          expect(
+            loaded.origin,
+            origin == RomImageOrigin.ecuReadback
+                ? RomImageOrigin.desktopToolImport
+                : origin,
+          );
+          expect(loaded.verification, claim);
+          final child = RomBackupManifest.forEditedExport(
+            image: image,
+            parent: image,
+            parentManifest: loaded,
+            tool: _tool(),
+            capturedAt: _when,
+          );
+          for (final manifest in [loaded, child]) {
+            expect(manifest.origin, isNot(RomImageOrigin.ecuReadback));
+            expect(manifest.verifiedInProcess, isFalse);
+            expect(manifest.isCompleteDeviceReadback, isFalse);
+          }
+          expect(child.verification, RomVerification.unverified);
+          expect(child.byteCountOfKind(read), 0);
+        }
+      }
+    });
+
+    test('round 2 N2 checks the original desktop coverage for both verification claims', () {
+      for (final verification in [
+        RomVerification.readTwiceIdentical,
         RomVerification.matchesBaseline,
-        baselineSha256: _shaB2,
+      ]) {
+        expect(
+          () => _manifest(
+            origin: RomImageOrigin.desktopToolImport,
+            coverage: partial,
+            verification: verification,
+            baseline: verification == RomVerification.matchesBaseline
+                ? _shaAbc
+                : null,
+          ),
+          _rejects(.verificationWithUnreadBytes, 'verification'),
+        );
+      }
+    });
+
+    test('a chain of edits on a fixture keeps device provenance unknown', () {
+      final read = finish(pass([0x61, 0x62, 0x63]));
+      final edited = RomImage.fromBytes([0x61, 0xFF, 0x63]);
+      final first = RomBackupManifest.forEditedExport(
+        image: edited,
+        parent: read.image,
+        parentManifest: read.manifest,
+        tool: _tool(),
+        capturedAt: _when,
       );
-      expect(upgraded.verification, RomVerification.matchesBaseline);
-      expect(upgraded.baselineSha256, _shaB2);
-      expect(upgraded.imageSha256, _shaAbc);
-      expect(upgraded.coverage, [_seg(0, 64, read)]);
+      final next = RomBackupManifest.forEditedExport(
+        image: edited,
+        parent: edited,
+        parentManifest: first,
+        tool: _tool(),
+        capturedAt: _when,
+      );
+      expect(next.origin, RomImageOrigin.editedExport);
+      expect(next.verifiedInProcess, isFalse);
+      expect(next.isCompleteDeviceReadback, isFalse);
+      expect(next.byteCountOfKind(RomCoverageKind.readFromEcu), 0);
+      final record = RomBackupManifest.parse(first.encode());
+      final fromRecord = RomBackupManifest.forEditedExport(
+        image: edited,
+        parent: edited,
+        parentManifest: record,
+        tool: _tool(),
+        capturedAt: _when,
+      );
+      expect(fromRecord.byteCountOfKind(RomCoverageKind.readFromEcu), 0);
+      expect(fromRecord.byteCountOfKind(RomCoverageKind.unknownProvenance), 3);
     });
 
     test('matches_baseline needs a baseline hash', () {
@@ -374,7 +504,7 @@ void main() {
     );
 
     test('hashes must be 64 lowercase hex characters', () {
-      RomBackupManifest withSha(String sha) => RomBackupManifest(
+      RomBackupManifest withSha(String sha) => storedManifest(
         imageSha256: sha,
         imageLength: 3,
         origin: RomImageOrigin.ecuReadback,
@@ -434,7 +564,7 @@ void main() {
         _rejects(.invalidText, 'adapter.model'),
       );
       expect(RomAdapterInfo(model: 'a b', firmware: '1').model, 'a b');
-      RomBackupManifest withNotes(String notes) => RomBackupManifest(
+      RomBackupManifest withNotes(String notes) => storedManifest(
         imageSha256: _shaAbc,
         imageLength: 3,
         origin: RomImageOrigin.ecuReadback,
@@ -446,7 +576,7 @@ void main() {
       expect(withNotes('n' * 4096).notes, hasLength(4096));
       expect(() => withNotes('n' * 4097), _rejects(.invalidText, 'notes'));
       expect(() => withNotes(''), _rejects(.invalidText, 'notes'));
-      RomBackupManifest withCal(String cal) => RomBackupManifest(
+      RomBackupManifest withCal(String cal) => storedManifest(
         imageSha256: _shaAbc,
         imageLength: 3,
         origin: RomImageOrigin.ecuReadback,
@@ -521,7 +651,7 @@ void main() {
       final bytes = Uint8List(32);
       bytes[5] = 0x01;
       final image = RomImage.fromBytes(bytes);
-      RomBackupManifest claiming(int fillLength) => RomBackupManifest(
+      RomBackupManifest claiming(int fillLength) => storedManifest(
         imageSha256: image.sha256,
         imageLength: 32,
         origin: RomImageOrigin.ecuReadback,
@@ -539,6 +669,28 @@ void main() {
   });
 
   group('desktop import', () {
+    test(
+      'a desktop statement cannot attest physical bytes or a false fill',
+      () {
+        final imported = RomBackupManifest.forDesktopImport(
+          image: _abc(),
+          tool: _tool(),
+          capturedAt: _when,
+          statedCoverage: [_seg(0, 3, read)],
+        );
+        expect(imported.coverage, [_seg(0, 3, unknown)]);
+        expect(imported.isCompleteDeviceReadback, isFalse);
+        expect(
+          () => RomBackupManifest.forDesktopImport(
+            image: _abc(),
+            tool: _tool(),
+            capturedAt: _when,
+            statedCoverage: [_seg(0, 3, fill, 0x61)],
+          ),
+          _mismatch(.fillByteMismatch, 1),
+        );
+      },
+    );
     test('without a statement the whole file is of unknown provenance', () {
       final manifest = RomBackupManifest.forDesktopImport(
         image: _abc(),

@@ -1,6 +1,9 @@
+library;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/ecu_studio/core/address_interval.dart';
 import 'package:torque_obd/ecu_studio/rom/definition/definition_xml.dart';
@@ -45,6 +48,7 @@ const String _romRaiderBase = '''
     <memmodel>TESTMEM</memmodel>
     <flashmethod>test-none</flashmethod>
     <filesize>1kb</filesize>
+    <noramoffset/>
   </romid>
   <table type="3D" name="Fuel Map" category="Fuel" storagetype="uint16"
          endian="big" sizex="3" sizey="2" userlevel="1" logparam="P1">
@@ -174,6 +178,88 @@ String _dump(ResolvedRomDefinition rom) {
 }
 
 void main() {
+  test('resolve and look up 90,464 distinct synthetic tables', () {
+    final xml = StringBuffer('<roms><rom><romid><xmlid>LARGE</xmlid></romid>');
+    for (var i = 0; i < 90464; i++) {
+      xml.write(
+        '<table name="T$i" type="1D" storagetype="uint8" storageaddress="${i.toRadixString(16)}"/>',
+      );
+    }
+    xml.write('</rom></roms>');
+    final input = _files({'large.xml': xml.toString()});
+    final watch = Stopwatch()..start();
+    final rom = DefinitionSet.parse(input).resolve('LARGE');
+    expect(rom.tables.length, 90464);
+    for (var i = 0; i < 90464; i++) {
+      if (rom.table('T$i')?.storageAddress != i) fail('lost table $i');
+    }
+    // Visible for the requested timing, independent of pass/fail thresholds.
+    debugPrint(
+      '90,464 tables: parse, resolve and lookups ${watch.elapsedMilliseconds} ms',
+    );
+  });
+
+  test('data may not share bytes with an axis, including its own', () {
+    final rom = _romRaider(
+      '<table type="2D" name="A" storagetype="uint8" storageaddress="80" sizex="4">'
+      '<table type="X Axis" name="A" storagetype="uint8" storageaddress="82"/></table>'
+      '<table type="1D" name="B" storagetype="uint8" storageaddress="83"/>',
+    );
+    for (final name in ['A', 'B']) {
+      expect(
+        rom.table(name)!.issues.map((i) => i.code),
+        contains(TableIssueCode.dataOverlapsAxis),
+      );
+      expect(rom.table(name)!.isViewable, isFalse);
+    }
+    expect(rom.table('A')!.xAxis!.isViewable, isFalse);
+    expect(
+      rom.overlappingFootprints().overlaps.any(
+        (p) => p.first.tableName == p.second.tableName,
+      ),
+      isTrue,
+    );
+  });
+
+  test('same-named definition layers still check data against their axis', () {
+    final rom = _romRaider(
+      '<table name="A" type="2D" storageaddress="80" storagetype="uint8" sizex="4"/>'
+      '<table name="A"><table type="X Axis" name="X" storagetype="uint8" storageaddress="82"/></table>',
+    );
+    expect(rom.table('A')!.isViewable, isFalse);
+    expect(
+      rom.table('A')!.issues.map((issue) => issue.code),
+      contains(TableIssueCode.dataOverlapsAxis),
+    );
+    expect(
+      rom.overlappingFootprints().overlaps.single.intersection,
+      _iv(0x82, 2),
+    );
+  });
+
+  test(
+    'an inherited address offset or memory model base disables all tables',
+    () {
+      for (final marker in [
+        '<offset>0x8000</offset>',
+        '<ramoffset>8</ramoffset>',
+        '<memmodel base="0x8000">SYNTH</memmodel>',
+      ]) {
+        final set = _set({
+          'b.xml':
+              '<roms><rom><romid><xmlid>B</xmlid>$marker</romid>'
+              '<table name="T" type="1D" storagetype="uint8" storageaddress="10"/></rom>'
+              '<rom base="B"><romid><xmlid>C</xmlid></romid></rom></roms>',
+        });
+        final t = set.resolve('C').table('T')!;
+        expect(t.resolution, TableResolution.unresolved, reason: marker);
+        expect(
+          t.issues.map((i) => i.code),
+          contains(TableIssueCode.untranslatedAddressSpace),
+        );
+      }
+    },
+  );
   group('number parsing', () {
     test('addresses are hexadecimal with or without a prefix', () {
       // 0x1F = 31; and a bare "10" is sixteen, not ten.
@@ -872,9 +958,9 @@ void main() {
       String chain(int length) =>
           '<roms>${[for (var i = 0; i < length; i++) rr('R$i', i == 0 ? null : 'R${i - 1}')].join()}</roms>';
       // Nine definitions: the last one has eight ancestors, the cap.
-      final atCap = _set({'a.xml': chain(maxInheritanceDepth + 1)});
+      final atCap = _set({'a.xml': chain(9)});
       expect(atCap.resolve('R8').inheritanceChain, hasLength(9));
-      final over = _set({'a.xml': chain(maxInheritanceDepth + 2)});
+      final over = _set({'a.xml': chain(10)});
       expect(
         () => over.resolve('R9'),
         _refused(DefinitionFailure.inheritanceTooDeep),
@@ -946,14 +1032,11 @@ void main() {
         _refused(DefinitionFailure.missingXmlId),
       );
       expect(
-        () => _set({
-          'a.xml': '<roms>${rr('I' * (maxDefinitionIdLength + 1))}</roms>',
-        }),
+        () => _set({'a.xml': '<roms>${rr('I' * 129)}</roms>'}),
         _refused(DefinitionFailure.missingXmlId),
       );
       expect(
-        _set({'a.xml': '<roms>${rr('I' * maxDefinitionIdLength)}</roms>'})
-            .romIds,
+        _set({'a.xml': '<roms>${rr('I' * 128)}</roms>'}).romIds,
         hasLength(1),
       );
     });
@@ -1037,14 +1120,10 @@ void main() {
     });
 
     test('element counts are capped', () {
-      final atCap = _romRaider(
-        rrTable('storageaddress="10" sizex="$maxAxisElements"'),
-      );
+      final atCap = _romRaider(rrTable('storageaddress="10" sizex="4096"'));
       expect(atCap.table('T')!.sizeX, 4096);
       expect(
-        () => _romRaider(
-          rrTable('storageaddress="10" sizex="${maxAxisElements + 1}"'),
-        ),
+        () => _romRaider(rrTable('storageaddress="10" sizex="4097"')),
         _refused(DefinitionFailure.invalidNumber),
       );
     });
@@ -1234,7 +1313,7 @@ void main() {
         'skipCells="1"',
         'mask="0F"',
         'dataLayout="bosch_subtract"',
-        'beforeram="true"',
+        'beforeram="maybe"',
         'locked="true"',
         'base="Other"',
         'omit="maybe"',
@@ -1452,10 +1531,10 @@ void main() {
       );
     });
 
-    test('axis size contradicting its table', () {
+    test('axis size contradicting its 3D table', () {
       final table = _romRaider(
-        '<table type="2D" name="T" storagetype="uint8" storageaddress="10" '
-        'sizex="4"><table type="X Axis" name="A" storagetype="uint8" '
+        '<table type="3D" name="T" storagetype="uint8" storageaddress="10" '
+        'sizex="4" sizey="2"><table type="X Axis" name="A" storagetype="uint8" '
         'storageaddress="20" sizex="5"/></table>',
       ).table('T')!;
       expect(table.xAxis!.resolution, TableResolution.invalid);
@@ -1562,7 +1641,7 @@ void main() {
         '<table type="3D" name="T" storagetype="uint8" storageaddress="10" '
         'sizex="512" sizey="512"/>',
       ).table('T')!;
-      expect(atCap.cellCount, maxTableCells);
+      expect(atCap.cellCount, 262144);
       expect(atCap.isViewable, isTrue);
       final over = _romRaider(
         '<table type="3D" name="T" storagetype="uint8" storageaddress="10" '
@@ -1741,10 +1820,7 @@ void main() {
       expect(int32.first, -2147483648);
       expect(int32.last, 2147483647);
       expect(inverseSamplesFor(StorageType.float32), contains(0.0));
-      expect(
-        inverseSamplesFor(StorageType.float32).length,
-        lessThan(maxInverseSamples),
-      );
+      expect(inverseSamplesFor(StorageType.float32).length, lessThan(1024));
     });
 
     test('tolerance is half a raw step', () {
@@ -1849,13 +1925,16 @@ void main() {
       );
     });
 
-    test('a table overlapping its own axis is not reported', () {
+    test('a table overlapping its own axis reports the exact intersection', () {
       final rom = _romRaider(
         '<table type="2D" name="A" storagetype="uint8" storageaddress="80" '
         'sizex="4"><table type="X Axis" name="X" storagetype="uint8" '
         'storageaddress="82"/></table>',
       );
-      expect(rom.overlappingFootprints().overlaps, isEmpty);
+      expect(
+        rom.overlappingFootprints().overlaps.single.intersection,
+        _iv(0x82, 2),
+      );
     });
 
     test('the overlap report is bounded', () {
@@ -1866,7 +1945,7 @@ void main() {
       ].join();
       final report = _romRaider(tables).overlappingFootprints();
       expect(report.truncated, isTrue);
-      expect(report.overlaps, hasLength(maxReportedOverlaps));
+      expect(report.overlaps, hasLength(1000));
       // 45 tables give 45*44/2 = 990 pairs, under the cap.
       final under = _romRaider(
         [

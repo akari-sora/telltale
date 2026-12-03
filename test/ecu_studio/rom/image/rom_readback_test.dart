@@ -1,3 +1,5 @@
+library;
+
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -23,10 +25,8 @@ Matcher _chunkRejected(RomReadbackChunkRejection reason, [int? conflictAt]) =>
           .having((e) => e.conflictAt, 'conflictAt', conflictAt),
     );
 
-RomReadbackResult _finish(
-  RomReadbackAccumulator accumulator, {
-  RomImageOrigin origin = RomImageOrigin.ecuReadback,
-}) => accumulator.finish(origin: origin, tool: _tool(), capturedAt: _when);
+RomReadbackResult _finish(RomReadbackAccumulator accumulator) =>
+    accumulator.finish(tool: _tool(), capturedAt: _when);
 
 void _add(RomReadbackAccumulator accumulator, int offset, List<int> bytes) =>
     accumulator.addChunk(
@@ -55,13 +55,13 @@ RomImage? _wholeImageOrNull(RomReadbackResult result) => switch (result) {
 };
 
 void main() {
-  const read = RomCoverageKind.readFromEcu;
+  const delivered = RomCoverageKind.unknownProvenance;
   const notRead = RomCoverageKind.notRead;
 
   group('RomReadbackAccumulator construction', () {
     test('refuses impossible total lengths', () {
       expect(
-        () => RomReadbackAccumulator(0),
+        () => RomReadbackAccumulator.simulated(0),
         throwsA(
           isA<RomImageRejected>().having(
             (e) => e.reason,
@@ -71,11 +71,11 @@ void main() {
         ),
       );
       expect(
-        () => RomReadbackAccumulator(-1),
+        () => RomReadbackAccumulator.simulated(-1),
         throwsA(isA<RomImageRejected>()),
       );
       expect(
-        () => RomReadbackAccumulator(8388609),
+        () => RomReadbackAccumulator.simulated(8388609),
         throwsA(
           isA<RomImageRejected>().having(
             (e) => e.reason,
@@ -87,7 +87,7 @@ void main() {
     });
 
     test('starts with everything missing', () {
-      final accumulator = RomReadbackAccumulator(32);
+      final accumulator = RomReadbackAccumulator.simulated(32);
       expect(accumulator.coveredIntervals, isEmpty);
       expect(accumulator.missingIntervals, [_iv(0, 32)]);
     });
@@ -95,7 +95,7 @@ void main() {
 
   group('chunks', () {
     test('report covered and missing intervals, merged', () {
-      final accumulator = RomReadbackAccumulator(32);
+      final accumulator = RomReadbackAccumulator.simulated(32);
       _add(accumulator, 16, [1, 2, 3, 4, 5, 6, 7, 8]);
       _add(accumulator, 0, [9, 9, 9, 9]);
       _add(accumulator, 4, [8, 8, 8, 8]);
@@ -104,7 +104,7 @@ void main() {
     });
 
     test('a repeated identical chunk is accepted', () {
-      final accumulator = RomReadbackAccumulator(16);
+      final accumulator = RomReadbackAccumulator.simulated(16);
       _add(accumulator, 4, [1, 2, 3, 4]);
       _add(accumulator, 4, [1, 2, 3, 4]);
       // Partly overlapping and agreeing on the shared bytes.
@@ -113,7 +113,7 @@ void main() {
     });
 
     test('an overlapping chunk with different bytes is refused whole', () {
-      final accumulator = RomReadbackAccumulator(16);
+      final accumulator = RomReadbackAccumulator.simulated(16);
       _add(accumulator, 4, [1, 2, 3, 4]);
       // Offsets 6 and 7 were read as 3 and 4; this chunk says 3 and 0xEE at
       // 6 and 7 and would add 8..9.
@@ -129,7 +129,7 @@ void main() {
     });
 
     test('a chunk outside the image is refused', () {
-      final accumulator = RomReadbackAccumulator(16);
+      final accumulator = RomReadbackAccumulator.simulated(16);
       expect(
         () => _add(accumulator, 14, [1, 2, 3]),
         _chunkRejected(.outOfRange),
@@ -143,7 +143,7 @@ void main() {
     });
 
     test('a chunk shorter or longer than the read asked for is refused', () {
-      final accumulator = RomReadbackAccumulator(16);
+      final accumulator = RomReadbackAccumulator.simulated(16);
       expect(
         () => accumulator.addChunk(
           offset: 0,
@@ -168,7 +168,7 @@ void main() {
     });
 
     test('a value that is not a byte is refused', () {
-      final accumulator = RomReadbackAccumulator(16);
+      final accumulator = RomReadbackAccumulator.simulated(16);
       expect(
         () => _add(accumulator, 0, [1, 256]),
         _chunkRejected(.nonByteValue),
@@ -179,7 +179,7 @@ void main() {
 
   group('finish', () {
     test('with gaps yields a partial result that says so everywhere', () {
-      final accumulator = RomReadbackAccumulator(32);
+      final accumulator = RomReadbackAccumulator.simulated(32);
       _add(accumulator, 0, [1, 2, 3, 4, 5, 6, 7, 8]);
       _add(accumulator, 16, [9, 9, 9, 9, 9, 9, 9, 9]);
       final result = _finish(accumulator);
@@ -198,45 +198,28 @@ void main() {
 
       final manifest = partial.manifest;
       expect(manifest.coverage, [
-        _seg(0, 8, read),
+        _seg(0, 8, delivered),
         _seg(8, 16, notRead),
-        _seg(16, 24, read),
+        _seg(16, 24, delivered),
         _seg(24, 32, notRead),
       ]);
-      expect(manifest.origin, RomImageOrigin.ecuReadback);
+      expect(manifest.origin, RomImageOrigin.syntheticFixture);
       expect(manifest.verification, RomVerification.unverified);
       expect(manifest.isCompleteDeviceReadback, isFalse);
       expect(() => manifest.validateAgainst(partial.image), returnsNormally);
     });
 
-    test('a partial result cannot be given a verification claim', () {
-      final accumulator = RomReadbackAccumulator(8);
-      _add(accumulator, 0, [1, 2, 3, 4, 5, 6, 7]);
-      final manifest = _manifestOf(_finish(accumulator));
-      for (final claim in [
-        RomVerification.readTwiceIdentical,
-        RomVerification.matchesBaseline,
-      ]) {
-        expect(
-          () => manifest.withVerification(
-            claim,
-            baselineSha256: claim == RomVerification.matchesBaseline
-                ? manifest.imageSha256
-                : null,
-          ),
-          throwsA(
-            isA<RomManifestRejected>().having(
-              (e) => e.reason,
-              'reason',
-              RomManifestRejection.verificationWithUnreadBytes,
-            ),
-          ),
-        );
-      }
+    test('a partial result stays unverified across serialization', () {
+      final a = RomReadbackAccumulator.simulated(8);
+      _add(a, 0, [1, 2, 3, 4, 5, 6, 7]);
+      final result = _finish(a) as PartialReadback;
+      final record = RomBackupManifest.parse(result.manifest.encode());
+      expect(record.verification, RomVerification.unverified);
+      expect(record.isCompleteDeviceReadback, isFalse);
     });
 
     test('with nothing read is partial, all placeholder', () {
-      final result = _finish(RomReadbackAccumulator(4));
+      final result = _finish(RomReadbackAccumulator.simulated(4));
       expect(result, isA<PartialReadback>());
       expect(_imageOf(result).bytes, [0xFF, 0xFF, 0xFF, 0xFF]);
       expect(_manifestOf(result).coverage, [_seg(0, 4, notRead)]);
@@ -244,61 +227,40 @@ void main() {
     });
 
     test('with every byte read yields a complete, unverified result', () {
-      final accumulator = RomReadbackAccumulator(8);
+      final accumulator = RomReadbackAccumulator.simulated(8);
       _add(accumulator, 4, [5, 6, 7, 8]);
       _add(accumulator, 0, [1, 2, 3, 4]);
       final result = _finish(accumulator);
 
       expect(result, isA<CompleteReadback>());
       expect(_wholeImageOrNull(result)?.bytes, [1, 2, 3, 4, 5, 6, 7, 8]);
-      expect(_manifestOf(result).coverage, [_seg(0, 8, read)]);
-      expect(_manifestOf(result).isCompleteDeviceReadback, isTrue);
+      expect(_manifestOf(result).coverage, [_seg(0, 8, delivered)]);
+      expect(_manifestOf(result).isCompleteDeviceReadback, isFalse);
       // One pass is not a verification.
       expect(_manifestOf(result).verification, RomVerification.unverified);
     });
 
     test('one missing byte at the end keeps the result partial', () {
-      final accumulator = RomReadbackAccumulator(8);
+      final accumulator = RomReadbackAccumulator.simulated(8);
       _add(accumulator, 0, [1, 2, 3, 4, 5, 6, 7]);
       final result = _finish(accumulator);
       expect(result, isA<PartialReadback>());
       expect((result as PartialReadback).missing, [_iv(7, 8)]);
     });
 
-    test('a mock read is labelled a fixture and is never a device backup', () {
-      final accumulator = RomReadbackAccumulator(4);
-      _add(accumulator, 0, [1, 2, 3, 4]);
-      final result = _finish(
-        accumulator,
-        origin: RomImageOrigin.syntheticFixture,
-      );
-      expect(result, isA<CompleteReadback>());
-      expect(_manifestOf(result).origin, RomImageOrigin.syntheticFixture);
-      expect(_manifestOf(result).isCompleteDeviceReadback, isFalse);
-    });
-
-    test('refuses origins a readback cannot have', () {
-      final accumulator = RomReadbackAccumulator(4);
-      _add(accumulator, 0, [1, 2, 3, 4]);
-      for (final origin in [
-        RomImageOrigin.desktopToolImport,
-        RomImageOrigin.editedExport,
-      ]) {
-        expect(
-          () => _finish(accumulator, origin: origin),
-          throwsA(
-            isA<RomManifestRejected>().having(
-              (e) => e.reason,
-              'reason',
-              RomManifestRejection.originNotAllowedForReadback,
-            ),
-          ),
-        );
-      }
+    test('fixture bytes never supply physical coverage', () {
+      final a = RomReadbackAccumulator.simulated(4);
+      _add(a, 0, [1, 2, 3, 4]);
+      final result = _finish(a) as CompleteReadback;
+      expect(result.manifest.origin, RomImageOrigin.syntheticFixture);
+      expect(result.manifest.coverage, [
+        _seg(0, 4, RomCoverageKind.unknownProvenance),
+      ]);
+      expect(result.manifest.isCompleteDeviceReadback, isFalse);
     });
 
     test('later chunks do not change an image already handed out', () {
-      final accumulator = RomReadbackAccumulator(4);
+      final accumulator = RomReadbackAccumulator.simulated(4);
       _add(accumulator, 0, [1, 2]);
       final first = _finish(accumulator);
       _add(accumulator, 2, [3, 4]);

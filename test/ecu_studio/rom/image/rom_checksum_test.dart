@@ -1,10 +1,16 @@
-import 'dart:io';
+library;
+
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/ecu_studio/core/address_interval.dart';
+import 'package:torque_obd/ecu_studio/identity/ecu_profile_registry.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_checksum.dart';
 import 'package:torque_obd/ecu_studio/rom/image/rom_image.dart';
+
+import '../workspace/support/workspace_fixtures.dart'
+    show fixtureProfile, romRaiderDefinition;
 
 // Upstream fixtures cited below, all read at
 // firefighter-19/tuneforge@2c384000883c9ec84e8834e1973208faa2616b30:
@@ -39,7 +45,40 @@ Uint8List _bytes(int length, Map<int, int> words) {
 }
 
 ChecksumTableLayout _layout(int address, [int count = 1]) =>
-    ChecksumTableLayout(tableAddress: address, entryCount: count);
+    ChecksumTableLayout(
+      tableAddress: address,
+      entryCount: count,
+      convention: const TuneforgeChecksumConvention(),
+    );
+
+// The hand-built images used for writes have ID 00 at 0x0A. Their matched
+// RomRaider definition declares all 12 bytes of each slot.
+ChecksumTableLayout _bound(RomImage baseline, int address, [int slots = 1]) {
+  final profile = fixtureProfile(
+    totalSize: baseline.length,
+    regions: [
+      {
+        'interval': {'start': 0, 'length': baseline.length},
+        'kind': 'calibration_and_code',
+      },
+    ],
+  );
+  final registry = EcuProfileRegistry.fromJsonStrings([
+    jsonEncode(profile.toJson()),
+  ]);
+  final definition = romRaiderDefinition(
+    romId: '<internalidaddress>A</internalidaddress><internalidstring>0x00</internalidstring>',
+    tables:
+        '<table name="Checksum Fix" type="2D" storagetype="uint8" '
+        'storageaddress="${address.toRadixString(16)}" sizey="${slots * 12}"/>',
+  );
+  return ChecksumTableLayout.fromMatchedDefinition(
+    baseline: baseline,
+    definition: definition,
+    profile: registry.profiles.single,
+    registry: registry,
+  );
+}
 
 /// Data words 1, 2, 3, 4, 5 at 0x00..0x13, one table entry at 0x20, 0x2C
 /// bytes in total.
@@ -60,6 +99,57 @@ Matcher _refused(RomChecksumRefusalReason reason) => throwsA(
 );
 
 void main() {
+  test(
+    'round 2 R2 N1 a caller offset cannot rewrite the valid shifted checksum',
+    () {
+      final bytes = _bytes(64, {4: 1, 8: 1, 12: 1, 16: 1});
+      _putEntry(bytes, 32, 4, 10, 0x5AA5A558);
+      final baseline = RomImage.fromBytes(bytes);
+      _put32(bytes, 4, 3);
+      final edited = RomImage.fromBytes(bytes);
+      ChecksumTableLayout at(int offset) => ChecksumTableLayout(
+        tableAddress: 32,
+        entryCount: 1,
+        convention: FastEcuChecksumConvention(offset: offset),
+      );
+      expect(
+        verifyChecksumTable(baseline, at(0)).verdict,
+        ChecksumTableVerdict.allActiveEntriesOk,
+      );
+      expect(
+        verifyChecksumTable(edited, at(8)).verdict,
+        ChecksumTableVerdict.allActiveEntriesOk,
+      );
+      expect(
+        verifyChecksumTable(edited, at(0)).entries.single.expectedValue,
+        0x5AA5A556,
+      );
+      expect(
+        () => recomputeChecksumTable(edited, at(0), baseline: baseline),
+        _refused(RomChecksumRefusalReason.layoutUnconfirmed),
+      );
+      expect(edited.readU32(40, Endian.big), 0x5AA5A558);
+    },
+  );
+  test('round 2 N3 a skipped active checksum is explicit even alongside a verified slot', () {
+    final bytes = _bytes(64, {4: 2});
+    _putEntry(bytes, 32, 4, 8, 0x5AA5A55A);
+    _putEntry(bytes, 44, 4, 8, 0x5AA5A558);
+    for (final count in [1, 2]) {
+      final result = verifyChecksumTable(
+        RomImage.fromBytes(bytes),
+        ChecksumTableLayout(
+          tableAddress: 32,
+          entryCount: count,
+          convention: const FastEcuChecksumConvention(offset: 0),
+        ),
+      );
+      expect(result.entries.first.status, ChecksumEntryStatus.skipped);
+      expect(result.entries.first.summedInterval, isNull);
+      expect(result.verdict, ChecksumTableVerdict.hasUncomputableEntry);
+    }
+  });
+
   group('upstream vectors', () {
     test('tuneforge known sum: words 1,2,3,4 with end = last byte', () {
       // [TF-unit]:185-194 calculate_diff_known_sum: 16 bytes holding the
@@ -99,7 +189,7 @@ void main() {
       final entry = report.entries.single;
       expect(entry.status, ChecksumEntryStatus.ok);
       expect(entry.expectedValue, 0x5A95A546);
-      expect(entry.endForm, ChecksumEndForm.onePastLastByte);
+      expect(entry.endForm, ChecksumEndForm.lastByte);
       expect(entry.summedInterval, _iv(0, 16));
       expect(entry.entryAddress, 0x10);
       expect(entry.valueAddress, 0x18);
@@ -161,7 +251,7 @@ void main() {
         expect(entry.summedInterval, _iv(0, 0x10));
       }
       expect(_fiveWords(0, 0x0F, 0).endForm, ChecksumEndForm.lastByte);
-      expect(_fiveWords(0, 0x10, 0).endForm, ChecksumEndForm.onePastLastByte);
+      expect(_fiveWords(0, 0x10, 0).endForm, ChecksumEndForm.lastByte);
     });
 
     test('the word that starts at end is not summed', () {
@@ -198,19 +288,10 @@ void main() {
       expect(entry.summedInterval, _iv(4, 0x0C));
     });
 
-    test('an end the upstream tools read differently is refused', () {
-      // end - start of 1 or 2 modulo 4: RomRaider and FastECU would sum the
-      // word that straddles end, tuneforge would drop it.
-      for (final end in [0x0D, 0x0E, 0x11, 0x12]) {
-        final entry = _fiveWords(0, end, 0x5AA5A550);
-        expect(
-          entry.status,
-          ChecksumEntryStatus.malformedRange,
-          reason: 'end $end',
-        );
-        expect(entry.rangeDefect, ChecksumRangeDefect.endNotOnWordBoundary);
-        expect(entry.expectedValue, isNull);
-        expect(entry.summedInterval, isNull);
+    test('a partial end word is dropped by tuneforge', () {
+      for (final end in [0x0D, 0x0E]) {
+        expect(_fiveWords(0, end, 0x5AA5A554).summedInterval, _iv(0, 12));
+        expect(_fiveWords(0, end, 0x5AA5A554).status, ChecksumEntryStatus.ok);
       }
     });
 
@@ -231,23 +312,11 @@ void main() {
       expect(entry.rangeDefect, isNull);
     });
 
-    test('{0, 0, other} is malformed, not disabled and not a mismatch', () {
-      // [TF-integ]:104-123 treats {0, 0, 0xCAFEBABE} as disabled and valid;
-      // RomRaider and FastECU would rewrite it. Neither reading is taken.
-      for (final value in [0xCAFEBABE, 0x00000000]) {
-        final entry = _fiveWords(0, 0, value);
-        expect(entry.status, ChecksumEntryStatus.malformedRange);
-        expect(entry.rangeDefect, ChecksumRangeDefect.emptyOrInverted);
-      }
-    });
-
-    test('start equal to or above end is malformed', () {
+    test('tuneforge ignores every zero pair, even a nonstandard value', () {
+      expect(_fiveWords(0, 0, 0xCAFEBABE).status, ChecksumEntryStatus.disabled);
+      expect(_fiveWords(8, 8, 0x5AA5A55A).status, ChecksumEntryStatus.skipped);
       expect(
-        _fiveWords(8, 8, 0x5AA5A55A).rangeDefect,
-        ChecksumRangeDefect.emptyOrInverted,
-      );
-      expect(
-        _fiveWords(8, 4, 0x5AA5A55A).rangeDefect,
+        _fiveWords(8, 4, 0).rangeDefect,
         ChecksumRangeDefect.emptyOrInverted,
       );
     });
@@ -267,9 +336,15 @@ void main() {
       expect(report.verdict, ChecksumTableVerdict.allDisabled);
       expect(report.firstEntryDisabled, isTrue);
 
-      final result = recomputeChecksumTable(image, _layout(0x0C, 3));
-      expect(result.changed, isEmpty);
-      expect(identical(result.image, image), isTrue);
+      expect(
+        () => recomputeChecksumTable(image, _layout(0x0C, 3), baseline: image),
+        _refused(.layoutUnconfirmed),
+      );
+      expect(
+        () =>
+            recomputeChecksumTable(image, _bound(image, 0x0C), baseline: image),
+        _refused(.baselineNotConsistent),
+      );
     });
 
     test('a disabled first entry does not hide the entries after it', () {
@@ -284,11 +359,10 @@ void main() {
       expect(report.entries[1].expectedValue, 0x5AA5A553);
       expect(report.verdict, ChecksumTableVerdict.hasMismatch);
 
-      final result = recomputeChecksumTable(image, _layout(0x0C, 2));
-      expect(result.changed.map((change) => change.index), [1]);
-      // The disabled entry is byte-for-byte what it was.
-      expect(result.image.bytes.sublist(0x0C, 0x18), bytes.sublist(0x0C, 0x18));
-      expect(result.image.readU32(0x20, Endian.big), 0x5AA5A553);
+      expect(
+        () => recomputeChecksumTable(image, _layout(0x0C, 2), baseline: image),
+        _refused(.layoutUnconfirmed),
+      );
     });
   });
 
@@ -329,54 +403,79 @@ void main() {
       expect(report.verdict, ChecksumTableVerdict.hasMismatch);
     });
 
-    test('recompute writes exactly the value fields', () {
+    test('recompute writes only value words invalidated by an edit', () {
       final original = fixture();
-      final image = RomImage.fromBytes(original);
-      final result = recomputeChecksumTable(image, _layout(0x10, 2));
-
-      expect(result.changed, hasLength(2));
-      expect(result.changed[0].index, 0);
-      expect(result.changed[0].valueAddress, 0x18);
-      expect(result.changed[0].oldValue, 0);
-      expect(result.changed[0].newValue, 0x5AA1A554);
-      expect(result.changed[1].index, 1);
-      expect(result.changed[1].valueAddress, 0x24);
-      expect(result.changed[1].newValue, 0x5A99A54C);
-
-      // The whole expected image, typed by hand: the fixture with the two
-      // value fields filled in and nothing else touched.
-      final expected = Uint8List.fromList(original);
-      expected.setRange(0x18, 0x1C, [0x5A, 0xA1, 0xA5, 0x54]);
-      expected.setRange(0x24, 0x28, [0x5A, 0x99, 0xA5, 0x4C]);
-      expect(result.image.bytes, expected);
-
-      // The input image is immutable.
-      expect(image.bytes, original);
+      _put32(original, 0x18, 0x5AA1A554);
+      _put32(original, 0x24, 0x5A99A54C);
+      final clean = RomImage.fromBytes(original);
+      final edited = Uint8List.fromList(original)..[0] = 0xFF;
+      final image = RomImage.fromBytes(edited);
+      final layout = _bound(clean, 0x10, 2);
+      final result = recomputeChecksumTable(image, layout, baseline: clean);
+      expect(result.changed, hasLength(1));
+      final change = result.changed.single;
       expect(
-        verifyChecksumTable(result.image, _layout(0x10, 2)).verdict,
-        ChecksumTableVerdict.allActiveEntriesOk,
+        [change.index, change.valueAddress, change.oldValue, change.newValue],
+        [0, 0x18, 0x5AA1A554, 0x5BA1A554],
       );
+      final expected = Uint8List.fromList(edited)
+        ..setAll(0x18, [0x5B, 0xA1, 0xA5, 0x54]);
+      expect(result.image.bytes, expected);
+      expect(image.bytes, edited);
+      expect(
+        () => recomputeChecksumTable(
+          result.image,
+          layout,
+          baseline: result.image,
+        ),
+        _refused(.layoutUnconfirmed),
+      );
+      // Copying the fields does not copy the matched documents' binding.
+      final copy = ChecksumTableLayout(
+        tableAddress: layout.tableAddress,
+        entryCount: layout.entryCount,
+        convention: layout.convention,
+      );
+      expect(
+        () => recomputeChecksumTable(image, copy, baseline: clean),
+        _refused(.layoutUnconfirmed),
+      );
+      final again = recomputeChecksumTable(
+        result.image,
+        _bound(result.image, 0x10, 2),
+        baseline: result.image,
+      );
+      expect(again.changed, isEmpty);
+      expect(again.image, same(result.image));
     });
 
-    test('recompute is idempotent', () {
-      final once = recomputeChecksumTable(
-        RomImage.fromBytes(fixture()),
-        _layout(0x10, 2),
-      );
-      final twice = recomputeChecksumTable(once.image, _layout(0x10, 2));
-      expect(twice.changed, isEmpty);
-      expect(identical(twice.image, once.image), isTrue);
-    });
-
-    test('only the entries that were wrong are listed as changed', () {
-      final bytes = fixture();
-      _put32(bytes, 0x18, 0x5AA1A554);
-      final result = recomputeChecksumTable(
-        RomImage.fromBytes(bytes),
-        _layout(0x10, 2),
-      );
-      expect(result.changed.map((change) => change.index), [1]);
-    });
+    test(
+      'already wrong, changed table and unequal lengths refuse recomputation',
+      () {
+        final bad = RomImage.fromBytes(fixture());
+        final layout = _bound(bad, 0x10, 2);
+        expect(
+          () => recomputeChecksumTable(bad, layout, baseline: bad),
+          _refused(.baselineNotConsistent),
+        );
+        expect(
+          () => recomputeChecksumTable(
+            RomImage.fromBytes(fixture()..[0x18] = 1),
+            layout,
+            baseline: bad,
+          ),
+          _refused(.tableChangedByEdit),
+        );
+        expect(
+          () => recomputeChecksumTable(
+            RomImage.fromBytes([1]),
+            layout,
+            baseline: bad,
+          ),
+          _refused(.baselineLengthMismatch),
+        );
+      },
+    );
 
     test('a corrupted data byte is detected and attributed', () {
       // [TF-integ]:68-79 verify_detects_edit_without_fix writes 0xFF over
@@ -441,10 +540,7 @@ void main() {
         () => verifyChecksumTable(image, _layout(0x14)),
         _refused(.tableOutOfBounds),
       );
-      expect(
-        () => recomputeChecksumTable(image, _layout(0x10, 2)),
-        _refused(.tableOutOfBounds),
-      );
+      expect(() => _bound(image, 0x10, 2), _refused(.tableOutOfBounds));
     });
 
     // 0x30 bytes, one entry at 0x10: the table occupies [0x10, 0x1C).
@@ -458,7 +554,7 @@ void main() {
     }
 
     test('a range may end at the image end but not past it', () {
-      expect(around(0x1C, 0x30).status, ChecksumEntryStatus.mismatch);
+      expect(around(0x1C, 0x30).rangeDefect, ChecksumRangeDefect.outOfBounds);
       expect(around(0x1C, 0x2F).status, ChecksumEntryStatus.mismatch);
       for (final end in [0x34, 0x33, 0xFFFFFFFF, 0xFFFFFFFC]) {
         final entry = around(0x1C, end);
@@ -483,7 +579,7 @@ void main() {
         (0x00, 0x13),
         (0x18, 0x20),
         (0x10, 0x1C),
-        (0x00, 0x30),
+        (0x00, 0x2F),
       ]) {
         final entry = around(start, end);
         expect(
@@ -505,8 +601,8 @@ void main() {
       }
 
       for (final (start, end, status) in [
-        (0x00, 0x00, ChecksumEntryStatus.malformedRange),
-        (0x00, 0x06, ChecksumEntryStatus.malformedRange),
+        (0x30, 0x0F, ChecksumEntryStatus.malformedRange),
+        (0x01, 0x06, ChecksumEntryStatus.malformedRange),
         (0x28, 0x44, ChecksumEntryStatus.malformedRange),
         (0x00, 0x14, ChecksumEntryStatus.overlapsTable),
       ]) {
@@ -516,7 +612,11 @@ void main() {
           ChecksumTableVerdict.hasUncomputableEntry,
         );
         expect(
-          () => recomputeChecksumTable(image, _layout(0x10, 2)),
+          () => recomputeChecksumTable(
+            image,
+            _bound(image, 0x10, 2),
+            baseline: image,
+          ),
           throwsA(
             isA<RomChecksumRefusal>()
                 .having(
@@ -525,22 +625,19 @@ void main() {
                   RomChecksumRefusalReason.entryNotComputable,
                 )
                 .having((e) => e.entry?.index, 'entry index', 1)
-                .having((e) => e.entry?.status, 'entry status', status),
+                .having(
+                  (e) => e.entry?.status,
+                  'entry status',
+                  start > end ? ChecksumEntryStatus.skipped : status,
+                ),
           ),
           reason: '$start..$end',
         );
       }
-
-      // The same table with a usable second entry is recomputed.
-      final usable = RomImage.fromBytes(table(0x00, 0x04));
-      expect(
-        recomputeChecksumTable(usable, _layout(0x10, 2)).changed,
-        hasLength(2),
-      );
     });
   });
 
-  group('the layout always comes from the caller', () {
+  group('inspection with a caller-provided layout', () {
     test('the verdict follows the stated layout, not the bytes', () {
       // A valid one-entry table sits at 0x10 ([TF-integ] fixture). Asked
       // about 0x20, where there are only zeros, the code must not go and
@@ -558,66 +655,129 @@ void main() {
         ChecksumTableVerdict.allActiveEntriesOk,
       );
       final elsewhere = verifyChecksumTable(image, _layout(0x20));
-      expect(elsewhere.verdict, ChecksumTableVerdict.hasUncomputableEntry);
+      expect(elsewhere.verdict, ChecksumTableVerdict.allDisabled);
       expect(elsewhere.entries.single.entryAddress, 0x20);
       expect(
-        () => recomputeChecksumTable(image, _layout(0x20)),
-        _refused(.entryNotComputable),
+        () => recomputeChecksumTable(image, _layout(0x20), baseline: image),
+        _refused(.layoutUnconfirmed),
       );
     });
+  });
 
-    test('every public function takes the layout as a required argument', () {
-      final source = File('lib/ecu_studio/rom/image/rom_checksum.dart')
-          .readAsStringSync();
-      final code = source
-          .split('\n')
-          .where((line) => !line.trimLeft().startsWith('//'))
-          .join('\n');
-
-      // Top-level functions: a declaration that starts in column 0 and
-      // whose parameter list closes on a line starting with `)`.
-      final functions = RegExp(
-        r'^[A-Za-z][\w<>?, ]* (\w+)\(([^)]*)\)',
-        multiLine: true,
-      ).allMatches(code).toList();
-      final public = {
-        for (final match in functions)
-          if (!match.group(1)!.startsWith('_'))
-            match.group(1)!: match.group(2)!,
-      };
-      expect(public.keys.toSet(), {
-        'verifyChecksumTable',
-        'recomputeChecksumTable',
-      });
-      for (final entry in public.entries) {
-        final parameters = entry.value;
-        expect(
-          parameters,
-          contains('ChecksumTableLayout layout'),
-          reason: entry.key,
-        );
-        // No optional or named section a layout could hide in.
-        expect(parameters, isNot(contains('[')), reason: entry.key);
-        expect(parameters, isNot(contains('{')), reason: entry.key);
+  group('declared upstream conventions', () {
+    const rr = RomRaiderChecksumConvention(ramOffset: 0);
+    const fast = FastEcuChecksumConvention(offset: 0);
+    const tf = TuneforgeChecksumConvention();
+    ChecksumTableLayout layout(
+      ChecksumConvention rule, {
+      int address = 32,
+      int count = 1,
+    }) => ChecksumTableLayout(
+      tableAddress: address,
+      entryCount: count,
+      convention: rule,
+    );
+    test('RomRaider translates the table and ranges; FastECU translates only ranges', () {
+      // First physical word at 4 is 2; next word is 3. End +5 takes both.
+      final bytes = _bytes(64, {4: 2, 8: 3});
+      _putEntry(bytes, 32, 0x104, 0x109, 0x5AA5A555);
+      final image = RomImage.fromBytes(bytes);
+      for (final l in [
+        layout(
+          const RomRaiderChecksumConvention(ramOffset: 256),
+          address: 0x120,
+        ),
+        layout(const FastEcuChecksumConvention(offset: -256)),
+      ]) {
+        expect(l.interval, _iv(32, 44));
+        final entry = verifyChecksumTable(image, l).entries.single;
+        expect(entry.status, ChecksumEntryStatus.ok);
+        expect(entry.summedInterval, _iv(4, 12));
       }
-
-      expect(code, isNot(contains('ChecksumTableLayout?')));
+    });
+    test('disabled first slot ends RomRaider and FastECU verification', () {
+      final bytes = _bytes(64, {4: 2});
+      _putEntry(bytes, 32, 0, 0, 0x5AA5A55A);
+      _putEntry(bytes, 44, 4, 8, 1);
+      for (final convention in [rr, fast]) {
+        final l = layout(convention, count: 2);
+        final image = RomImage.fromBytes(bytes);
+        expect(verifyChecksumTable(image, l).entries.map((e) => e.status), [
+          ChecksumEntryStatus.disabled,
+          ChecksumEntryStatus.notEvaluated,
+        ]);
+        expect(
+          () => recomputeChecksumTable(image, l, baseline: image),
+          _refused(.layoutUnconfirmed),
+        );
+      }
+    });
+    test('a FastECU K slot stays intact even when the summed bytes change', () {
+      final bytes = _bytes(64, {4: 2});
+      _putEntry(bytes, 32, 4, 8, 0x5AA5A55A);
+      final original = RomImage.fromBytes(bytes);
+      final edited = RomImage.fromBytes(bytes..[7] = 5);
       expect(
-        code,
-        contains(
-          'ChecksumTableLayout({required this.tableAddress, '
-          'required this.entryCount})',
+        () => recomputeChecksumTable(edited, layout(fast), baseline: original),
+        _refused(.layoutUnconfirmed),
+      );
+      expect(
+        () => recomputeChecksumTable(
+          edited,
+          _bound(original, 32),
+          baseline: original,
+        ),
+        _refused(.baselineNotConsistent),
+      );
+    });
+    test('FastECU clears its offset after a zero pair; RomRaider restores it per slot', () {
+      final bytes = _bytes(80, {4: 2, 8: 3});
+      _putEntry(bytes, 32, 0x104, 0x108, 0x5AA5A558);
+      _putEntry(bytes, 44, 0, 0, 0x5AA5A55A);
+      _putEntry(bytes, 56, 8, 12, 0x5AA5A557);
+      final image = RomImage.fromBytes(bytes);
+      final fe = verifyChecksumTable(
+        image,
+        layout(const FastEcuChecksumConvention(offset: -256), count: 3),
+      );
+      expect(fe.entries.last.summedInterval, _iv(8, 12));
+      expect(fe.verdict, ChecksumTableVerdict.allActiveEntriesOk);
+      final r = verifyChecksumTable(
+        image,
+        layout(
+          const RomRaiderChecksumConvention(ramOffset: 256),
+          address: 0x120,
+          count: 3,
         ),
       );
-      // Nothing that looks for a table, and no way to read a file name.
+      expect(r.entries.last.rangeDefect, ChecksumRangeDefect.outOfBounds);
+    });
+    test('another convention explaining a partial end or skipped slot refuses rewriting', () {
+      final bytes = _bytes(64, {4: 2, 8: 3});
+      _putEntry(bytes, 32, 4, 9, 0x5AA5A558); // TF sums 2; RR sums 2+3.
+      final image = RomImage.fromBytes(bytes);
       expect(
-        RegExp(
-          r'\w*(find|locate|scan|detect|guess|search)\w*\s*\(',
-          caseSensitive: false,
-        ).hasMatch(code),
-        isFalse,
+        verifyChecksumTable(image, layout(tf)).entries.single.expectedValue,
+        0x5AA5A558,
       );
-      expect(code, isNot(contains('dart:io')));
+      expect(
+        verifyChecksumTable(image, layout(rr)).entries.single.expectedValue,
+        0x5AA5A555,
+      );
+      expect(
+        () => recomputeChecksumTable(image, _bound(image, 32), baseline: image),
+        _refused(.conventionMismatch),
+      );
+      _putEntry(bytes, 32, 0, 0, 0xCAFEBABE);
+      final skipped = RomImage.fromBytes(bytes);
+      expect(
+        () => recomputeChecksumTable(
+          skipped,
+          _bound(skipped, 32),
+          baseline: skipped,
+        ),
+        _refused(.entryNotComputable),
+      );
     });
   });
 }

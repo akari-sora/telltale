@@ -6,6 +6,17 @@ import '../../core/address_interval.dart';
 import 'rom_backup_manifest.dart';
 import 'rom_image.dart';
 
+/// Bytes and coverage delivered by the simulator. Only its accumulator can
+/// issue this receipt. A device origin will be added with the wire backend
+/// under #143. Until then workspace flash review (W1) is never eligible.
+final class ReadbackAcquisition {
+  final RomImage image;
+  final List<RomCoverageSegment> coverage;
+
+  ReadbackAcquisition._(this.image, List<RomCoverageSegment> segments)
+    : coverage = List.unmodifiable(segments);
+}
+
 /// Why a chunk was refused by [RomReadbackAccumulator.addChunk].
 enum RomReadbackChunkRejection {
   /// The data is not as long as the read that was asked for (or is empty).
@@ -49,7 +60,7 @@ sealed class RomReadbackResult {
   const RomReadbackResult._();
 }
 
-/// Every byte arrived through the read path.
+/// The simulator delivered every requested byte.
 final class CompleteReadback extends RomReadbackResult {
   final RomImage image;
   final RomBackupManifest manifest;
@@ -71,7 +82,9 @@ final class PartialReadback extends RomReadbackResult {
   const PartialReadback._(this.image, this.manifest, this.missing) : super._();
 }
 
-/// Collects the chunks of one readback and states truthfully what arrived.
+/// Collects the chunks of one simulated readback. A device origin will be
+/// added together with the wire backend under #143. Until then the workspace
+/// flash-review path (W1) is never eligible.
 ///
 /// Used by the mock read path: chunks may come in any order and a session
 /// may end early. The result records exactly which bytes were delivered, so
@@ -87,7 +100,7 @@ final class RomReadbackAccumulator {
 
   /// Throws [RomImageRejected] when [totalLength] is not a possible image
   /// size.
-  RomReadbackAccumulator(this.totalLength)
+  RomReadbackAccumulator.simulated(this.totalLength)
     : _data = _allocate(totalLength),
       _covered = Uint8List(totalLength);
 
@@ -166,16 +179,9 @@ final class RomReadbackAccumulator {
 
   /// Builds the image and its manifest from what has arrived.
   ///
-  /// [origin] must be [RomImageOrigin.ecuReadback] or, for a mock read,
-  /// [RomImageOrigin.syntheticFixture]. Verification is always
-  /// `unverified`: one pass proves nothing about repeatability, and a
-  /// partial result can never be upgraded because the manifest refuses a
-  /// claim over unread bytes.
-  ///
-  /// Throws [RomManifestRejected] for a disallowed origin or invalid
-  /// metadata.
+  /// A partial pass stays unverified. Delivered fixture bytes have unknown
+  /// device provenance. Metadata cannot change the source of the pass.
   RomReadbackResult finish({
-    required RomImageOrigin origin,
     required RomToolInfo tool,
     required String capturedAt,
     RomAdapterInfo? adapter,
@@ -183,33 +189,29 @@ final class RomReadbackAccumulator {
     String? calibrationFingerprint,
     String? notes,
   }) {
-    if (origin != RomImageOrigin.ecuReadback &&
-        origin != RomImageOrigin.syntheticFixture) {
-      throw const RomManifestRejected(
-        RomManifestRejection.originNotAllowedForReadback,
-        'origin',
-      );
-    }
     final image = RomImage.fromBytes(_data);
     final coverage = <RomCoverageSegment>[];
     var start = 0;
     for (var i = 1; i <= totalLength; i++) {
       if (i < totalLength && _covered[i] == _covered[start]) continue;
+      if (coverage.length == RomBackupManifest.maxCoverageSegments) {
+        throw const RomManifestRejected(
+          RomManifestRejection.coverageTooManySegments,
+          'coverage',
+        );
+      }
       coverage.add(
         RomCoverageSegment(
           interval: AddressInterval.fromBounds(start, i),
-          kind: _covered[start] == 1
-              ? RomCoverageKind.readFromEcu
-              : RomCoverageKind.notRead,
+          kind: _covered[start] == 0
+              ? RomCoverageKind.notRead
+              : RomCoverageKind.unknownProvenance,
         ),
       );
       start = i;
     }
-    final manifest = RomBackupManifest(
-      imageSha256: image.sha256,
-      imageLength: image.length,
-      origin: origin,
-      coverage: coverage,
+    final manifest = RomBackupManifest.fromAcquisition(
+      ReadbackAcquisition._(image, coverage),
       tool: tool,
       capturedAt: capturedAt,
       adapter: adapter,
