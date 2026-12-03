@@ -6,6 +6,44 @@ which therefore does not always move in step with the name.
 
 Dates are the date the build was made, not the date it reached anyone.
 
+## Unreleased
+
+- Add ECU Studio, off by default under Settings → Experimental. Its Android
+  USB Host path targets the Tactrix OpenPort 2.0 on Android 8.0 or later.
+  Read ECU identity and run a read-only SSM logger on an eligible connection.
+  Logs can be exported as CSV. (#135–#146)
+- Edit and compare your own ROM with a matching RomRaider or EcuFlash
+  definition offline. Export a new image and manifest. Android verifies
+  saved copies by reading them back, iOS hands them to the chosen destination,
+  and desktop exports stay in Documents. Every export is blocked from
+  programming review. No real ROM or definition is bundled.
+- The programming simulator keeps a local journal and model checkpoint.
+  An interrupted run reopens for observation. A simulated recipe or a
+  confirmed archive is available according to the interruption.
+- A Galaxy S21+ exercised a rig build with a network simulator, Android
+  Save-as and the in-app programming model. The network adapter is rig-only.
+  Physical USB, OpenPort, ECU and vehicle behavior remain untested. No real
+  flash read, programming or recovery is available, and no logging rate is
+  claimed. See the [user guide](docs/ecu-studio/user-guide.md) and
+  [qualification matrix](docs/ecu-studio/qualification-matrix.md). The
+  [third-party notices](THIRD_PARTY_NOTICES_ECU_STUDIO.md) list the four upstream projects.
+
+### 繁體中文
+
+- 新增 ECU 工作室，預設關閉，可在「設定 → 實驗功能」開啟。Android USB 主機連線針對
+  Android 8.0 以上搭配 Tactrix OpenPort 2.0 設計，可讀取 ECU 識別資料，在符合資格的
+  工作階段中使用唯讀 SSM 紀錄器，並將紀錄匯出成 CSV。（#135–#146）
+- 可離線使用自備的 ROM 與相符的 RomRaider 或 EcuFlash 定義檔，比對、編輯並匯出新的
+  映像檔與資訊清單。Android 會讀回另存的副本，iOS 會將副本交給所選目的地，電腦版
+  的匯出檔存放在文件資料夾。所有匯出檔都不符合燒錄審查資格。App 不附帶真實 ROM 或定義檔。
+- 燒錄流程模擬器會在本機儲存紀錄與模型檢查點。中斷後重新開啟時只能先觀察，
+  再依中斷類型套用模擬復原程序，或確認封存後重新開始。
+- Galaxy S21+ 測過測試台版本連接網路模擬器、Android 另存新檔，以及 App 內的燒錄模擬。
+  網路轉接器僅供測試台版本使用。實體 USB 連線、OpenPort、ECU 與實車行為都尚未驗證。
+  App 無法讀取、燒錄或復原真實 ECU 的韌體，也不承諾紀錄速率。詳見
+  [使用說明](docs/ecu-studio/user-guide.zh-TW.md)與[驗證矩陣](docs/ecu-studio/qualification-matrix.md)。
+  [第三方授權聲明](THIRD_PARTY_NOTICES_ECU_STUDIO.md)列出四個上游專案。
+
 ## 1.0.27 — 2026-11-02
 
 - Add Japanese, Korean, Spanish, French, Brazilian Portuguese, Simplified Chinese,

@@ -9,16 +9,16 @@
   ],
   "claims": {
     "CLAIM-DEVELOPER-NO-COLLECTION": "The developer does not collect personal data, operates no remote backend servers, and requires no user accounts.",
-    "CLAIM-LOCAL-STORAGE-PARTITION": "All app data is strictly written to local private device storage, segregated across SharedPreferences, Documents, and Application Cache.",
-    "CLAIM-DIAGNOSTIC-RAW-BYTES": "Diagnostic transcript records raw OBD-II protocol exchanges including reported VIN and DTCs, stored in Documents/last-session.log, exported only upon explicit user request.",
+    "CLAIM-LOCAL-STORAGE-PARTITION": "ECU Studio keeps live identity, SSM samples and ROM edits in memory. Explicit export publishes CSVs or verified ROM pairs under Documents, which is the user's Documents folder on Windows and Linux. Only recorded staging is recovered. Android limits picker cleanup to returned cache paths. iOS leaves picked inputs for the OS and cleans its own outgoing staging. Application Support holds active and archived synthetic simulator history. Switching ECU Studio off preserves exports and history.",
+    "CLAIM-DIAGNOSTIC-RAW-BYTES": "Documents/last-session.log holds the most recent ELM327 exchange, including raw bytes, reported VIN and fault codes. OpenPort traffic is excluded. The user explicitly chooses whether to export the transcript.",
     "CLAIM-TELEMETRY-NDJSON": "Telemetry sessions are stored locally in Documents/telltale-telemetry/<id>.ndjson; user may inspect, replay, export (CSV/JSON), or delete records locally. Structured fields exclude VIN, GPS, accounts; user-authored labels and notes are preserved.",
     "CLAIM-SHARE-CACHE-LIFECYCLE": "Staged share artifacts reside in Application Cache/telltale-app-shares/ with 15-minute eligibility and 24-hour due timestamps, cleaned during app launch and share flows.",
-    "CLAIM-USER-CONTROLLED-SHARE": "Five formal export types (rawTranscript, recoveredTranscript, telemetryCsv, telemetryJson, pidCsv) require explicit user action. Zero pre-action handoff. Local deletion cannot recall copies handed to external apps.",
-    "CLAIM-NETWORK-ADAPTER-ONLY": "INTERNET permission is utilized solely for opening a TCP socket to a user-configured Wi-Fi adapter (typically local 192.168.0.10:35000); destination endpoints depend on user settings; app has no built-in developer data collection or telemetry upload services.",
+    "CLAIM-USER-CONTROLLED-SHARE": "Five formal share-sheet types (rawTranscript, recoveredTranscript, telemetryCsv, telemetryJson, pidCsv) require explicit user action. ECU Studio separately offers Save a copy on Android and iOS. Android checks for an empty document before writing and verifies the bytes it reads back. iOS confirms handoff. A cloud destination may still be syncing. Confirmed deletion removes a local CSV or ROM pair. Copies saved elsewhere remain.",
+    "CLAIM-NETWORK-ADAPTER-ONLY": "In public builds the app uses TCP for the user-configured Wi-Fi ELM327 adapter. Only the Android rig flavor with TELLTALE_TEST_RIG can open a simulated OpenPort TCP connection to a build-configured endpoint (default 127.0.0.1:35100). Neither transport is a developer collection or telemetry upload service.",
     "CLAIM-EXTERNAL-AFFILIATE-LINKS": "Recommended adapter links are affiliate listings opened via system launcher only upon explicit tap; zero telemetry, VIN, or device identity appended.",
-    "CLAIM-PERMISSIONS-MINIMAL": "Declares only required permissions: BLUETOOTH_CONNECT, BLUETOOTH_SCAN (neverForLocation), legacy location (Android <=30), and INTERNET (Wi-Fi adapter). BLUETOOTH_ADVERTISE is stripped.",
+    "CLAIM-PERMISSIONS-MINIMAL": "Android declares Bluetooth and Wi-Fi adapter permissions, including neverForLocation for scans and legacy location through API 30. BLUETOOTH_ADVERTISE is stripped. USB host is optional, with permission for the selected OpenPort on an Android phone or tablet. The field flavor also declares CAR_SPEED, FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, POST_NOTIFICATIONS, WAKE_LOCK and CHANGE_NETWORK_STATE for Android Auto projection.",
     "CLAIM-NO-THIRD-PARTY-SDKS": "App contains zero analytics, advertising, crash reporting, or user tracking SDKs.",
-    "CLAIM-OS-BACKUP-BEHAVIOR": "Operating system backups (Android Cloud/D2D, iOS/macOS system backups) may copy app private files depending on user device settings. Uninstalling removes local files but not preexisting OS backups.",
+    "CLAIM-OS-BACKUP-BEHAVIOR": "Depending on device settings, OS backup can include Documents and Application Support, including private CSV staging and simulator archives. OS cache and temporary folders are typically excluded. Clearing app storage removes its local files. Earlier cloud or device-to-device backups may persist.",
     "CLAIM-OPEN-SOURCE-VERIFIABLE": "Telltale is licensed under GPL-3.0; all privacy declarations are fully verifiable in public source code."
   },
   "claim_parity_rules": {
@@ -82,10 +82,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "9ffbc6c6df84219027aa69ec85a09602dcdcf4a6fc822ddfbcd521b1697d778f",
-        "en": "7c534fe0a18609e875054cc2c6fa32d2e5e15189916e1931057338b2e4f6fec6"
+        "zh": "1b15feeec2d2638a4b6f085c7d5f6e11a0b76b3b37de31ce949b3b6182c95e5a",
+        "en": "f4a5f3afdba16d46547edf11737f95eb1b1e6d6e8c8bee3352914390e339b6fa"
       },
-      "canonical_claim_digest": "77173901efb5603170af289655d1b9cfa33937dd79d2220b7e5674c6de264086"
+      "canonical_claim_digest": "9bb35f9ca7a558edfde4f9bdc23750319c01a30cb229169d9ebb2a37748e7bff"
     },
     "CLAIM-DIAGNOSTIC-RAW-BYTES": {
       "required_keywords": {
@@ -109,10 +109,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "e26a8e8b3214b92cf37625e1238095b03fd2446c2f7d6dde82b7d2ee5136c319",
-        "en": "c57347bd77463de720205e7673908ae1f04904e1947b3590174a00e8309f231b"
+        "zh": "151c7932b9caa3ddba4e53bb7ecf39dfe53ab737c21199e8cdeaa0af9f57b4b6",
+        "en": "338b335ec5798b914c9f80d55c64f8aa9838f84a48403c2e35029b04619d0438"
       },
-      "canonical_claim_digest": "cbe9eaf43c20db040610bcb1ddcc2eda04ff951ccfb2a48ef82a119fc26f098a"
+      "canonical_claim_digest": "8df52c64bcd9874af3b3654bb0fe9ea6148d590f71b32cb7a3f5ae964de1b645"
     },
     "CLAIM-TELEMETRY-NDJSON": {
       "required_keywords": {
@@ -199,10 +199,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "b148454472aa5476d7907fbe0cac84b76005b94bf9faec4957b3115484635794",
-        "en": "2cc8b00f68f60ab0aab7fb50ff0f2ed77de7e7bec2140bfdd64655e52b98a109"
+        "zh": "66d7ea19b0153922e96c9fe77672c7b892ee311c209e29e70bb06aeff3f4981c",
+        "en": "17b1e44f5e9732cad4de6da2b4044c931aeb33b47bec23ff6eb08e1c7a710069"
       },
-      "canonical_claim_digest": "2e865c79fa893f922a55f5e309b693769f042d339db03e44870f9db7798696a3"
+      "canonical_claim_digest": "65d96ca9098b92e66ca50a9aae01ce4307fa2d50140e8acc9087042df9cc5f68"
     },
     "CLAIM-NETWORK-ADAPTER-ONLY": {
       "required_keywords": {
@@ -226,10 +226,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "0e9d4c1ef17dfdd5889668bf238549b195525797cc1aa736e94efffecbd4125c",
-        "en": "5d29cb680cf1feefefe6a3197f90630aee46b87643f578af63ba1eabfcc06a78"
+        "zh": "f9456d2850a85b47c86d8295873dc622132e84c3ff371bc0ab8172d744a4aacb",
+        "en": "47fe1fc9685e3f2b0167155848da767044d5b62234f528111c532f420867617b"
       },
-      "canonical_claim_digest": "5c9d057018e9d3d59668d254cdeb79937f09b093929256a9c12f8c074eec8ce5"
+      "canonical_claim_digest": "c6174e45b4b32c0b824d0acfcd5825c9f4be432cbd4a458549b9c6df7e3347d4"
     },
     "CLAIM-EXTERNAL-AFFILIATE-LINKS": {
       "required_keywords": {
@@ -282,10 +282,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "286b2fee5370614e2ffdea1fd1522d1ab29911eb9534fc0ac70ab9c03e4de9aa",
-        "en": "71eaec8ad0fa4ec20e10749557f60bf0c8d390573e89330a07553818726ed546"
+        "zh": "e8380b358ba85d3d63274df0dc0ed816da5cf7c443f04e26e3c2cdbd9bca225e",
+        "en": "75a5c4bfade1b474d50175a731695f117b7a1992ca7d07d7321e7a03007851cf"
       },
-      "canonical_claim_digest": "a7999bd2dc19e62f0db7734588ea58dcad54507f6fbcd5a0453ed2734ac7864e"
+      "canonical_claim_digest": "cb508b70b9b5451f4df2d172d1dfb8ed64bb9791c97fc73768b3a8dd52555886"
     },
     "CLAIM-NO-THIRD-PARTY-SDKS": {
       "required_keywords": {
@@ -346,10 +346,10 @@
         ]
       },
       "canonical_digest": {
-        "zh": "9bdf3a29910850994d362ca2c30f322bae0e89481cd925a9532844e53ccac484",
-        "en": "19f34616bb4a97555625bb28b723e507612c03a1badbc3533cd455ea96258f47"
+        "zh": "1323499310d155b490aab73f7efa74a4694c86d5bfe9b0911e5c877a3b6c8fdd",
+        "en": "176b7760c7bdb412c6fb8ceef0468736978aaccf5dc40682ee9d7b6ab1768a39"
       },
-      "canonical_claim_digest": "7547b80dbfdb8d77a808b8e8f1893966f302ae5d30985192e0863916f0fb074a"
+      "canonical_claim_digest": "b29f2451ea91f0dd0d73639e308e3e58a8a5997497854ad79c8008ddb9c7a149"
     },
     "CLAIM-OPEN-SOURCE-VERIFIABLE": {
       "required_keywords": {
@@ -554,21 +554,21 @@
       "name": "Diagnostic Raw Byte Transcript",
       "actor": "app",
       "platform_scope": "all",
-      "user_trigger": "App connects to OBD-II adapter and exchanges diagnostic protocol frames.",
+      "user_trigger": "Connect to an ELM327 adapter and exchange diagnostic protocol frames.",
       "data_categories": [
         "vehicle.vin.plain",
         "vehicle.vin.hex_ascii",
         "diagnostic.raw_bytes",
         "diagnostic.dtc_codes"
       ],
-      "purpose": "Capture raw communication traffic of most recent session for connection debugging and offline diagnosis.",
+      "purpose": "Keep the most recent ELM327 exchange for connection debugging and offline diagnosis. ECU Studio's OpenPort traffic does not enter last-session.log.",
       "storage": {
         "api": "getApplicationDocumentsDirectory",
         "relative_path": "Documents/last-session.log"
       },
       "recipient_egress_class": "local-private",
       "retention_trigger": "Exactly one session snapshot; preserved across crashes until next session boundary or user clear.",
-      "local_deletion": "Overwritten on next adapter session or purged via TranscriptStore.clear().",
+      "local_deletion": "The next ELM327 session replaces it, or TranscriptStore.clear() removes it.",
       "post_handoff_limitation": "Diagnostic fidelity retains raw VIN unredacted in private export; strictly forbidden from public publication.",
       "backup_classification": "os-backup-eligible",
       "source_bindings": [
@@ -929,7 +929,7 @@
         {
           "path": "pubspec.yaml",
           "symbol": "name: torque_obd",
-          "sha256": "d32a875747e1c4ac506dc2864117d3f17cc0bb0fe1aaa606e1372ad2ae2d0672",
+          "sha256": "5cc61dc101375c4da4e8266bfd4e740d88b0f22da6b4fbd9e66892b1e7cba95c",
           "storage_fact": "none"
         }
       ],
@@ -941,7 +941,464 @@
         "test/privacy/privacy_data_flow_contract_test.dart"
       ],
       "evidence_level": "STATIC-CONTRACT"
+    },
+    {
+      "id": "DF-01-ECU-STUDIO-CONSENT",
+      "coverage_id": "DF01",
+      "name": "ECU Studio opt-in",
+      "actor": "user",
+      "platform_scope": "all",
+      "user_trigger": "Confirm the experimental feature in Settings or turn it off.",
+      "data_categories": [
+        "enabled boolean"
+      ],
+      "purpose": "Remember the opt-in. The default is off. The offline ROM workspace and simulator are available on Android, iOS, macOS, Windows and Linux.",
+      "storage": {
+        "api": "SharedPreferences",
+        "relative_path": "shared_prefs/FlutterSharedPreferences.xml:ecu_studio_enabled_v1"
+      },
+      "recipient_egress_class": "local-private",
+      "retention_trigger": "The choice survives relaunch until changed or app data is cleared.",
+      "local_deletion": "Clearing app data removes the preference. Turning the switch off writes false and keeps exported files and simulator history, including archives.",
+      "post_handoff_limitation": "No external recipient.",
+      "backup_classification": "os-backup-eligible",
+      "source_bindings": [
+        {
+          "path": "lib/state/ecu_studio/ecu_studio_access.dart",
+          "symbol": "EcuStudioAccess",
+          "sha256": "facce9e6cdfa62f0b206e2503578de04b4ea3dcef100656a31df500585f4056f",
+          "storage_fact": "SharedPreferences"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/hub/ecu_studio_access_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT"
+    },
+    {
+      "id": "DF-04-ECU-STUDIO-SSM-CSV",
+      "coverage_id": "DF04",
+      "name": "ECU Studio SSM log export",
+      "actor": "user",
+      "platform_scope": "android",
+      "user_trigger": "Collect selected signals and explicitly export the buffered run.",
+      "data_categories": [
+        "UTC export time in file name",
+        "elapsed time",
+        "selected signal names, units and readings",
+        "optional ECU ID",
+        "rig provenance when applicable"
+      ],
+      "purpose": "Save a CSV of the selected run. The encoder has no VIN field. ECU ID is opt-in.",
+      "storage": {
+        "api": "getApplicationDocumentsDirectory",
+        "relative_path": "Documents/ecu_studio/logs/"
+      },
+      "recipient_egress_class": "local-private",
+      "retention_trigger": "A bounded in-memory buffer can drop old samples and is replaced on a new run. Unexported samples are lost on app exit. Only Export flushes a private .pending-*/data file, then publishes the completed CSV by rename. On the next export the app removes interrupted payloads identified by a matching owner.v1 receipt, which records only their staging path. The payload can contain the opted-in ECU ID. Unrecorded legacy files are kept.",
+      "local_deletion": "Confirm Delete to remove one published CSV. Clearing app storage removes local CSVs and staging. Earlier OS backups may persist.",
+      "post_handoff_limitation": "A separately saved document is controlled by its destination. Local deletion does not erase it.",
+      "backup_classification": "os-backup-eligible",
+      "source_bindings": [
+        {
+          "path": "lib/state/ecu_studio/logger_profile.dart",
+          "symbol": "ecuStudioLoggerExportDirectoryProvider",
+          "sha256": "e2b7950826a89674f95a7b4ba42827055f75dc149ef6c4fa63e9ef3dcf03cb15",
+          "storage_fact": "getApplicationDocumentsDirectory"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-USER-CONTROLLED-SHARE",
+        "CLAIM-OS-BACKUP-BEHAVIOR"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/logger/logger_export_controller_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT",
+      "staging_details_ref": "ecu_studio_storage_details.csv_staging"
+    },
+    {
+      "id": "DF-04-ECU-STUDIO-ROM-EXPORT",
+      "coverage_id": "DF04",
+      "name": "Offline ROM image and manifest export",
+      "actor": "user",
+      "platform_scope": "all",
+      "user_trigger": "Select local ROM files, edit the working copy and confirm Export.",
+      "data_categories": [
+        "ROM bytes",
+        "image and parent SHA-256",
+        "coverage, tool, capture time and optional profile metadata"
+      ],
+      "purpose": "Write a new .bin and .manifest.json to the local export folder and preserve the opened file. This export itself has no external recipient.",
+      "storage": {
+        "api": "getApplicationDocumentsDirectory",
+        "relative_path": "Documents/ecu_studio/exports/"
+      },
+      "recipient_egress_class": "none",
+      "retention_trigger": "Unexported workspace edits are lost on app exit. On confirmation, .staging/save-*/export-record.json records both names, lengths and SHA-256 digests before writing the image and manifest. Only verified image/manifest pairs appear in the export list. The next export can finish or roll back interrupted saves with a valid record for that directory. Unrecorded files or directories are left in place.",
+      "local_deletion": "Confirm deletion of either member to remove both files of the listed ROM pair. On Windows and Linux, manage the files in the user's Documents folder. Switching the feature off preserves exports.",
+      "post_handoff_limitation": "Removing a local pair leaves any independently saved or backed-up copy intact.",
+      "backup_classification": "os-backup-eligible",
+      "source_bindings": [
+        {
+          "path": "lib/state/ecu_studio/rom_studio_seams.dart",
+          "symbol": "DocumentsRomStudioExportSink",
+          "sha256": "4425e10b18f163370dd28d6c00d3f583b0a1208f72549076e17a508a18c28148",
+          "storage_fact": "getApplicationDocumentsDirectory"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-USER-CONTROLLED-SHARE"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/rom/rom_studio_staging_recovery_test.dart",
+        "test/ecu_studio/state/rom/rom_studio_export_pairs_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT",
+      "local_visibility": {
+        "android_ios_macos": "The app's Documents directory is sandboxed.",
+        "windows_linux": "The user's Documents directory (Windows known folder or Linux XDG DOCUMENTS) is accessible to other programs with the user's file permissions."
+      },
+      "clipboard": {
+        "user_trigger": "Copy the full hash",
+        "contents": "Only the opened image's SHA-256 goes to the system clipboard.",
+        "retention": "The system controls the clipboard independently of the export files.",
+        "source_ref": "lib/ui/screens/ecu_studio/rom/ecu_studio_rom_screen.dart"
+      }
+    },
+    {
+      "id": "DF-06-ECU-STUDIO-SAVE-AS",
+      "coverage_id": "DF06",
+      "name": "Save one ECU Studio export to a chosen document provider",
+      "actor": "user",
+      "platform_scope": "all",
+      "destination_api": {
+        "android": "Storage Access Framework create-document dialog. Probe for emptiness. A nonempty or unreadable destination is left alone. Success means written and read back with identical length and SHA-256. Cleanup after a write error or failed verification targets only the initially empty destination of that attempted write. An existing empty document can qualify. Withdrawal before writing or a refused stream leaves the document in place. Incomplete files may remain if removal fails.",
+        "ios": "FilePicker.saveFile hands one staged file to the system document picker, without destination read-back. Cleanup attempts to remove only the temporary directory created for this save.",
+        "windows_linux": "Unavailable. The user can manage the exports directly in Documents.",
+        "macos": "Unavailable in the read-only user-selected file sandbox."
+      },
+      "temporary_storage": "See ecu_studio_storage_details for iOS staging.",
+      "user_trigger": "Choose Save a copy for one listed file on Android or iOS, then select the destination in the system dialog.",
+      "data_categories": [
+        "selected ROM image, JSON manifest or SSM CSV",
+        "suggested file name and MIME type"
+      ],
+      "purpose": "Deliver one file to a user-selected document. The five formal share-sheet types are separate.",
+      "storage": {
+        "api": "none",
+        "relative_path": "external-user-selected-document"
+      },
+      "recipient_egress_class": "user-selected-app",
+      "retention_trigger": "The destination controls its copy. Save a copy preserves the source export.",
+      "local_deletion": "Confirm deletion for one local CSV or both members of a local ROM pair. Delete separately saved documents at their chosen destination.",
+      "post_handoff_limitation": "The provider may transfer the file off the device and still be syncing after Android verifies its read-back or iOS reports handoff. Deleting the source cannot recall the destination copy.",
+      "backup_classification": "not-applicable",
+      "source_bindings": [
+        {
+          "path": "lib/state/ecu_studio/rom_studio_exports.dart",
+          "symbol": "EcuStudioExportFilesController",
+          "sha256": "363b5fc67e1f9bdcf33ab1c730e7d29e758d9176bafe5d49663710318bac8899",
+          "storage_fact": "none"
+        },
+        {
+          "path": "lib/state/ecu_studio/rom_studio_seams.dart",
+          "symbol": "SystemEcuStudioFileSaver",
+          "sha256": "4425e10b18f163370dd28d6c00d3f583b0a1208f72549076e17a508a18c28148",
+          "storage_fact": "none"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-USER-CONTROLLED-SHARE",
+        "CLAIM-LOCAL-STORAGE-PARTITION"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/rom/rom_studio_save_copy_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT",
+      "available_platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "id": "DF-07-ECU-STUDIO-USB",
+      "coverage_id": "DF07",
+      "name": "Selected physical OpenPort 2.0 over USB",
+      "actor": "user",
+      "platform_scope": "android",
+      "transport": "android-usb-host",
+      "user_trigger": "Enable ECU Studio on an Android phone or tablet with USB host support, select an attached OpenPort and authorize that device through Android.",
+      "data_categories": [
+        "USB device identity",
+        "diagnostic commands and replies",
+        "vehicle identity including VIN",
+        "SSM samples"
+      ],
+      "purpose": "Read ECU identity and selected signals through the attached adapter.",
+      "storage": {
+        "api": "none",
+        "relative_path": "memory-only-buffer"
+      },
+      "recipient_egress_class": "adapter-socket",
+      "retention_trigger": "The connection and live identity are held in memory.",
+      "local_deletion": "Disconnect invalidates the identity. Buffered SSM readings may be exported separately.",
+      "post_handoff_limitation": "Diagnostic bytes travel through Flutter platform channels to the selected local USB adapter. Write permits, withdrawal and cutoffs govern outstanding transfers. The USB transport has no network, file or transcript sink.",
+      "backup_classification": "not-applicable",
+      "source_bindings": [
+        {
+          "path": "lib/ecu_studio/platform/openport_usb_platform.dart",
+          "symbol": "OpenPortUsbPlatform",
+          "sha256": "1a7654653aaa05c407b0dfa91b91958056488d8a4e9bec009281509a857af28b",
+          "storage_fact": "none"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-PERMISSIONS-MINIMAL"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/hub/ecu_studio_session_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT"
+    },
+    {
+      "id": "DF-07-ECU-STUDIO-RIG-TCP",
+      "coverage_id": "DF07",
+      "name": "Rig-only simulated OpenPort (network)",
+      "actor": "maintainer",
+      "platform_scope": "android",
+      "build_scope": {
+        "flavor": "rig",
+        "required_define": "TELLTALE_TEST_RIG=true",
+        "distributed_in_play_field_build": false
+      },
+      "csv_first_line": "# Source: simulated adapter (rig build, network simulator)",
+      "user_trigger": "In the Android rig flavor built with TELLTALE_TEST_RIG=true, select and open the simulated adapter.",
+      "data_categories": [
+        "OpenPort commands and simulated diagnostic replies",
+        "build-configured host and port"
+      ],
+      "purpose": "Exercise the adapter protocol against a test peer. TCP defaults to 127.0.0.1:35100 and the build may override the endpoint.",
+      "storage": {
+        "api": "network-socket-or-ble",
+        "relative_path": "memory-only-buffer"
+      },
+      "recipient_egress_class": "adapter-socket",
+      "retention_trigger": "The rig socket buffers exist during the connection.",
+      "local_deletion": "Closing the pipe drops its buffers. A separately exported rig CSV retains its source label.",
+      "post_handoff_limitation": "The configured simulator receives the traffic. The adapter factory is unavailable in field, carProto and wear builds.",
+      "backup_classification": "not-applicable",
+      "source_bindings": [
+        {
+          "path": "lib/ecu_studio/platform/network_openport.dart",
+          "symbol": "createRigNetworkUsb",
+          "sha256": "b1892c32f40323f76076f5cad2b46f7bd8e53043015d135e296ab856f3709911",
+          "storage_fact": "network-socket-or-ble"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-NETWORK-ADAPTER-ONLY",
+        "CLAIM-LOCAL-STORAGE-PARTITION"
+      ],
+      "test_ids": [
+        "test/ecu_studio/platform/rig_openport_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT"
+    },
+    {
+      "id": "DF-04-ECU-STUDIO-STORAGE-REVIEW",
+      "coverage_id": "DF04",
+      "name": "Source review of ECU Studio local-file retention",
+      "actor": "maintainer",
+      "platform_scope": "all",
+      "user_trigger": "Review the storage implementation when a bound source changes.",
+      "data_categories": [],
+      "purpose": "Pin the source bytes behind the CSV staging and simulator storage details. Picker input and iOS output cleanup are pinned by the ROM export and Save a copy flows. The referenced storage details describe the actual runtime paths and backup behavior.",
+      "storage": {
+        "api": "none",
+        "relative_path": "none"
+      },
+      "recipient_egress_class": "none",
+      "retention_trigger": "The source review creates no runtime data.",
+      "local_deletion": "Runtime cleanup is specified in ecu_studio_storage_details.",
+      "post_handoff_limitation": "The review has no external recipient.",
+      "backup_classification": "not-applicable",
+      "source_bindings": [
+        {
+          "path": "lib/state/ecu_studio/logger_export_controller.dart",
+          "symbol": "_CsvStage",
+          "sha256": "6eeae3b2ee9d8e292661d521774d458c6fd54ac0334b3ff90c907d143a6f8249",
+          "storage_fact": "none"
+        },
+        {
+          "path": "lib/state/ecu_studio/simulator_controller.dart",
+          "symbol": "simulatorJournalStoreProvider",
+          "sha256": "4574d35e067f13278bdec70662ae76d4c241e21ce00a4f8c0b4ffeaeed4048e9",
+          "storage_fact": "none"
+        },
+        {
+          "path": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+          "symbol": "FileJournalStore",
+          "sha256": "5fb053cb86e0d327c1ce6518345f4a190a6c27e320a7c25ac74eb0184599b295",
+          "storage_fact": "none"
+        },
+        {
+          "path": "lib/ecu_studio/flash/simulation/model_checkpoint.dart",
+          "symbol": "ModelCheckpoint",
+          "sha256": "65d5356db31514570f5f7c7be8da85c35d4615eddff3534382b1f03aca9b60cf",
+          "storage_fact": "none"
+        },
+        {
+          "path": "lib/ecu_studio/flash/simulation/simulated_history_archive.dart",
+          "symbol": "SimulatedHistoryArchive",
+          "sha256": "732c165d07b3bee2bcf236c5c8b469d5ffbd1f00da2606ff2f107e736e32ad19",
+          "storage_fact": "none"
+        }
+      ],
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-OS-BACKUP-BEHAVIOR"
+      ],
+      "test_ids": [
+        "test/ecu_studio/flash/file_journal_store_test.dart"
+      ],
+      "evidence_level": "STATIC-CONTRACT"
     }
   ],
-  "policy_ref_sha256": "386ebb1323de8de42e1dd06616aae112edc9f7cf24cd809f886bfc9c1f14f639"
+  "policy_ref_sha256": "386ebb1323de8de42e1dd06616aae112edc9f7cf24cd809f886bfc9c1f14f639",
+  "ecu_studio_storage_details": {
+    "simulator_recovery": {
+      "id": "DF-04-ECU-STUDIO-SIMULATOR-RECOVERY",
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-OS-BACKUP-BEHAVIOR"
+      ],
+      "platform_scope": "all",
+      "storage_api": "getApplicationSupportDirectory",
+      "relative_path": "ecu-studio-simulator/",
+      "recipient": "app-private",
+      "backup_classification": "os-backup-eligible",
+      "trigger": "Open the offline simulator and run or recover a rehearsal with the bundled synthetic ECU.",
+      "files": {
+        "journal.jsonl": "Sequence and session ID, wall and monotonic times, simulated backend and state, image/profile/target hashes, profile ID and revision, last verified region and dispatch certainty, interruptions and recovery outcome.",
+        "model.json": "SHA-256 integrity hash of the checkpoint body, synthetic flash contents, unit and session IDs, programming mode, simulated supply and recovery recipe status.",
+        "recipes.jsonl": "Explicit simulated recipe request, session and journal sequence."
+      },
+      "provisioning_marker": {
+        "relative_to": "Application Support",
+        "file": "ecu-studio-simulator.provisioned",
+        "contents": "Fixed simulator-journal-v1 marker. It survives a missing journal directory and contains no session or vehicle identifiers."
+      },
+      "retention": "Survives relaunch and switching ECU Studio off. Reset simulation clears a finished rehearsal's active journal, model checkpoint and recipe log. The provisioning marker and all prior archives remain. An unresolved rehearsal requires simulated recovery or, if no usable recovery path exists, explicit archive and restart. Only synthetic ECU data enters this store.",
+      "source_refs": [
+        "lib/state/ecu_studio/simulator_controller.dart",
+        "lib/state/ecu_studio/simulator_world.dart",
+        "lib/ecu_studio/flash/programming_journal.dart",
+        "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+        "lib/ecu_studio/flash/simulation/model_checkpoint.dart",
+        "lib/ecu_studio/flash/simulation/simulated_history_archive.dart"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/simulator/simulator_relaunch_test.dart",
+        "test/ecu_studio/state/simulator/simulator_archive_availability_test.dart",
+        "test/ecu_studio/flash/file_journal_store_test.dart"
+      ],
+      "archive": {
+        "relative_path": "Application Support/ecu-studio-simulator/archive-<UTC>-<session-id>/",
+        "user_trigger": "Confirm Archive simulated history and start over for the displayed unresolved rehearsal when no usable recovery path remains.",
+        "contents": "The original journal, model.json, recipes.jsonl, model.next and journal.next when present. The final operator archive record carries the action, session ID, last sequence and UTC time. The archived rehearsal remains unresolved.",
+        "retention": "Archives survive later resets. Clearing app storage removes these local files. Earlier system backups may persist.",
+        "backup_classification": "os-backup-eligible"
+      },
+      "source_binding_flow": "DF-04-ECU-STUDIO-STORAGE-REVIEW"
+    },
+    "picker_copies": {
+      "id": "DF-05-ECU-STUDIO-PICKER-COPIES",
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION"
+      ],
+      "data_categories": [
+        "user-selected ROM, manifest, ROM definition or logger definition"
+      ],
+      "recipient": "app-private",
+      "trigger": "Choose a file for ECU Studio to read.",
+      "backup_classification": "os-backup-excluded",
+      "android": {
+        "storage_api": "getTemporaryDirectory",
+        "relative_path": "Caches/file_picker/",
+        "retention": "Best-effort removal only of regular files returned by this pick within the per-pick cache folder, after use or refusal. Unreturned files, including after a failed or partial pick, remain for OS cache cleanup. Originals are preserved."
+      },
+      "ios": {
+        "storage_api": "file_picker / system document picker",
+        "relative_path": "tmp/",
+        "retention": "The app leaves input copies in the shared iOS temporary directory for OS cleanup, even when the picker returns their paths. Only outgoing staging directories created by the individual Save a copy operation are cleaned by the app."
+      },
+      "source_refs": [
+        "lib/state/ecu_studio/rom_studio_seams.dart",
+        "lib/state/ecu_studio/logger_profile.dart"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/rom/rom_studio_picker_copy_test.dart"
+      ],
+      "source_binding_flows": [
+        "DF-04-ECU-STUDIO-ROM-EXPORT",
+        "DF-04-ECU-STUDIO-SSM-CSV"
+      ]
+    },
+    "save_as_staging": {
+      "id": "DF-06-ECU-STUDIO-SAVE-AS-STAGING",
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-USER-CONTROLLED-SHARE"
+      ],
+      "platform_scope": "ios",
+      "storage_api": "FilePicker.saveFile",
+      "relative_path": "tmp/ecu_studio_copy_*/<filename>",
+      "data_categories": [
+        "one chosen export"
+      ],
+      "recipient": "system document picker",
+      "backup_classification": "os-backup-excluded",
+      "trigger": "Tap Save a copy.",
+      "retention": "After the iOS dialog ends, including cancellation or failure, the app attempts to remove only the temporary directory created by this save and its staged file. The provider controls the chosen destination. Shared picker input files remain for OS cleanup.",
+      "source_refs": [
+        "lib/state/ecu_studio/rom_studio_seams.dart"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/rom/rom_studio_save_copy_test.dart"
+      ],
+      "source_binding_flow": "DF-06-ECU-STUDIO-SAVE-AS"
+    },
+    "csv_staging": {
+      "id": "DF-04-ECU-STUDIO-CSV-STAGING",
+      "claim_ids": [
+        "CLAIM-LOCAL-STORAGE-PARTITION",
+        "CLAIM-OS-BACKUP-BEHAVIOR"
+      ],
+      "platform_scope": "android",
+      "storage_api": "getApplicationDocumentsDirectory",
+      "relative_path": "Documents/ecu_studio/logs/.pending-*/",
+      "files": {
+        "owner.v1": "Format marker and relative path of this operation's data file. No readings or ECU ID.",
+        "data": "The CSV payload, including an ECU ID only when opted in."
+      },
+      "retention": "Flush the receipt before writing the payload. Rename the complete private payload into the export list. On the next export, a matching receipt authorizes removal of that exact interrupted payload. Preserve unrelated and unrecorded legacy files.",
+      "local_deletion": "Clearing app storage removes these local staging files. Prior OS backups may persist.",
+      "backup_classification": "os-backup-eligible",
+      "source_binding_flow": "DF-04-ECU-STUDIO-STORAGE-REVIEW",
+      "source_refs": [
+        "lib/state/ecu_studio/logger_export_controller.dart",
+        "lib/state/ecu_studio/logger_profile.dart"
+      ],
+      "test_ids": [
+        "test/ecu_studio/state/logger/logger_export_controller_test.dart"
+      ]
+    }
+  }
 }
