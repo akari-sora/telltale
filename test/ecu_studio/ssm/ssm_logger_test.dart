@@ -13,6 +13,13 @@ import 'support/synthetic_logger_xml.dart';
 
 const _ms = Duration(milliseconds: 1);
 
+/// A scripted link that, like the OpenPort link, may hand a read an E8 that
+/// was sent for an earlier one.
+class _BarrierLink extends ScriptedDiagnosticLink
+    implements SsmLateAnswerBarrier {
+  _BarrierLink(super.time);
+}
+
 /// Budget used unless a test overrides it: 100 ms cycle, 50 ms timeout,
 /// backoff 200 ms doubling to at most 500 ms, stop after 5 failures.
 class _Harness {
@@ -24,8 +31,11 @@ class _Harness {
     int maxAddressesPerRequest = 8,
     int maxConsecutiveFailures = 5,
     SsmSampleSink? onSample,
+    bool lateAnswerBarrier = false,
   }) {
-    link = ScriptedDiagnosticLink(time);
+    link = lateAnswerBarrier
+        ? _BarrierLink(time)
+        : ScriptedDiagnosticLink(time);
     logger = SsmLogger(
       link: link,
       target: target,
@@ -46,6 +56,10 @@ class _Harness {
       onSample: onSample ?? samples.add,
       statsWindow: const Duration(seconds: 1),
       onStopped: stops.add,
+      onAuthorizedAddresses: (addresses) {
+        authorizations.add(addresses);
+        requestsAtAuthorization.add(link.requests.length);
+      },
     );
     addTearDown(() => expect(link.unscripted, 0));
   }
@@ -64,6 +78,11 @@ class _Harness {
   late final SsmLogger logger;
   final List<SsmSample> samples = [];
   final List<SsmStopReason> stops = [];
+
+  /// Every set announced for the link's gate, and how many requests had been
+  /// sent when each was announced.
+  final List<Set<int>> authorizations = [];
+  final List<int> requestsAtAuthorization = [];
 
   /// Starts with the RomRaider init vector and returns the start result. The
   /// first cycle is scheduled but has not run.
@@ -246,6 +265,123 @@ void main() {
       expect(h.link.requests.length, 2);
       h.logger.stop();
     });
+  });
+
+  group('authorized addresses', () {
+    test(
+      'announced after init and before the first read, cleared on stop',
+      () async {
+        final h = _Harness(
+          selections: const [
+            SsmSelection('P8'),
+            SsmSelection('P1'),
+            SsmSelection('P_OFF'),
+          ],
+        );
+        h.link.script.add(h.good());
+        final result = await h.start() as SsmStarted;
+        // P8 is 0x00000E..0x00000F, P1 is 0x000007; P_OFF (0x000020) is not
+        // available on this ECU and must not be authorized.
+        expect(result.authorizedAddresses, {0x00000E, 0x00000F, 0x000007});
+        expect(h.authorizations, [
+          {0x00000E, 0x00000F, 0x000007},
+        ]);
+        // Only the init request had gone out when the set was announced.
+        expect(h.requestsAtAuthorization, [1]);
+        expect(() => h.authorizations.single.add(1), throwsUnsupportedError);
+        await h.time.advance(Duration.zero);
+        h.logger.stop();
+        h.logger.stop();
+        expect(h.authorizations, [
+          {0x00000E, 0x00000F, 0x000007},
+          <int>{},
+        ]);
+      },
+    );
+
+    test('every address on the wire is in the announced set', () async {
+      final h = _Harness(
+        selections: const [
+          SsmSelection('P8'),
+          SsmSelection('P_F32'),
+          SsmSelection('P_LE'),
+          SsmSelection('S1'),
+        ],
+        maxAddressesPerRequest: 4,
+      );
+      h.link.script.addAll([
+        LinkStep.reply([0xE8, 0x41, 0x20, 0x00, 0x00]),
+        LinkStep.reply([0xE8, 0x0B, 0xB8, 0x34, 0x12]),
+        LinkStep.reply([0xE8, 0x08]),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      final onWire = <int>{};
+      for (final bytes in h.link.sentBytes.skip(1)) {
+        expect(bytes.sublist(0, 2), [0xA8, 0x00]);
+        for (var i = 2; i < bytes.length; i += 3) {
+          onWire.add((bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]);
+        }
+      }
+      // Hand-listed from the synthetic definition: P8 0x0E-0x0F, P_F32
+      // 0x40-0x43, P_LE 0x32-0x33, S1 0x62.
+      expect(onWire, {0x0E, 0x0F, 0x40, 0x41, 0x42, 0x43, 0x32, 0x33, 0x62});
+      expect(h.authorizations.first, onWire);
+      h.logger.stop();
+    });
+
+    test('nothing is announced when the start is rejected', () async {
+      final rejected = _Harness(selections: const [SsmSelection('P_OFF')]);
+      await rejected.start();
+      expect(rejected.authorizations, isEmpty);
+      final negative = _Harness();
+      await negative.start(init: LinkStep.reply([0x7F, 0xAA, 0x13]));
+      expect(negative.authorizations, isEmpty);
+      final tooWide = _Harness(maxAddressesPerRequest: 1);
+      await tooWide.start();
+      expect(tooWide.authorizations, isEmpty);
+    });
+
+    test('a self-stop and a retired run both clear the set', () async {
+      final failing = _Harness(maxConsecutiveFailures: 1);
+      failing.link.script.add(LinkStep.reply([0x7F, 0xA8, 0x22]));
+      await failing.start();
+      await failing.time.advance(Duration.zero);
+      expect(failing.authorizations.last, isEmpty);
+      expect(failing.authorizations.length, 2);
+
+      final retired = _Harness();
+      retired.link.script.add(retired.good());
+      await retired.start();
+      await retired.time.advance(Duration.zero);
+      retired.link.connectionGeneration = 8;
+      await retired.time.advance(_ms * 100);
+      expect(retired.authorizations.last, isEmpty);
+      expect(retired.authorizations.length, 2);
+    });
+
+    test(
+      'a reconfigure clears the old set before announcing the new one',
+      () async {
+        final h = _Harness();
+        h.link.script.add(h.good());
+        await h.start();
+        await h.time.advance(Duration.zero);
+        h.link.script.addAll([
+          LinkStep.reply(romRaiderInitVector),
+          LinkStep.reply([0xE8, 0x5A]),
+        ]);
+        final pending = h.logger.reconfigure(const [SsmSelection('P2')]);
+        await h.time.flush();
+        await pending;
+        expect(h.authorizations, [
+          {0x00000E, 0x00000F, 0x000007},
+          <int>{},
+          {0x000008},
+        ]);
+        h.logger.stop();
+      },
+    );
   });
 
   group('packing', () {
@@ -470,6 +606,42 @@ void main() {
     );
 
     test(
+      'a cycle in which nothing could be scaled is a failed cycle',
+      () async {
+        // P_F32 alone, answered with NaN (0x7FC00000) every time. The wire is
+        // fine, but no value is usable, so the run must back off and stop
+        // instead of polling at full rate for ever.
+        final h = _Harness(
+          selections: const [SsmSelection('P_F32')],
+          maxConsecutiveFailures: 3,
+        );
+        h.link.script.addAll([
+          for (var i = 0; i < 3; i++)
+            LinkStep.reply([0xE8, 0x7F, 0xC0, 0x00, 0x00]),
+        ]);
+        await h.start();
+        await h.time.advance(Duration.zero);
+        expect(
+          h.samples.single.values['P_F32']!.status,
+          SsmValueStatus.malformed,
+        );
+        expect(h.logger.stats.cyclesSucceeded, 0);
+        // Next attempt only after the 200 ms backoff, not the 100 ms interval.
+        await h.time.advance(_ms * 199);
+        expect(h.sendTimesMs, [0, 0]);
+        await h.time.advance(_ms * 1);
+        expect(h.sendTimesMs, [0, 0, 200]);
+        await h.time.advance(_ms * 400);
+        expect(h.sendTimesMs, [0, 0, 200, 600]);
+        expect(h.stops, [SsmStopReason.tooManyFailures]);
+        expect(h.logger.stats.cyclesAttempted, 3);
+        expect(h.logger.stats.cyclesSucceeded, 0);
+        expect(h.logger.stats.decodeFailures, 3);
+        expect(h.logger.stats.samplesPerSecond, 0);
+      },
+    );
+
+    test(
       'later requests of a failed cycle are not sent and read stale',
       () async {
         final h = _Harness(
@@ -540,6 +712,204 @@ void main() {
       expect(h.samples[1].values['P8']!.status, SsmValueStatus.negative);
       // 0x0FA0 = 4000; 4000 / 4 = 1000.
       expect(h.samples[2].values['P8']!.scaled, 1000.0);
+      h.logger.stop();
+    });
+  });
+
+  group('a request the link holds back (P5)', () {
+    // The link refused before sending anything and named when the request
+    // may be made. That is no ECU failure.
+    test('is waited out once and handed over again', () async {
+      final h = _Harness();
+      h.link.script.addAll([LinkStep.heldBack(_ms * 20), h.good()]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      expect(h.sendTimesMs, [0, 0]);
+      await h.time.advance(_ms * 20);
+      expect(h.sendTimesMs, [0, 0, 20]);
+      expect(h.samples.single.values['P8']!.scaled, 750.0);
+      expect(h.logger.stats.errors, isEmpty);
+      h.logger.stop();
+    });
+
+    test('held back twice, the cycle reads nothing and counts no failure', () async {
+      final h = _Harness(maxConsecutiveFailures: 1);
+      h.link.script.addAll([
+        LinkStep.heldBack(_ms * 20),
+        LinkStep.heldBack(_ms * 30),
+        h.good(),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 20);
+      for (final value in h.samples.single.values.values) {
+        expect(value.status, SsmValueStatus.stale);
+        expect(value.rawBytes, isEmpty);
+      }
+      expect(h.logger.state, SsmLoggerState.running);
+      expect(h.logger.stats.errors, isEmpty);
+      // The next cycle runs on the interval, with no backoff.
+      await h.time.advance(_ms * 80);
+      expect(h.sendTimesMs, [0, 0, 20, 100]);
+      expect(h.samples[1].values['P8']!.scaled, 750.0);
+      h.logger.stop();
+    });
+
+    test('a hold longer than the request timeout is not waited for', () async {
+      final h = _Harness();
+      // The harness request timeout is 50 ms.
+      h.link.script.addAll([LinkStep.heldBack(_ms * 50), h.good()]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      expect(h.samples.single.values['P8']!.status, SsmValueStatus.stale);
+      await h.time.advance(_ms * 100);
+      expect(h.sendTimesMs, [0, 0, 100]);
+      expect(h.samples[1].values['P8']!.scaled, 750.0);
+      h.logger.stop();
+    });
+
+    test('the next cycle waits as long as the link asked', () async {
+      final h = _Harness();
+      h.link.script.addAll([LinkStep.heldBack(_ms * 300), h.good()]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 299);
+      expect(h.sendTimesMs, [0, 0]);
+      await h.time.advance(_ms * 1);
+      expect(h.sendTimesMs, [0, 0, 300]);
+      h.logger.stop();
+    });
+
+    test('an init held back twice is refused as a busy link', () async {
+      final h = _Harness();
+      h.link.script.addAll([
+        LinkStep.heldBack(_ms * 10),
+        LinkStep.heldBack(_ms * 10),
+      ]);
+      final pending = h.logger.start();
+      await h.time.advance(_ms * 10);
+      final result = await pending as SsmStartRejected;
+      expect(result.reason, SsmStartFailure.linkBusy);
+      expect(h.sendTimesMs, [0, 10]);
+    });
+  });
+
+  group('late-answer barrier', () {
+    // N5. E8 echoes no address. On a link that may hand a read the E8 of an
+    // earlier one, an unanswered read is followed by AA, and only an EA lets
+    // the next A8 out.
+    List<int> sentKinds(_Harness h) => [for (final b in h.link.sentBytes) b.first];
+
+    test('an unanswered read is followed by AA and EA before the next A8', () async {
+      final h = _Harness(lateAnswerBarrier: true);
+      h.link.script.addAll([
+        LinkStep.status(DiagnosticResponseStatus.noData),
+        LinkStep.reply(romRaiderInitVector),
+        h.good(0x0F, 0xA0, 0x10),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      expect(h.samples.single.values['P8']!.status, SsmValueStatus.noAnswer);
+      await h.time.advance(_ms * 200);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xAA, 0xA8]);
+      // 0x0FA0 = 4000; 4000 / 4 = 1000.
+      expect(h.samples[1].values['P8']!.scaled, 1000.0);
+      expect(h.logger.stats.cyclesSucceeded, 1);
+      h.logger.stop();
+    });
+
+    test('without EA no A8 is sent, and the barrier is owed again', () async {
+      final h = _Harness(lateAnswerBarrier: true);
+      h.link.script.addAll([
+        LinkStep.status(DiagnosticResponseStatus.noData),
+        // The AA is answered by the late E8 alone: that is no EA.
+        LinkStep.reply([0xE8, 0x0B, 0xB8, 0x80]),
+        LinkStep.reply(romRaiderInitVector),
+        h.good(),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 200);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xAA]);
+      for (final value in h.samples[1].values.values) {
+        expect(value.status, SsmValueStatus.noAnswer);
+        expect(value.rawBytes, isEmpty);
+        expect(value.scaled, isNull);
+      }
+      // Second failure in a row: 400 ms.
+      await h.time.advance(_ms * 400);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xAA, 0xAA, 0xA8]);
+      expect(h.samples[2].values['P8']!.scaled, 750.0);
+      h.logger.stop();
+    });
+
+    test('an answered read, a negative one too, owes no barrier', () async {
+      final h = _Harness(lateAnswerBarrier: true);
+      h.link.script.addAll([LinkStep.reply([0x7F, 0xA8, 0x22]), h.good()]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 200);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xA8]);
+      expect(h.samples[1].values['P8']!.scaled, 750.0);
+      h.logger.stop();
+    });
+
+    // P4. The recovery EA must still describe the ECU the run resolved its
+    // addresses for: the same id, and the same capability bits for the
+    // selection (P1 is gated by data byte 8 bit 7, P8 by bit 0).
+    for (final (name, edit) in [
+      ('another ECU id', (List<int> ea) => ea[8] = 0x08),
+      ('a capability bit of the selection cleared', (List<int> ea) => ea[9] = 0x73),
+    ]) {
+      test('a recovery EA with $name stops the run and closes the gate', () async {
+        final h = _Harness(lateAnswerBarrier: true);
+        final changed = List<int>.of(romRaiderInitVector);
+        edit(changed);
+        h.link.script.addAll([
+          LinkStep.status(DiagnosticResponseStatus.noData),
+          LinkStep.reply(changed),
+        ]);
+        await h.start();
+        await h.time.advance(Duration.zero);
+        await h.time.advance(_ms * 200);
+        expect(sentKinds(h), [0xAA, 0xA8, 0xAA]);
+        expect(h.stops.map((reason) => reason.name), ['ecuChanged']);
+        expect(h.logger.state, SsmLoggerState.stopped);
+        expect(h.authorizations.last, isEmpty);
+        expect(h.samples, hasLength(1));
+        await h.time.advance(const Duration(seconds: 1));
+        expect(h.link.requests, hasLength(3));
+      });
+    }
+
+    test('a capability change outside the selection does not stop the run', () async {
+      final h = _Harness(lateAnswerBarrier: true);
+      // Bit 3 of data byte 8 gates P_OFF only.
+      final changed = List<int>.of(romRaiderInitVector)..[9] = 0xFB;
+      h.link.script.addAll([
+        LinkStep.status(DiagnosticResponseStatus.noData),
+        LinkStep.reply(changed),
+        h.good(),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 200);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xAA, 0xA8]);
+      expect(h.samples[1].values['P8']!.scaled, 750.0);
+      expect(h.logger.state, SsmLoggerState.running);
+      h.logger.stop();
+    });
+
+    test('a link that delivers no late answer gets no barrier', () async {
+      final h = _Harness();
+      h.link.script.addAll([
+        LinkStep.status(DiagnosticResponseStatus.noData),
+        h.good(),
+      ]);
+      await h.start();
+      await h.time.advance(Duration.zero);
+      await h.time.advance(_ms * 200);
+      expect(sentKinds(h), [0xAA, 0xA8, 0xA8]);
       h.logger.stop();
     });
   });
@@ -802,20 +1172,180 @@ void main() {
     );
 
     test('a response accepted under another generation is not used', () async {
+      // Only the accepted-generation stamp differs; the provenance stamp
+      // still names the logger's generation.
       final h = _Harness();
       h.link.script.add(
         LinkStep.messages([
           ([0xE8, 0x0B, 0xB8, 0x80], '7E8'),
-        ], generationOverride: 6),
+        ], acceptedGenerationOverride: 6),
       );
       await h.start();
       await h.time.advance(Duration.zero);
       expect(h.logger.stopReason, SsmStopReason.retired);
       expect(h.samples, isEmpty);
     });
+
+    test(
+      'a response whose provenance names another generation is not used',
+      () async {
+        // Only the provenance stamp differs.
+        final h = _Harness();
+        h.link.script.add(
+          LinkStep.messages([
+            ([0xE8, 0x0B, 0xB8, 0x80], '7E8'),
+          ], provenanceGenerationOverride: 6),
+        );
+        await h.start();
+        await h.time.advance(Duration.zero);
+        expect(h.logger.stopReason, SsmStopReason.retired);
+        expect(h.samples, isEmpty);
+      },
+    );
+
+    test(
+      'a read answered after the connection changed is never emitted',
+      () async {
+        final h = _Harness();
+        final held = HeldRequest();
+        h.link.script.add(LinkStep.hold(held));
+        await h.start();
+        await h.time.advance(Duration.zero);
+        // The connection is replaced while the read is in flight. The answer
+        // that then arrives is stamped with the generation it was requested
+        // under (7), which is what the logger captured, so only the live
+        // generation (now 8) shows that it is old.
+        h.link.connectionGeneration = 8;
+        held.answer([0xE8, 0x0B, 0xB8, 0x80]);
+        await h.time.flush();
+        expect(h.samples, isEmpty);
+        expect(h.logger.stopReason, SsmStopReason.retired);
+        expect(h.stops, [SsmStopReason.retired]);
+        await h.time.advance(const Duration(seconds: 2));
+        expect(h.link.requests.length, 2);
+      },
+    );
+
+    test(
+      'a failure reported after the connection changed is not a sample either',
+      () async {
+        final h = _Harness();
+        final held = HeldRequest();
+        h.link.script.add(LinkStep.hold(held));
+        await h.start();
+        await h.time.advance(Duration.zero);
+        h.link.connectionGeneration = 8;
+        held.fail(DiagnosticFailureKind.transportFailure);
+        await h.time.flush();
+        expect(h.samples, isEmpty);
+        expect(h.logger.stopReason, SsmStopReason.retired);
+      },
+    );
+
+    test(
+      'a second request of a cycle is not sent after the connection changed',
+      () async {
+        final h = _Harness(
+          selections: const [SsmSelection('P1'), SsmSelection('P2')],
+          maxAddressesPerRequest: 1,
+        );
+        final held = HeldRequest();
+        h.link.script.add(LinkStep.hold(held));
+        await h.start();
+        await h.time.advance(Duration.zero);
+        h.link.connectionGeneration = 8;
+        held.answer([0xE8, 0x80]);
+        await h.time.flush();
+        // Init plus the first read only.
+        expect(h.link.requests.length, 2);
+        expect(h.samples, isEmpty);
+        expect(h.logger.stopReason, SsmStopReason.retired);
+      },
+    );
+
+    test(
+      'an init answered after the connection changed starts nothing',
+      () async {
+        final h = _Harness();
+        final held = HeldRequest();
+        h.link.script.add(LinkStep.hold(held));
+        final pending = h.logger.start();
+        await h.time.flush();
+        h.link.connectionGeneration = 8;
+        held.answer(romRaiderInitVector);
+        await h.time.flush();
+        expect(
+          (await pending as SsmStartRejected).reason,
+          SsmStartFailure.retired,
+        );
+        await h.time.advance(const Duration(seconds: 1));
+        expect(h.link.requests.length, 1);
+        expect(h.logger.state, SsmLoggerState.idle);
+      },
+    );
   });
 
+  test(
+    'planning respects the advertised link cap as well as the budget',
+    () async {
+      final h = _Harness(maxAddressesPerRequest: 32);
+      h.link.maxSsmAddressesPerRequest = 2;
+      final started = await h.start() as SsmStarted;
+      expect(started.requestsPerCycle, 2);
+      h.link.script.addAll([
+        LinkStep.reply([0xE8, 0x10, 0]),
+        LinkStep.reply([0xE8, 0x58]),
+      ]);
+      await h.time.advance(Duration.zero);
+      expect(h.link.sentBytes, [
+        [0xAA],
+        [0xA8, 0, 0, 0, 14, 0, 0, 15],
+        [0xA8, 0, 0, 0, 7],
+      ]);
+      h.logger.stop();
+    },
+  );
+
   group('reconfigure', () {
+    test(
+      'generation change while draining cannot initialize another ECU',
+      () async {
+        final h = _Harness();
+        final held = HeldRequest();
+        h.link.script.add(LinkStep.hold(held));
+        await h.start();
+        await h.time.advance(Duration.zero);
+        final next = h.logger.reconfigure(const [SsmSelection('P2')]);
+        h.link.connectionGeneration = 8;
+        h.link.script.add(LinkStep.reply(romRaiderInitVector));
+        held.answer([0xE8, 0, 0, 0]);
+        await h.time.flush();
+        expect(
+          (await next as SsmStartRejected).reason,
+          SsmStartFailure.retired,
+        );
+        expect(h.link.sentBytes, hasLength(2));
+        expect(h.samples, isEmpty);
+      },
+    );
+
+    test('stop while draining cancels the pending reconfiguration', () async {
+      final h = _Harness();
+      final held = HeldRequest();
+      h.link.script.add(LinkStep.hold(held));
+      await h.start();
+      await h.time.advance(Duration.zero);
+      final next = h.logger.reconfigure(const [SsmSelection('P2')]);
+      h.logger.stop();
+      h.link.script.add(LinkStep.reply(romRaiderInitVector));
+      held.answer([0xE8, 0, 0, 0]);
+      await h.time.flush();
+      expect(
+        (await next as SsmStartRejected).reason,
+        SsmStartFailure.stoppedDuringStart,
+      );
+      expect(h.link.requests, hasLength(2));
+    });
     test('is stop plus start with a fresh init and a new plan', () async {
       final h = _Harness();
       h.link.script.add(h.good());
@@ -936,41 +1466,73 @@ void main() {
     });
 
     test(
-      'a consumer left over from an old run cannot unblock the new one',
+      'a restart does not deliver while the old consumer call is pending',
       () async {
         final oldGate = Completer<void>();
-        final newGate = Completer<void>();
+        var inFlight = 0;
+        var mostInFlight = 0;
         late final _Harness h;
         h = _Harness(
-          onSample: (sample) {
+          onSample: (sample) async {
             h.samples.add(sample);
-            return h.samples.length == 1 ? oldGate.future : newGate.future;
+            inFlight++;
+            if (inFlight > mostInFlight) mostInFlight = inFlight;
+            if (h.samples.length == 1) await oldGate.future;
+            inFlight--;
           },
         );
         h.link.script.add(h.good());
         await h.start();
         await h.time.advance(Duration.zero);
+        expect(h.samples.length, 1);
 
-        h.link.script.addAll([
-          LinkStep.reply(romRaiderInitVector),
-          LinkStep.reply([0xE8, 0x5A]),
-        ]);
+        // Restart while the first run's consumer call has not returned.
+        h.link.script.add(LinkStep.reply(romRaiderInitVector));
         final pending = h.logger.reconfigure(const [SsmSelection('P2')]);
         await h.time.flush();
-        await pending;
-        await h.time.advance(Duration.zero);
-        expect(h.samples.length, 2);
-
-        // The first run's consumer finishes now. The second run's consumer is
-        // still busy, so its cycles must keep skipping.
-        oldGate.complete();
-        await h.time.advance(_ms * 300);
-        expect(h.link.requests.length, 4);
-        expect(h.samples.length, 2);
+        expect(await pending, isA<SsmStarted>());
+        // The new run's cycles find the consumer busy: no read is sent and
+        // nothing is delivered on top of the pending call.
+        await h.time.advance(_ms * 250);
+        expect(h.link.sentBytes.length, 3);
+        expect(h.samples.length, 1);
         expect(h.logger.stats.skippedCycles, 3);
+        expect(mostInFlight, 1);
+
+        oldGate.complete();
+        h.link.script.add(LinkStep.reply([0xE8, 0x5A]));
+        await h.time.advance(_ms * 100);
+        expect(h.samples.length, 2);
+        expect(h.samples[1].values.keys, ['P2']);
+        expect(mostInFlight, 1);
         h.logger.stop();
       },
     );
+
+    test('an old consumer failure releases backpressure without stopping a new run', () async {
+      final oldGate = Completer<void>();
+      late final _Harness h;
+      h = _Harness(
+        onSample: (sample) {
+          h.samples.add(sample);
+          return h.samples.length == 1 ? oldGate.future : null;
+        },
+      );
+      h.link.script.add(h.good());
+      await h.start();
+      await h.time.advance(Duration.zero);
+      h.link.script.add(LinkStep.reply(romRaiderInitVector));
+      final pending = h.logger.reconfigure(const [SsmSelection('P2')]);
+      await h.time.flush();
+      await pending;
+      oldGate.completeError(StateError('consumer'));
+      h.link.script.add(LinkStep.reply([0xE8, 0x5A]));
+      await h.time.advance(Duration.zero);
+      expect(h.stops, [SsmStopReason.requested]);
+      expect(h.link.sentBytes.length, 4);
+      expect(h.samples.length, 2);
+      h.logger.stop();
+    });
 
     test('a consumer that throws stops the run', () async {
       final h = _Harness(onSample: (_) => throw StateError('consumer'));
@@ -1069,6 +1631,22 @@ void main() {
       expect(budget(addresses: 1364).maxAddressesPerRequest, 1364);
       expect(() => budget(interval: Duration.zero), throwsArgumentError);
       expect(() => budget(timeout: Duration.zero), throwsArgumentError);
+      // The VM timer keeps whole milliseconds only, so 999 microseconds
+      // would become a zero delay. One millisecond is the smallest accepted.
+      const justUnder = Duration(microseconds: 999);
+      const oneMs = Duration(milliseconds: 1);
+      expect(() => budget(interval: justUnder), throwsArgumentError);
+      expect(() => budget(timeout: justUnder), throwsArgumentError);
+      expect(budget(interval: oneMs).minCycleInterval, oneMs);
+      expect(budget(timeout: oneMs).requestTimeout, oneMs);
+      expect(
+        () => SsmBackoff(initial: justUnder, max: oneMs, multiplier: 2),
+        throwsArgumentError,
+      );
+      expect(
+        SsmBackoff(initial: oneMs, max: oneMs, multiplier: 2).initial,
+        oneMs,
+      );
       expect(() => budget(addresses: 0), throwsArgumentError);
       expect(() => budget(addresses: 1365), throwsArgumentError);
       expect(() => budget(failures: 0), throwsArgumentError);
@@ -1084,6 +1662,19 @@ void main() {
         () => SsmBackoff(initial: _ms, max: _ms, multiplier: 0),
         throwsArgumentError,
       );
+    });
+
+    test('the timer scheduler never shortens a positive delay', () {
+      Duration micros(int n) => Duration(microseconds: n);
+      // Hand-worked: anything in (0, 1000] microseconds is one millisecond,
+      // 1001 is two; whole milliseconds are unchanged.
+      expect(SsmTimerScheduler.effectiveDelay(micros(1)), micros(1000));
+      expect(SsmTimerScheduler.effectiveDelay(micros(999)), micros(1000));
+      expect(SsmTimerScheduler.effectiveDelay(micros(1000)), micros(1000));
+      expect(SsmTimerScheduler.effectiveDelay(micros(1001)), micros(2000));
+      expect(SsmTimerScheduler.effectiveDelay(micros(100000)), micros(100000));
+      expect(SsmTimerScheduler.effectiveDelay(Duration.zero), Duration.zero);
+      expect(SsmTimerScheduler.effectiveDelay(micros(-5)), Duration.zero);
     });
 
     test('the timer scheduler hands back a cancellable call', () {

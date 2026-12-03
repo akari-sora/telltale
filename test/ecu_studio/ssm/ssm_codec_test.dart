@@ -12,51 +12,9 @@ void main() {
       expect(ssmBuildEcuInitRequest().bytes, [0xAA]);
     });
 
-    test('address read is A8 00 then three big-endian bytes per address', () {
-      // tuneforge crates/tuneforge-protocol/src/ssm.rs test
-      // read_addresses_round_trip_via_mock: address 0x123456 with pad 0x00
-      // gives payload A8 00 12 34 56.
-      expect(ssmBuildReadAddressRequest([0x123456]).bytes, [
-        0xA8, 0x00, 0x12, 0x34, 0x56, //
-      ]);
-      // RomRaider docs/ssm_info.txt line 111 reads 0x000008 and 0x00001C as
-      // "A8 01 00 00 08 00 00 1C" on K-line; the only byte that differs here
-      // is the read-once padding 00 in place of the continuous-read 01.
-      expect(ssmBuildReadAddressRequest([0x000008, 0x00001C]).bytes, [
-        0xA8, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x1C, //
-      ]);
-    });
-
-    test('a repeated address is sent twice', () {
-      expect(ssmBuildReadAddressRequest([0x10, 0x10]).bytes, [
-        0xA8, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x10, //
-      ]);
-    });
-
-    test('rejects empty, out-of-range and over-cap address lists', () {
-      SsmRequestRejection? reasonOf(List<int> addresses) {
-        try {
-          ssmBuildReadAddressRequest(addresses);
-          return null;
-        } on SsmRequestException catch (e) {
-          return e.reason;
-        }
-      }
-
-      expect(reasonOf([]), SsmRequestRejection.noAddresses);
-      expect(reasonOf([-1]), SsmRequestRejection.addressOutOfRange);
-      expect(reasonOf([0x1000000]), SsmRequestRejection.addressOutOfRange);
-      expect(reasonOf([0xFFFFFF]), isNull);
-      expect(
-        reasonOf(List.filled(1365, 0)),
-        SsmRequestRejection.tooManyAddresses,
-      );
-    });
-
     test('the cap is what one ISO-TP payload holds', () {
-      // (4095 - 2) ~/ 3 = 1364; 2 + 3 * 1364 = 4094 bytes.
+      // (4095 - 2) ~/ 3 = 1364.
       expect(ssmMaxAddressesPerReadRequest, 1364);
-      expect(ssmBuildReadAddressRequest(List.filled(1364, 0)).length, 4094);
     });
   });
 

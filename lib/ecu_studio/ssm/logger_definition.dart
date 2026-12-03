@@ -1,9 +1,9 @@
 /// User-imported RomRaider `logger.xml`, SSM protocol subset.
 ///
 /// The file is untrusted. It is loaded through the same guarded XML loader
-/// as ROM definitions (`rom/definition/definition_xml.dart`: size cap, no
-/// DOCTYPE or entity declarations, element, depth, attribute and text caps)
-/// and then read against an allowlist of attribute values. Conversion
+/// as ROM definitions (`rom/definition/definition_xml.dart`): it skips inert
+/// prologs, rejects entity declarations, and caps size, elements, depth,
+/// attributes and text. The logger then reads the document against an allowlist of attribute values. Conversion
 /// expressions go through that module's closed evaluator
 /// (`rom/definition/scaling_expression.dart`); an expression it refuses makes
 /// that one conversion unsupported. Everything the logger may
@@ -32,6 +32,7 @@ library;
 
 import 'dart:typed_data';
 
+import '../../diagnostics/diagnostic_link.dart' show ApplicationPdu;
 import '../rom/definition/definition_xml.dart';
 import '../rom/definition/scaling_expression.dart';
 import 'ssm_codec.dart';
@@ -72,6 +73,16 @@ enum SsmDefinitionFailure {
   tooManyAttributes,
   duplicateAttribute,
   textTooLong,
+
+  /// The root element is not `logger`: the file is not a RomRaider logger
+  /// definition (`logger.xml`), which is the only kind this importer reads.
+  ///
+  /// This is also the answer for an EcuFlash-style `log_defs.xml` (root
+  /// `ecus`, as shipped in RomRaider's `definitions/` directory). That file
+  /// is a different schema which RomRaider's own logger does not load: its
+  /// handler recognises only the `logger`/`protocol` vocabulary
+  /// (LoggerDefinitionHandler.java lines 67-68 and 184-188) and no RomRaider
+  /// source refers to `log_defs`.
   wrongRootElement,
   noSsmProtocol,
   duplicateSsmProtocol,
@@ -192,7 +203,7 @@ class _AddressBlock {
 }
 
 /// One parameter, switch or extended parameter as written in the file.
-class SsmLoggerEntry {
+final class SsmLoggerEntry {
   SsmLoggerEntry._(
     this._block,
     this._blocksByEcuId, {
@@ -272,8 +283,11 @@ enum SsmUnavailableReason {
 enum SsmDecodeFailure { wrongByteCount, notFinite }
 
 /// An entry proven applicable to one ECU, with the addresses to read.
-class SsmResolvedParameter {
+final class SsmResolvedParameter {
+  final Object _resolution;
+
   SsmResolvedParameter._(
+    this._resolution,
     this._bit,
     this._storageType,
     this._littleEndian,
@@ -343,23 +357,90 @@ class SsmResolvedParameter {
 }
 
 /// Result of matching selections against one ECU init answer.
-class SsmResolution {
+final class SsmResolution {
   SsmResolution._(
     this.ecuId,
     List<SsmResolvedParameter> available,
     Map<String, SsmUnavailableReason> unavailable,
   ) : available = List.unmodifiable(available),
-      unavailable = Map.unmodifiable(unavailable);
+      unavailable = Map.unmodifiable(unavailable),
+      authorizedAddresses = Set.unmodifiable({
+        for (final parameter in available) ...parameter.addresses,
+      });
 
   final String ecuId;
 
   /// In selection order.
   final List<SsmResolvedParameter> available;
   final Map<String, SsmUnavailableReason> unavailable;
+
+  /// Exactly the 24-bit addresses the [available] parameters cover for this
+  /// ECU, and nothing else. Unmodifiable.
+  ///
+  /// This is the set a transport-level gate is meant to hold: the link's SSM
+  /// address-read gate denies by default, the session layer installs this
+  /// set into it for the duration of a run, and any read naming an address
+  /// outside it is refused at the link whoever built the request. The set
+  /// is derived only from definition entries that passed the applicability
+  /// rules of [SsmLoggerDefinition.resolve].
+  final Set<int> authorizedAddresses;
+}
+
+/// `A8 00 <addr1> ... <addrN>`, each address three bytes big-endian.
+///
+/// Private on purpose: a function that turns a caller's integers into a read
+/// request would let an address that is in no definition reach the adapter.
+/// [ssmBuildReadRequest] is the only way to obtain a read request.
+///
+/// Repeating an address is allowed: RomRaider only drops identical queries
+/// (SSMLoggerProtocol.java lines 123-131, equality by full address string in
+/// EcuQueryImpl.java lines 64-66), so two parameters that overlap in part
+/// still put the same address on the wire twice, and the ECU answers one
+/// byte per requested address either way.
+ApplicationPdu _buildReadAddressRequest(List<int> addresses) {
+  if (addresses.isEmpty) {
+    throw const SsmRequestException(SsmRequestRejection.noAddresses);
+  }
+  if (addresses.length > ssmMaxAddressesPerReadRequest) {
+    throw const SsmRequestException(SsmRequestRejection.tooManyAddresses);
+  }
+  final bytes = <int>[ssmReadAddressRequestSid, ssmReadOncePadding];
+  for (final address in addresses) {
+    if (address < 0 || address > ssmMaxAddress) {
+      throw const SsmRequestException(SsmRequestRejection.addressOutOfRange);
+    }
+    bytes
+      ..add((address >> 16) & 0xFF)
+      ..add((address >> 8) & 0xFF)
+      ..add(address & 0xFF);
+  }
+  return ApplicationPdu(bytes);
+}
+
+/// The read request for [parameters], their addresses in the order given.
+///
+/// [SsmResolvedParameter] has no public constructor, so every address in the
+/// result comes from a parsed definition entry that
+/// [SsmLoggerDefinition.resolve] found applicable to one ECU.
+ApplicationPdu ssmBuildReadRequest(List<SsmResolvedParameter> parameters) {
+  final addresses = <int>[];
+  Object? resolution;
+  for (final parameter in parameters) {
+    resolution ??= parameter._resolution;
+    if (!identical(resolution, parameter._resolution)) {
+      throw const SsmRequestException(SsmRequestRejection.mixedResolutions);
+    }
+    if (addresses.length + parameter.addresses.length >
+        ssmMaxAddressesPerReadRequest) {
+      throw const SsmRequestException(SsmRequestRejection.tooManyAddresses);
+    }
+    addresses.addAll(parameter.addresses);
+  }
+  return _buildReadAddressRequest(addresses);
 }
 
 /// A parsed definition file.
-class SsmLoggerDefinition {
+final class SsmLoggerDefinition {
   SsmLoggerDefinition._({
     required this.sourceSha256,
     required this.version,
@@ -385,6 +466,7 @@ class SsmLoggerDefinition {
   /// needs the capability bit it names to be set in [init]. Anything else is
   /// unavailable; there is no way to force an entry through.
   SsmResolution resolve(SsmEcuInit init, List<SsmSelection> selections) {
+    final resolution = Object();
     final available = <SsmResolvedParameter>[];
     final unavailable = <String, SsmUnavailableReason>{};
     final seen = <String>{};
@@ -394,7 +476,7 @@ class SsmLoggerDefinition {
         available.removeWhere((p) => p.id == selection.id);
         continue;
       }
-      final outcome = _resolveOne(init, selection);
+      final outcome = _resolveOne(resolution, init, selection);
       if (outcome is SsmResolvedParameter) {
         available.add(outcome);
       } else {
@@ -404,7 +486,11 @@ class SsmLoggerDefinition {
     return SsmResolution._(init.ecuId, available, unavailable);
   }
 
-  Object _resolveOne(SsmEcuInit init, SsmSelection selection) {
+  Object _resolveOne(
+    Object resolution,
+    SsmEcuInit init,
+    SsmSelection selection,
+  ) {
     final entry = _byId[selection.id];
     if (entry == null) return SsmUnavailableReason.unknownId;
     if (entry.kind == SsmEntryKind.derived) {
@@ -452,6 +538,7 @@ class SsmLoggerDefinition {
       return SsmUnavailableReason.storageWidthMismatch;
     }
     return SsmResolvedParameter._(
+      resolution,
       bit,
       bit == null ? storageType : null,
       conversion.littleEndian,

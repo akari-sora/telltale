@@ -4,6 +4,9 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:torque_obd/diagnostics/diagnostic_link.dart';
+import 'package:torque_obd/ecu_studio/identity/ecu_identity_reader.dart'
+    show DiagnosticRetryLater;
+import 'package:torque_obd/ecu_studio/ssm/ssm_codec.dart';
 
 import 'fake_time.dart';
 
@@ -30,13 +33,15 @@ class LinkStep {
     Duration delay = Duration.zero,
     bool attributed = true,
     String? requestIdOverride,
-    int? generationOverride,
+    int? acceptedGenerationOverride,
+    int? provenanceGenerationOverride,
   }) => LinkStep._((link, request) {
     final response = DiagnosticResponse(
       requestId: requestIdOverride == null
           ? request.id
           : DiagnosticRequestId(requestIdOverride),
-      acceptedGeneration: generationOverride ?? request.connectionGeneration,
+      acceptedGeneration:
+          acceptedGenerationOverride ?? request.connectionGeneration,
       messages: [
         for (final (bytes, source) in messages)
           DiagnosticMessage(
@@ -50,7 +55,7 @@ class LinkStep {
       provenance: DiagnosticResponseProvenance(
         backendId: 'scripted',
         connectionGeneration:
-            generationOverride ?? request.connectionGeneration,
+            provenanceGenerationOverride ?? request.connectionGeneration,
         target: request.target,
         sourceAttributionAvailable: attributed,
       ),
@@ -87,11 +92,39 @@ class LinkStep {
     );
   });
 
+  /// The link refuses before sending anything and names when the request
+  /// may be made, as the OpenPort link does for a responder inside its
+  /// guard. The wait runs on the scripted time.
+  factory LinkStep.heldBack(Duration retryAfter) => LinkStep._(
+    (link, _) => Future.error(HeldBackRefusal(retryAfter, link.time)),
+  );
+
   /// The link does not answer until the test completes [HeldRequest].
   factory LinkStep.hold(HeldRequest held) => LinkStep._((link, request) {
     held.request = request;
     return held._completer.future;
   });
+}
+
+/// What [LinkStep.heldBack] throws.
+final class HeldBackRefusal extends DiagnosticLinkException
+    implements DiagnosticRetryLater {
+  HeldBackRefusal(this.retryAfter, this._time)
+    : super(
+        kind: DiagnosticFailureKind.capabilityUnavailable,
+        message: 'scripted_held_back',
+      );
+
+  @override
+  final Duration retryAfter;
+  final FakeTime _time;
+
+  @override
+  Future<void> untilRetry() {
+    final done = Completer<void>();
+    _time.schedule(retryAfter, done.complete);
+    return done.future;
+  }
 }
 
 /// Handle for a request the link is sitting on.
@@ -132,7 +165,7 @@ class HeldRequest {
 /// A [DiagnosticLink] that records every request and answers from a script.
 /// A request with no scripted step is a test error, so an unexpected extra
 /// request can never pass unnoticed.
-class ScriptedDiagnosticLink implements DiagnosticLink {
+class ScriptedDiagnosticLink implements DiagnosticLink, SsmReadCapacity {
   ScriptedDiagnosticLink(this.time);
 
   final FakeTime time;
@@ -153,6 +186,8 @@ class ScriptedDiagnosticLink implements DiagnosticLink {
 
   @override
   int connectionGeneration = 7;
+  @override
+  int maxSsmAddressesPerRequest = 1364;
 
   List<List<int>> get sentBytes => [for (final r in requests) r.pdu.bytes];
 

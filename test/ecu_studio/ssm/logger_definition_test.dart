@@ -3,8 +3,6 @@ library;
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:torque_obd/ecu_studio/rom/definition/definition_xml.dart'
-    show maxDefinitionFileBytes, maxXmlAttributeLength, maxXmlElements;
 import 'package:torque_obd/ecu_studio/ssm/logger_definition.dart';
 import 'package:torque_obd/ecu_studio/ssm/ssm_codec.dart';
 
@@ -344,34 +342,50 @@ void main() {
       String ecuparam(int count) =>
           '<ecuparams><ecuparam id="A" name="n" desc="">${ecus(count)}'
           '</ecuparam></ecuparams>';
-      final atLimit = entryOf(ecuparam(ssmLoggerDefinitionMaxEcuIdsPerEntry));
+      final atLimit = entryOf(ecuparam(8192));
       expect(atLimit.defect, SsmEntryDefect.none);
       expect(atLimit.listedEcuIds.length, 8192);
-      expect(
-        entryOf(ecuparam(ssmLoggerDefinitionMaxEcuIdsPerEntry + 1)).defect,
-        SsmEntryDefect.tooManyEcuIds,
-      );
+      expect(entryOf(ecuparam(8193)).defect, SsmEntryDefect.tooManyEcuIds);
     });
   });
 
   group('hostile or broken XML', () {
-    test('DOCTYPE and entity declarations are refused', () {
-      expect(
-        _failure('<!DOCTYPE logger SYSTEM "logger.dtd">${_doc('')}'),
-        SsmDefinitionFailure.doctypeForbidden,
+    test('an inert DOCTYPE with a SYSTEM id is tolerated, not processed', () {
+      // The form every measured real logger file starts with
+      // (TD-D_SubaruDefs/RomRaider/logger/logger_*.xml, six of six).
+      const body =
+          '<parameters><parameter id="A" name="n" desc="" ecubyteindex="8" '
+          'ecubit="7"><address>0x000001</address></parameter></parameters>';
+      final loaded = ssmLoadLoggerDefinition(
+        utf8.encode(
+          '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<!DOCTYPE logger SYSTEM "logger.dtd">\n${_doc(body)}',
+        ),
       );
+      expect(loaded, isA<SsmDefinitionLoaded>());
+      expect((loaded as SsmDefinitionLoaded).definition.entries.single.id, 'A');
       expect(
-        _failure('<!doctype logger>${_doc('')}'),
-        SsmDefinitionFailure.doctypeForbidden,
+        ssmLoadLoggerDefinition(
+          utf8.encode('<!DOCTYPE logger SYSTEM "logger.dtd" []>${_doc(body)}'),
+        ),
+        isA<SsmDefinitionLoaded>(),
       );
-      // Entity expansion ("billion laughs") needs a DOCTYPE; it is refused at
-      // the DOCTYPE before any entity is looked at.
+    });
+
+    test('any entity declaration is refused', () {
       expect(
         _failure(
           '<!DOCTYPE logger [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]>'
           '${_doc('')}',
         ),
-        SsmDefinitionFailure.doctypeForbidden,
+        SsmDefinitionFailure.entityDeclarationForbidden,
+      );
+      expect(
+        _failure(
+          '<!DOCTYPE logger SYSTEM "logger.dtd" '
+          '[<!ENTITY x SYSTEM "file:///nowhere">]>${_doc('')}',
+        ),
+        SsmDefinitionFailure.entityDeclarationForbidden,
       );
       expect(
         _failure('${_doc('')}<!-- <!ENTITY x SYSTEM "file:///nowhere"> -->'),
@@ -380,7 +394,7 @@ void main() {
     });
 
     test('size cap', () {
-      final big = List<int>.filled(maxDefinitionFileBytes + 1, 0x20);
+      final big = List<int>.filled(16 * 1024 * 1024 + 1, 0x20);
       expect(
         (ssmLoadLoggerDefinition(big) as SsmDefinitionRejected).reason,
         SsmDefinitionFailure.tooLarge,
@@ -443,7 +457,7 @@ void main() {
     });
 
     test('attribute length cap and unsupported encoding', () {
-      final longId = '0' * (maxXmlAttributeLength + 1);
+      final longId = '0' * (4097);
       expect(
         _failure(
           _doc(
@@ -469,13 +483,13 @@ void main() {
     });
 
     test('element cap', () {
-      final many = _doc('<a/>' * maxXmlElements);
+      final many = _doc('<a/>' * 400000);
       expect(_failure(many), SsmDefinitionFailure.tooManyElements);
     });
 
     test('entry cap', () {
       final body = StringBuffer('<switches>');
-      for (var i = 0; i <= ssmLoggerDefinitionMaxEntries; i++) {
+      for (var i = 0; i <= 20000; i++) {
         body.write(
           '<switch id="S$i" name="n" desc="" byte="0x000001" bit="0"/>',
         );
@@ -489,7 +503,16 @@ void main() {
 
     test('root, protocol and id rules', () {
       expect(
-        _failure('<ecus><protocols><protocol id="SSM"/></protocols></ecus>'),
+        _failure('<roms><protocols><protocol id="SSM"/></protocols></roms>'),
+        SsmDefinitionFailure.wrongRootElement,
+      );
+      // The EcuFlash-style log_defs layout (root `ecus`) is not a RomRaider
+      // logger definition and is refused for its root, not for a missing
+      // protocol.
+      expect(
+        _failure(
+          '<ecus><logprotocols><logprotocol type="SSM"/></logprotocols></ecus>',
+        ),
         SsmDefinitionFailure.wrongRootElement,
       );
       expect(
@@ -634,6 +657,123 @@ void main() {
       ]);
       expect(resolution.available.single.id, 'P1');
       expect(resolution.ecuId, '5B125A4007');
+    });
+  });
+
+  group('read request', () {
+    /// One-byte parameters at [addresses], all gated on a bit that is set in
+    /// the RomRaider init vector, resolved against that vector.
+    List<SsmResolvedParameter> at(List<String> addresses) {
+      final body = StringBuffer('<parameters>');
+      for (var i = 0; i < addresses.length; i++) {
+        body.write(
+          '<parameter id="A$i" name="n" desc="" ecubyteindex="8" ecubit="7">'
+          '<address>${addresses[i]}</address><conversions>'
+          '<conversion units="u" expr="x" format="0"/></conversions>'
+          '</parameter>',
+        );
+      }
+      body.write('</parameters>');
+      final definition = (ssmLoadLoggerDefinition(
+        utf8.encode(_doc(body.toString())),
+      ) as SsmDefinitionLoaded).definition;
+      return definition.resolve(_init(), [
+        for (var i = 0; i < addresses.length; i++) SsmSelection('A$i'),
+      ]).available;
+    }
+
+    test('is A8 00 then three big-endian bytes per address', () {
+      // tuneforge crates/tuneforge-protocol/src/ssm.rs test
+      // read_addresses_round_trip_via_mock: address 0x123456 with pad 0x00
+      // gives payload A8 00 12 34 56.
+      expect(ssmBuildReadRequest(at(['0x123456'])).bytes, [
+        0xA8, 0x00, 0x12, 0x34, 0x56, //
+      ]);
+      // RomRaider docs/ssm_info.txt line 111 reads 0x000008 and 0x00001C as
+      // "A8 01 00 00 08 00 00 1C" on K-line; the only byte that differs here
+      // is the read-once padding 00 in place of the continuous-read 01.
+      expect(ssmBuildReadRequest(at(['0x000008', '0x00001C'])).bytes, [
+        0xA8, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x1C, //
+      ]);
+    });
+
+    test('keeps a multi-byte parameter together and in order', () {
+      expect(
+        ssmBuildReadRequest(
+          _load().resolve(_init(), const [
+            SsmSelection('P8'),
+            SsmSelection('P1'),
+          ]).available,
+        ).bytes,
+        [
+          0xA8, 0x00, 0x00, 0x00, 0x0E, 0x00, 0x00, 0x0F, 0x00, 0x00, 0x07, //
+        ],
+      );
+    });
+
+    test(
+      'parameters from different ECU resolutions cannot share a request',
+      () {
+        final first = at(['0x000008']);
+        final other = at(['0x00000E']);
+        expect(
+          () => ssmBuildReadRequest([...first, ...other]),
+          throwsA(isA<SsmRequestException>()),
+        );
+      },
+    );
+
+    test('two parameters at one address put it on the wire twice', () {
+      expect(ssmBuildReadRequest(at(['0x000010', '0x000010'])).bytes, [
+        0xA8, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x10, //
+      ]);
+    });
+
+    test('rejects an empty list and more than one payload holds', () {
+      SsmRequestRejection? reasonOf(List<SsmResolvedParameter> parameters) {
+        try {
+          ssmBuildReadRequest(parameters);
+          return null;
+        } on SsmRequestException catch (e) {
+          return e.reason;
+        }
+      }
+
+      expect(reasonOf(const []), SsmRequestRejection.noAddresses);
+      final one = at(['0x000001']).single;
+      // 2 + 3 * 1364 = 4094 bytes fits; one more address does not.
+      expect(ssmBuildReadRequest(List.filled(1364, one)).length, 4094);
+      expect(
+        reasonOf(List.filled(1365, one)),
+        SsmRequestRejection.tooManyAddresses,
+      );
+    });
+
+    test('the authorized set is exactly the resolved addresses', () {
+      final resolution = _load().resolve(_init(), const [
+        SsmSelection('P8'),
+        SsmSelection('P1'),
+        SsmSelection('E1'),
+        // Not available on this ECU: none of their addresses may appear.
+        SsmSelection('P_OFF'),
+        SsmSelection('P_NOGATE'),
+        SsmSelection('E2'),
+      ]);
+      expect(resolution.authorizedAddresses, {
+        0x00000E, 0x00000F, 0x000007, //
+        0xFF6000, 0xFF6001, 0xFF6002, 0xFF6003,
+      });
+      expect(
+        () => resolution.authorizedAddresses.add(0x000020),
+        throwsUnsupportedError,
+      );
+      // Nothing available, nothing authorized.
+      expect(
+        _load().resolve(_init(), const [
+          SsmSelection('P_OFF'),
+        ]).authorizedAddresses,
+        isEmpty,
+      );
     });
   });
 

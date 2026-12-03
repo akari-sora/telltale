@@ -39,6 +39,8 @@ const String ssmCsvTimeHeader = 'Time (msec)';
 /// line; it exists only when the caller asks for it.
 const String ssmCsvEcuIdPrefix = '# ECU ID: ';
 
+const String ssmCsvRigSource = '# Source: simulated adapter (rig build, network simulator)';
+
 final RegExp _ecuIdPattern = RegExp(r'^[0-9A-F]{10}$');
 
 /// One value column.
@@ -78,8 +80,10 @@ String ssmSamplesToCsv({
   required List<SsmCsvColumn> columns,
   required List<SsmSample> samples,
   String? ecuId,
+  bool simulatedRigNetwork = false,
 }) {
   final out = StringBuffer();
+  if (simulatedRigNetwork) out.writeln(ssmCsvRigSource);
   if (ecuId != null) {
     if (!_ecuIdPattern.hasMatch(ecuId)) {
       throw ArgumentError.value(ecuId, 'ecuId');
@@ -112,10 +116,15 @@ String ssmSamplesToCsv({
     out.write(elapsed ~/ 1000);
     for (final column in columns) {
       out.write(',');
-      // Only an ok reading carries a scaled value; every failure status has
-      // none, so it becomes an empty field.
-      final scaled = sample.values[column.id]?.scaled;
-      if (scaled != null) {
+      // A number is written only for a reading whose status is ok and that
+      // carries a scaled value. The status is checked on its own account, not
+      // inferred from the value being present: a failed reading must come out
+      // as an empty field even if it somehow held a number.
+      final value = sample.values[column.id];
+      final scaled = value?.scaled;
+      if (value != null &&
+          value.status == SsmValueStatus.ok &&
+          scaled != null) {
         out.write(ssmFormatFixed(scaled, column.decimals));
       }
     }

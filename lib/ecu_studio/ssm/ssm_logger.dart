@@ -1,8 +1,10 @@
 /// Bounded, read-only SSM telemetry acquisition over a [DiagnosticLink].
 ///
-/// The logger sends exactly two kinds of request: one ECU init per start and
-/// address reads built from entries a [SsmLoggerDefinition] resolved for the
-/// ECU that answered. It has no entry point that takes an address.
+/// The logger sends exactly two kinds of request: ECU init (once per start,
+/// and on a [SsmLateAnswerBarrier] link as the barrier after an unanswered
+/// read) and address reads built from entries a [SsmLoggerDefinition]
+/// resolved for the ECU that answered. It has no entry point that takes an
+/// address.
 ///
 /// Time comes only from the injected clock and scheduler, so every timeout,
 /// backoff step and statistic is reproducible in tests.
@@ -17,6 +19,7 @@ library;
 import 'dart:async';
 
 import '../../diagnostics/diagnostic_link.dart';
+import '../identity/ecu_identity_reader.dart' show DiagnosticRetryLater;
 import 'logger_definition.dart';
 import 'ssm_codec.dart';
 
@@ -33,6 +36,19 @@ abstract interface class SsmScheduler {
   SsmScheduledCall schedule(Duration delay, void Function() callback);
 }
 
+/// Implemented by a link that may hand an `A8` read an `E8` sent for an
+/// earlier read. `E8` echoes no address, so a late one passes as the answer
+/// to any later read of the same length. On such a link, after a read that
+/// went unanswered, [SsmLogger] sends `AA` and requires `EA` before its next
+/// `A8`, and checks that the `EA` still describes the run's ECU.
+///
+/// The `EA` is not what keeps the old `E8` out: that would need the ECU to
+/// answer in request order, which is not measured. The OpenPort link holds
+/// every `A8` back until an unanswered one's reply can no longer come
+/// (OpenPortAdapter.replyLifetime), and the logger waits that out as a hold
+/// back, not as a failure.
+abstract interface class SsmLateAnswerBarrier {}
+
 class _TimerCall implements SsmScheduledCall {
   _TimerCall(this._timer);
 
@@ -42,13 +58,26 @@ class _TimerCall implements SsmScheduledCall {
   void cancel() => _timer.cancel();
 }
 
+/// The finest delay the platform timer honours. The Dart VM timer takes
+/// whole milliseconds and drops the remainder, so a positive delay below this
+/// would fire at once and a loop built on it would spin.
+const Duration ssmLoggerTimerGranularity = Duration(milliseconds: 1);
+
 /// [SsmScheduler] backed by `dart:async` timers, for production wiring.
 class SsmTimerScheduler implements SsmScheduler {
   const SsmTimerScheduler();
 
+  /// [delay] rounded up to whole milliseconds, so a callback never runs
+  /// earlier than asked. Zero and negative delays stay "as soon as possible".
+  static Duration effectiveDelay(Duration delay) {
+    if (delay <= Duration.zero) return Duration.zero;
+    final micros = delay.inMicroseconds;
+    return Duration(milliseconds: 1 + (micros - 1) ~/ 1000);
+  }
+
   @override
   SsmScheduledCall schedule(Duration delay, void Function() callback) =>
-      _TimerCall(Timer(delay, callback));
+      _TimerCall(Timer(effectiveDelay(delay), callback));
 }
 
 /// Retry spacing after failed cycles: `initial * multiplier^(n-1)` for the
@@ -59,7 +88,7 @@ class SsmBackoff {
     required this.max,
     required this.multiplier,
   }) {
-    if (initial <= Duration.zero) {
+    if (initial < ssmLoggerTimerGranularity) {
       throw ArgumentError.value(initial, 'initial');
     }
     if (max < initial) throw ArgumentError.value(max, 'max');
@@ -101,10 +130,12 @@ class SsmLoggerBudget {
     required this.maxConsecutiveFailures,
     required this.backoff,
   }) {
-    if (minCycleInterval <= Duration.zero) {
+    // Below the timer granularity an interval would be truncated to zero and
+    // the cycle (or the timeout) would fire immediately, for ever.
+    if (minCycleInterval < ssmLoggerTimerGranularity) {
       throw ArgumentError.value(minCycleInterval, 'minCycleInterval');
     }
-    if (requestTimeout <= Duration.zero) {
+    if (requestTimeout < ssmLoggerTimerGranularity) {
       throw ArgumentError.value(requestTimeout, 'requestTimeout');
     }
     if (maxAddressesPerRequest < 1 ||
@@ -148,7 +179,10 @@ enum SsmValueStatus {
 }
 
 /// One parameter's reading within a sample.
-class SsmValue {
+///
+/// Final with a private constructor: only the logger creates one, so a
+/// scaled number can never be paired with a failure status by other code.
+final class SsmValue {
   SsmValue._(this.status, List<int> rawBytes, this.scaled)
     : rawBytes = List.unmodifiable(rawBytes);
 
@@ -163,7 +197,10 @@ class SsmValue {
 }
 
 /// The outcome of one acquisition cycle.
-class SsmSample {
+///
+/// Final with a private constructor: a sample exists only because the logger
+/// run that requested it produced it.
+final class SsmSample {
   SsmSample._(this.timestampMicros, this.sequence, Map<String, SsmValue> values)
     : values = Map.unmodifiable(values);
 
@@ -187,6 +224,11 @@ enum SsmStopReason {
   retired,
   tooManyFailures,
   consumerFailed,
+
+  /// The `EA` that answered the barrier `AA` after an unanswered read named
+  /// another ECU id, or capability bits under which the selection resolves
+  /// differently. The run's addresses are withdrawn before any further read.
+  ecuChanged,
 }
 
 enum SsmStartFailure {
@@ -218,6 +260,7 @@ class SsmStarted extends SsmStartResult {
     List<SsmResolvedParameter> parameters,
     Map<String, SsmUnavailableReason> unavailable,
     this.requestsPerCycle,
+    this.authorizedAddresses,
   ) : parameters = List.unmodifiable(parameters),
       unavailable = Map.unmodifiable(unavailable);
 
@@ -230,6 +273,10 @@ class SsmStarted extends SsmStartResult {
   /// Selected ids that this ECU is not known to support, and why.
   final Map<String, SsmUnavailableReason> unavailable;
   final int requestsPerCycle;
+
+  /// Every address this run reads, and nothing else. Unmodifiable. See
+  /// [SsmLogger.onAuthorizedAddresses] for how it reaches the link's gate.
+  final Set<int> authorizedAddresses;
 }
 
 class SsmStartRejected extends SsmStartResult {
@@ -293,13 +340,26 @@ enum _ExchangeKind {
   malformed,
   linkFailure,
   retired,
+
+  /// The link held the request back and sent nothing
+  /// ([DiagnosticRetryLater]): again after the one wait, or for longer than
+  /// the request may take. Not an ECU failure.
+  refused,
 }
 
 class _Exchange {
-  const _Exchange(this.kind, [this.bytes = const []]);
+  const _Exchange(this.kind, [this.bytes = const []])
+    : retryAfter = Duration.zero;
+
+  const _Exchange.refused(this.retryAfter)
+    : kind = _ExchangeKind.refused,
+      bytes = const [];
 
   final _ExchangeKind kind;
   final List<int> bytes;
+
+  /// For [_ExchangeKind.refused]: how long the link asked to wait.
+  final Duration retryAfter;
 }
 
 class _Batch {
@@ -318,7 +378,11 @@ class _Batch {
 /// A failed read is followed by another read only after the backoff delay.
 /// That is periodic polling of a read-only service, not a retry of an
 /// operation whose effect is unknown: nothing this class sends changes ECU
-/// state. ECU init is never repeated on its own.
+/// state. ECU init is never repeated on its own; the `AA` sent on a
+/// [SsmLateAnswerBarrier] link after an unanswered read is a barrier. Its
+/// answer changes nothing in the run, unless it names another ECU id or
+/// resolves the selection differently: then the run stops
+/// ([SsmStopReason.ecuChanged]).
 class SsmLogger {
   SsmLogger({
     required this.link,
@@ -332,6 +396,7 @@ class SsmLogger {
     required this.onSample,
     required this.statsWindow,
     this.onStopped,
+    this.onAuthorizedAddresses,
   }) : _selections = List.unmodifiable(selections) {
     if (statsWindow <= Duration.zero) {
       throw ArgumentError.value(statsWindow, 'statsWindow');
@@ -362,6 +427,23 @@ class SsmLogger {
   final Duration statsWindow;
   final void Function(SsmStopReason reason)? onStopped;
 
+  /// Tells the session layer which addresses the link may let through.
+  ///
+  /// Contract: the link's SSM address-read gate denies by default. After ECU
+  /// init has identified the ECU and the selection has been resolved against
+  /// the parsed definition, and before the first read request is sent, this
+  /// is called once with the exact unmodifiable set of 24-bit addresses the
+  /// run will read ([SsmResolution.authorizedAddresses]); the session layer
+  /// installs that set into the gate. When the run ends for any reason it is
+  /// called again with the empty set, which the session layer installs to
+  /// return the gate to deny-all. The logger never names an address outside
+  /// the set it announced, so a gate holding the set changes nothing for an
+  /// honest run and refuses everything else.
+  ///
+  /// Without this callback nothing is installed and a gated link refuses
+  /// every read: the run then fails closed with link failures.
+  final void Function(Set<int> addresses)? onAuthorizedAddresses;
+
   List<SsmSelection> _selections;
   SsmLoggerState _state = SsmLoggerState.idle;
   SsmStopReason? _stopReason;
@@ -377,7 +459,16 @@ class SsmLogger {
   Completer<void>? _drained;
   List<_Batch> _batches = const [];
   List<SsmResolvedParameter> _parameters = const [];
+
+  /// What the run's ECU init resolved the selection to. A later `EA` must
+  /// resolve it the same way.
+  SsmResolution? _resolution;
   bool _consumerBusy = false;
+  bool _addressesAnnounced = false;
+
+  /// An `A8` of this run went unanswered on a [SsmLateAnswerBarrier] link
+  /// and no `AA`/`EA` has followed it yet.
+  bool _barrierOwed = false;
   int _consecutiveFailures = 0;
   int _sequence = 0;
 
@@ -419,6 +510,9 @@ class SsmLogger {
     _stopReason = null;
     _generation = link.connectionGeneration;
     _resetRunCounters();
+    // The init below precedes every read of this run, so it is the barrier
+    // for anything an earlier run left unanswered.
+    _barrierOwed = false;
 
     SsmStartRejected reject(
       SsmStartFailure reason, [
@@ -432,6 +526,11 @@ class SsmLogger {
     if (!_isCurrent(epoch)) {
       return SsmStartRejected._(SsmStartFailure.stoppedDuringStart);
     }
+    // The answer is stamped with the generation it was requested under, so
+    // only the live value shows that the connection was replaced meanwhile.
+    if (link.connectionGeneration != _generation) {
+      return reject(SsmStartFailure.retired);
+    }
     switch (exchange.kind) {
       case _ExchangeKind.answered:
         break;
@@ -444,6 +543,9 @@ class SsmLogger {
         return reject(SsmStartFailure.linkFailure);
       case _ExchangeKind.retired:
         return reject(SsmStartFailure.retired);
+      case _ExchangeKind.refused:
+        // Held back by the link and never sent: try again shortly.
+        return reject(SsmStartFailure.linkBusy);
     }
     final decoded = ssmDecodeEcuInitResponse(exchange.bytes);
     final SsmEcuInit init;
@@ -459,7 +561,14 @@ class SsmLogger {
     if (resolution.available.isEmpty) {
       return reject(SsmStartFailure.nothingAvailable, resolution.unavailable);
     }
-    final batches = _pack(resolution.available, budget.maxAddressesPerRequest);
+    final transport = link;
+    final linkCap = transport is SsmReadCapacity
+        ? (transport as SsmReadCapacity).maxSsmAddressesPerRequest
+        : budget.maxAddressesPerRequest;
+    final cap = linkCap < budget.maxAddressesPerRequest
+        ? linkCap
+        : budget.maxAddressesPerRequest;
+    final batches = _pack(resolution.available, cap);
     if (batches == null) {
       return reject(
         SsmStartFailure.parameterExceedsRequestCap,
@@ -468,19 +577,41 @@ class SsmLogger {
     }
     _batches = batches;
     _parameters = resolution.available;
+    _resolution = resolution;
     _state = SsmLoggerState.running;
+    _addressesAnnounced = true;
+    try {
+      onAuthorizedAddresses?.call(resolution.authorizedAddresses);
+    } on Object {
+      _stop(SsmStopReason.consumerFailed);
+      return SsmStartRejected._(SsmStartFailure.linkFailure);
+    }
+    if (_isCurrent(epoch) && link.connectionGeneration != _generation) {
+      _stop(SsmStopReason.retired);
+      return SsmStartRejected._(SsmStartFailure.retired);
+    }
+    if (!_isCurrent(epoch)) {
+      return SsmStartRejected._(SsmStartFailure.stoppedDuringStart);
+    }
     _scheduleCycle(epoch, Duration.zero);
     return SsmStarted._(
       init.ecuId,
       resolution.available,
       resolution.unavailable,
       batches.length,
+      resolution.authorizedAddresses,
     );
   }
 
   /// Ends the run. Safe to call repeatedly and from within callbacks. A
   /// response that arrives afterwards is dropped and produces no sample.
-  void stop() => _stop(SsmStopReason.requested);
+  void stop() {
+    // A reconfiguration may be waiting for an old send while already stopped.
+    _reconfiguration++;
+    _stop(SsmStopReason.requested);
+  }
+
+  int _reconfiguration = 0;
 
   /// Replaces the selection by stopping and starting again, with a fresh ECU
   /// init. The running cycle plan is never edited in place.
@@ -491,6 +622,8 @@ class SsmLogger {
   /// time the result is [SsmStartFailure.linkBusy].
   Future<SsmStartResult> reconfigure(List<SsmSelection> selections) async {
     stop();
+    final operation = _reconfiguration;
+    final generation = link.connectionGeneration;
     _selections = List.unmodifiable(selections);
     if (_outstandingSends > 0) {
       final drained = _drained ??= Completer<void>();
@@ -500,6 +633,12 @@ class SsmLogger {
       });
       await drained.future;
       giveUp.cancel();
+      if (operation != _reconfiguration) {
+        return SsmStartRejected._(SsmStartFailure.stoppedDuringStart);
+      }
+      if (generation != link.connectionGeneration) {
+        return SsmStartRejected._(SsmStartFailure.retired);
+      }
     }
     return start();
   }
@@ -548,7 +687,8 @@ class SsmLogger {
     _latencies.clear();
     _sampleTimes.clear();
     _sampleTimesDropped = false;
-    _consumerBusy = false;
+    // _consumerBusy is deliberately left alone: a consumer call from the
+    // previous run may still be pending, and the new run must wait for it.
   }
 
   void _stop(SsmStopReason reason) {
@@ -560,9 +700,19 @@ class SsmLogger {
     _epoch++;
     _pendingCycle?.cancel();
     _pendingCycle = null;
+    // A request this run made may still be queued in the link, the init
+    // `AA` before any address was announced included (r13 item 7).
+    final requested = _activeCancellation != null;
     _activeCancellation?.cancel();
     _activeCancellation = null;
-    onStopped?.call(reason);
+    try {
+      if (_addressesAnnounced || requested) {
+        _addressesAnnounced = false;
+        onAuthorizedAddresses?.call(const <int>{});
+      }
+    } finally {
+      onStopped?.call(reason);
+    }
   }
 
   /// First-fit decreasing by address count, stable within equal sizes. A
@@ -631,6 +781,9 @@ class SsmLogger {
     _cyclesAttempted++;
     final values = <String, SsmValue>{};
     SsmValueStatus? failure;
+    // Set when the link held a request back and sent nothing. The cycle
+    // reads nothing more, and that is no ECU failure.
+    Duration? heldBack;
 
     void fill(_Batch batch, SsmValueStatus status) {
       for (final parameter in batch.parameters) {
@@ -639,7 +792,7 @@ class SsmLogger {
     }
 
     for (final batch in _batches) {
-      if (failure != null) {
+      if (failure != null || heldBack != null) {
         fill(batch, SsmValueStatus.stale);
         continue;
       }
@@ -651,18 +804,70 @@ class SsmLogger {
         fill(batch, failure);
         continue;
       }
-      final addresses = [
-        for (final parameter in batch.parameters) ...parameter.addresses,
-      ];
+      if (_barrierOwed) {
+        // An earlier read went unanswered and its E8 may still come. No A8
+        // goes out until the ECU has answered AA with EA.
+        final barrier = await _exchange(epoch, ssmBuildEcuInitRequest());
+        if (!_isCurrent(epoch)) return;
+        if (link.connectionGeneration != _generation ||
+            barrier.kind == _ExchangeKind.retired) {
+          _stop(SsmStopReason.retired);
+          return;
+        }
+        if (barrier.kind == _ExchangeKind.refused) {
+          heldBack = barrier.retryAfter;
+          fill(batch, SsmValueStatus.stale);
+          continue;
+        }
+        final recovered = barrier.kind == _ExchangeKind.answered
+            ? ssmDecodeEcuInitResponse(barrier.bytes)
+            : null;
+        if (recovered is SsmEcuInitOk) {
+          // The EA must still describe the ECU the run's addresses were
+          // resolved for; otherwise nothing more is read from it.
+          if (!_describesRun(recovered.init)) {
+            _stop(SsmStopReason.ecuChanged);
+            return;
+          }
+          _barrierOwed = false;
+        } else {
+          _countError(switch (barrier.kind) {
+            _ExchangeKind.timeout => SsmErrorKind.timeout,
+            _ExchangeKind.noAnswer => SsmErrorKind.noAnswer,
+            _ExchangeKind.linkFailure => SsmErrorKind.linkFailure,
+            _ => SsmErrorKind.malformed,
+          });
+          failure = SsmValueStatus.noAnswer;
+          fill(batch, failure);
+          continue;
+        }
+      }
       final exchange = await _exchange(
         epoch,
-        ssmBuildReadAddressRequest(addresses),
+        ssmBuildReadRequest(batch.parameters),
       );
+      // Whatever came back belongs to this run only if the run is still the
+      // current one and the connection it was sent on is still the live one.
+      // The response's own stamps cannot show the second: they name the
+      // generation the request was made under.
       if (!_isCurrent(epoch)) return;
+      if (link.connectionGeneration != _generation) {
+        _stop(SsmStopReason.retired);
+        return;
+      }
+      // A request the link held back never left, so no answer to it is late.
+      if (exchange.kind != _ExchangeKind.answered &&
+          exchange.kind != _ExchangeKind.refused &&
+          link is SsmLateAnswerBarrier) {
+        _barrierOwed = true;
+      }
       switch (exchange.kind) {
         case _ExchangeKind.retired:
           _stop(SsmStopReason.retired);
           return;
+        case _ExchangeKind.refused:
+          heldBack = exchange.retryAfter;
+          fill(batch, SsmValueStatus.stale);
         case _ExchangeKind.timeout:
           _countError(SsmErrorKind.timeout);
           failure = SsmValueStatus.noAnswer;
@@ -678,7 +883,7 @@ class SsmLogger {
         case _ExchangeKind.answered:
           final decoded = ssmDecodeReadAddressResponse(
             exchange.bytes,
-            addresses.length,
+            batch.addressCount,
           );
           switch (decoded) {
             case SsmReadNegative():
@@ -722,8 +927,22 @@ class SsmLogger {
     };
     final sample = SsmSample._(now, _sequence++, ordered);
 
+    // Every request was answered but not one value could be scaled: the run
+    // is producing nothing usable, so it is paced and stopped like any other
+    // failing run instead of polling at full rate.
+    final nothingUsable =
+        failure == null &&
+        heldBack == null &&
+        ordered.values.every((value) => value.status != SsmValueStatus.ok);
+    if (nothingUsable) _countError(SsmErrorKind.malformed);
+
     final Duration nextDelay;
-    if (failure == null) {
+    if (failure == null && heldBack != null) {
+      // Neither a success nor an ECU failure: no backoff, and the next cycle
+      // comes no sooner than the link asked.
+      final remaining = _remainingInterval(cycleStart, now);
+      nextDelay = heldBack > remaining ? heldBack : remaining;
+    } else if (failure == null && !nothingUsable) {
       _cyclesSucceeded++;
       _consecutiveFailures = 0;
       if (_sampleTimes.length >= ssmLoggerRateHistory) {
@@ -739,6 +958,11 @@ class SsmLogger {
       nextDelay = backoff > remaining ? backoff : remaining;
     }
 
+    if (!_isCurrent(epoch)) return;
+    if (link.connectionGeneration != _generation) {
+      _stop(SsmStopReason.retired);
+      return;
+    }
     _deliver(epoch, sample);
     if (!_isCurrent(epoch)) return;
     if (_consecutiveFailures >= budget.maxConsecutiveFailures) {
@@ -759,11 +983,15 @@ class SsmLogger {
     try {
       final result = onSample(sample);
       if (result is Future<void>) {
+        // The flag follows the consumer, not the run: it clears only when
+        // this call returns, so a restart cannot start a second delivery
+        // while this one is pending. Errors belong to the run that delivered it.
         result.then(
           (_) {
-            if (_isCurrent(epoch)) _consumerBusy = false;
+            _consumerBusy = false;
           },
           onError: (Object _) {
+            _consumerBusy = false;
             if (_isCurrent(epoch)) _stop(SsmStopReason.consumerFailed);
           },
         );
@@ -771,8 +999,31 @@ class SsmLogger {
         _consumerBusy = false;
       }
     } on Object {
-      _stop(SsmStopReason.consumerFailed);
+      _consumerBusy = false;
+      if (_isCurrent(epoch)) _stop(SsmStopReason.consumerFailed);
     }
+  }
+
+  /// Whether [init] still describes the ECU the run was resolved for: the
+  /// same id, and the selection resolving to the same entries and addresses
+  /// under its capability bits.
+  bool _describesRun(SsmEcuInit init) {
+    final run = _resolution;
+    if (run == null || init.ecuId != run.ecuId) return false;
+    final again = definition.resolve(init, _selections).available;
+    if (again.length != run.available.length) return false;
+    for (var i = 0; i < again.length; i++) {
+      final before = run.available[i];
+      final now = again[i];
+      if (now.id != before.id ||
+          now.addresses.length != before.addresses.length) {
+        return false;
+      }
+      for (var j = 0; j < now.addresses.length; j++) {
+        if (now.addresses[j] != before.addresses[j]) return false;
+      }
+    }
+    return true;
   }
 
   /// Sends one request and classifies what came back.
@@ -780,51 +1031,114 @@ class SsmLogger {
   /// The scheduler-driven watchdog bounds the wait even if the link never
   /// completes. A request abandoned that way stays counted in
   /// [_outstandingSends] until the link lets go of it.
+  ///
+  /// A link that holds the request back without sending it
+  /// ([DiagnosticRetryLater]) is waited out once, if that leaves time within
+  /// [SsmLoggerBudget.requestTimeout], and the request is then handed to the
+  /// link again as a new request, which the link admits afresh. Held back
+  /// again, or for longer, it is [_ExchangeKind.refused].
   Future<_Exchange> _exchange(int epoch, ApplicationPdu pdu) {
     final completer = Completer<_Exchange>();
     final cancellation = DiagnosticCancellationTokenSource();
     _activeCancellation = cancellation;
-    final id = DiagnosticRequestId(
-      'ssm-${identityHashCode(this)}-${_requestCounter++}',
-    );
-    final sentAt = clock();
+    final startedAt = clock();
+    // Set while waiting out a hold-back, when nothing is in flight.
+    Duration? heldBack;
     final watchdog = scheduler.schedule(budget.requestTimeout, () {
       if (completer.isCompleted) return;
       cancellation.cancel();
-      completer.complete(const _Exchange(_ExchangeKind.timeout));
+      final waiting = heldBack;
+      completer.complete(
+        waiting != null
+            ? _Exchange.refused(waiting)
+            : const _Exchange(_ExchangeKind.timeout),
+      );
     });
-    final request = DiagnosticRequest(
-      id: id,
-      pdu: pdu,
-      target: target,
-      requiredCapabilities: _requiredCapabilities,
-      connectionGeneration: _generation,
-      responseTimeout: budget.requestTimeout,
-      cancellation: cancellation.token,
-      ownership: ownership,
-    );
-    _outstandingSends++;
-    Future<DiagnosticResponse>.sync(() => link.send(request)).then(
-      (response) {
-        _sendReturned();
-        if (completer.isCompleted) return;
-        watchdog.cancel();
-        final exchange = _classify(response, id);
-        if (exchange.kind == _ExchangeKind.answered && _isCurrent(epoch)) {
-          if (_latencies.length >= ssmLoggerLatencyHistory) {
-            _latencies.removeAt(0);
+    bool current() =>
+        _isCurrent(epoch) && link.connectionGeneration == _generation;
+    int left() => budget.requestTimeout.inMicroseconds - (clock() - startedAt);
+
+    void attempt({required bool retried}) {
+      final id = DiagnosticRequestId(
+        'ssm-${identityHashCode(this)}-${_requestCounter++}',
+      );
+      final sentAt = clock();
+      final request = DiagnosticRequest(
+        id: id,
+        pdu: pdu,
+        target: target,
+        requiredCapabilities: _requiredCapabilities,
+        connectionGeneration: _generation,
+        responseTimeout: retried
+            ? Duration(microseconds: left())
+            : budget.requestTimeout,
+        cancellation: cancellation.token,
+        ownership: ownership,
+      );
+      _outstandingSends++;
+      Future<DiagnosticResponse>.sync(() => link.send(request)).then(
+        (response) {
+          _sendReturned();
+          if (completer.isCompleted) return;
+          watchdog.cancel();
+          if (!current()) {
+            completer.complete(const _Exchange(_ExchangeKind.retired));
+            return;
           }
-          _latencies.add(clock() - sentAt);
-        }
-        completer.complete(exchange);
-      },
-      onError: (Object error) {
-        _sendReturned();
-        if (completer.isCompleted) return;
-        watchdog.cancel();
-        completer.complete(_classifyError(error));
-      },
-    );
+          final exchange = _classify(response, id);
+          if (exchange.kind == _ExchangeKind.answered && _isCurrent(epoch)) {
+            if (_latencies.length >= ssmLoggerLatencyHistory) {
+              _latencies.removeAt(0);
+            }
+            _latencies.add(clock() - sentAt);
+          }
+          completer.complete(exchange);
+        },
+        onError: (Object error) {
+          _sendReturned();
+          if (completer.isCompleted) return;
+          if (!current()) {
+            watchdog.cancel();
+            completer.complete(const _Exchange(_ExchangeKind.retired));
+            return;
+          }
+          // Nothing was sent: not an ECU failure, so it is handled before
+          // the failure mapping.
+          if (error is DiagnosticRetryLater) {
+            final retryAfter = error.retryAfter;
+            if (retried || retryAfter.inMicroseconds >= left()) {
+              watchdog.cancel();
+              completer.complete(_Exchange.refused(retryAfter));
+              return;
+            }
+            heldBack = retryAfter;
+            void resume() {
+              if (completer.isCompleted) return;
+              heldBack = null;
+              if (!current()) {
+                watchdog.cancel();
+                completer.complete(const _Exchange(_ExchangeKind.retired));
+              } else if (left() <= 0) {
+                watchdog.cancel();
+                completer.complete(_Exchange.refused(retryAfter));
+              } else {
+                attempt(retried: true);
+              }
+            }
+
+            error.untilRetry().then(
+              (_) => resume(),
+              onError: (Object _) => resume(),
+            );
+            return;
+          }
+          watchdog.cancel();
+          completer.complete(_classifyError(error));
+        },
+      );
+    }
+
+    attempt(retried: false);
     return completer.future;
   }
 
@@ -864,7 +1178,7 @@ class SsmLogger {
         response.provenance.connectionGeneration != _generation) {
       return const _Exchange(_ExchangeKind.retired);
     }
-    if (response.requestId != id) {
+    if (response.requestId != id || response.provenance.target != target) {
       return const _Exchange(_ExchangeKind.noAnswer);
     }
     switch (response.status) {

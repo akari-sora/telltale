@@ -1,7 +1,9 @@
 /// Subaru SSM application-layer codec for ISO-TP on CAN, read-only subset.
 ///
-/// Only two requests can be built here: ECU init (`AA`) and address read
-/// (`A8`). There is deliberately no generic `(sid, payload)` builder, so the
+/// Only two requests exist in this module: ECU init (`AA`), built here, and
+/// address read (`A8`), built in `logger_definition.dart` from resolved
+/// definition entries only; no public function turns a caller's address into
+/// a request. There is deliberately no generic `(sid, payload)` builder, so the
 /// SSM write services (`B0` write memory, `B8` write address, and the
 /// reset-by-write of address 0x000060 that RomRaider performs with `B8`)
 /// cannot be constructed through this library, and their positive responses
@@ -57,6 +59,11 @@ const int ssmIsoTpMaxPayloadBytes = 4095;
 /// sources; callers lower this through their acquisition budget.
 const int ssmMaxAddressesPerReadRequest = 1364;
 
+/// Optional link capability used when packing selected parameters.
+abstract interface class SsmReadCapacity {
+  int get maxSsmAddressesPerRequest;
+}
+
 /// Largest 24-bit SSM address.
 const int ssmMaxAddress = 0xFFFFFF;
 
@@ -74,7 +81,12 @@ class SsmRequestException implements Exception {
   String toString() => 'SsmRequestException(${reason.name})';
 }
 
-enum SsmRequestRejection { noAddresses, tooManyAddresses, addressOutOfRange }
+enum SsmRequestRejection {
+  noAddresses,
+  tooManyAddresses,
+  addressOutOfRange,
+  mixedResolutions,
+}
 
 /// Why a response was refused.
 enum SsmMalformedReason {
@@ -89,35 +101,8 @@ enum SsmMalformedReason {
 ApplicationPdu ssmBuildEcuInitRequest() =>
     ApplicationPdu(const [ssmEcuInitRequestSid]);
 
-/// `A8 00 <addr1> ... <addrN>`, each address three bytes big-endian.
-///
-/// Repeating an address is allowed: RomRaider only drops identical queries
-/// (SSMLoggerProtocol.java lines 123-131, equality by full address string in
-/// EcuQueryImpl.java lines 64-66), so two parameters that overlap in part still
-/// put the same address on the wire twice, and the ECU answers one byte per
-/// requested address either way.
-ApplicationPdu ssmBuildReadAddressRequest(List<int> addresses) {
-  if (addresses.isEmpty) {
-    throw const SsmRequestException(SsmRequestRejection.noAddresses);
-  }
-  if (addresses.length > ssmMaxAddressesPerReadRequest) {
-    throw const SsmRequestException(SsmRequestRejection.tooManyAddresses);
-  }
-  final bytes = <int>[ssmReadAddressRequestSid, ssmReadOncePadding];
-  for (final address in addresses) {
-    if (address < 0 || address > ssmMaxAddress) {
-      throw const SsmRequestException(SsmRequestRejection.addressOutOfRange);
-    }
-    bytes
-      ..add((address >> 16) & 0xFF)
-      ..add((address >> 8) & 0xFF)
-      ..add(address & 0xFF);
-  }
-  return ApplicationPdu(bytes);
-}
-
 /// Decoded ECU init answer.
-class SsmEcuInit {
+final class SsmEcuInit {
   SsmEcuInit._(List<int> data) : data = List.unmodifiable(data);
 
   /// Every byte after `EA`. Capability indexes in a logger definition
