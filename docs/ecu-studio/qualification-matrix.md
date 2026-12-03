@@ -115,7 +115,7 @@ DEV-1 used a Galaxy S21+ (SM-G9960), Android 15 / API 35, Flutter 3.47.0 and deb
 | R2 tree A | Source `edfb90ae67c8`. r2a `4ea78995` (s1), r2d `29a2c946` (s3), r2e `8c119ff3` (s4/s6). | Consent/identity, logger export and the targeted P1 retest passed. Force-stop during erase recovered in the model. Home and screen-off let it continue despite the phase runner reporting PASS. |
 | R2 tree B | Source `000de1f84e81`. r2g `423da291` (s4/s5/s6), r2h `7b1601fb` (s1/s3). | s1 29/29, s3 31/31, s4 25/25, s5 19/19 plus 17 host checks. P4 remained in s6. These APKs included ROM save round 2 and predate the r13b fixes. |
 | R2b counted run | Source `39b86fa8fb55`, b3 `8ac6ab62`. b1/b2 stopped in the test setup between pauses. | The three pauses passed 25 checks. After a pause and relaunch 9/10 passed. The failed expectation asked for a recipe for `programmingInProgress`, which the model deliberately lacks. Archive worked. A separate force-stop during writing gave unknown outcome and passed all 10 recovery checks. |
-| R3 committed code | Commit `e2030ab5`: `lib/` tree `49f09ec2` and `android/` tree `ecda1b2d`, identical to `aa57361c`; `lib/` file hash `09589fc8c099`. r3a `b32cae57` (fresh install), r3c `f56cf86c`, r3e `67debbd9`. These builds differ only in the device test file. | s1 passed 29 checks, s3 31 and s4 19, including the 5 s window. s5 copied into a new document on all three builds. In V1 the app refused an existing non-empty document; see N-141-3. s6 passed 9, 10 and 10 checks, and s7 passed Demo and Wi-Fi ELM with Studio on. First attempts that failed through the test's own driving or Android's background Wi-Fi cut were rerun. |
+| R3 committed code | Commit `e2030ab5` (`f6a392aa` after the history rewrite in [Software evidence](#software-evidence)): `lib/` tree `49f09ec2` and `android/` tree `ecda1b2d`, identical to `aa57361c`; `lib/` file hash `09589fc8c099`. r3a `b32cae57` (fresh install), r3c `f56cf86c`, r3e `67debbd9`. These builds differ only in the device test file. | s1 passed 29 checks, s3 31 and s4 19, including the 5 s window. s5 copied into a new document on all three builds. In V1 the app refused an existing non-empty document; see N-141-3. s6 passed 9, 10 and 10 checks, and s7 passed Demo and Wi-Fi ELM with Studio on. First attempts that failed through the test's own driving or Android's background Wi-Fi cut were rerun. |
 
 The device entry point is [the rig integration test](../../integration_test/ecu_studio_device_test.dart). R1–R2b hashes identify software snapshots. R3 ran the `lib/` and `android/` trees that this branch ends with; no build of it was released.
 
@@ -235,8 +235,21 @@ adapter, an ECU or a car, and it is not Android device acceptance.
   --rerun-tasks`, 10 runs, 10 passed. Each run executed 200 tests in 18
   classes with 0 failures, including `OpenPortIoOwnerTest`, which had failed
   once in an earlier run that day.
-- **Later commits** change only documentation. The merge request gives the
-  gate result for the final commit.
+- **Linux runner:** the merge-request pipeline (GitLab, Linux container) on
+  the next commit failed three logger export tests. Their file saver followed
+  the operating system of the machine running the tests, and Linux refuses
+  Save a copy by design. The test harness now pins the saver to the
+  file_picker path those tests exercise; the app did not change. On macOS,
+  pinning the harness to Linux reproduces the same three failures.
+- **History rewrite:** after these runs, the branch history was rewritten
+  from the commit that added the device tools onwards, to remove one
+  developer's machine names and paths from those tools' defaults. No code
+  changed. The runs above name the commits as they were then: `aa57361c` is
+  now `205692b3923aeac14443e303d1c81f59935bea9c`, and `e2030ab5` is now
+  `f6a392aa2b9b83be0febdcd7ca465fa80dd060ed`. The `lib/` tree (`49f09ec2`)
+  and the `android/` tree (`ecda1b2d`) are unchanged.
+- **Later commits** change only documentation and tests. The merge request
+  gives the gate result for the final commit.
 - **Not covered by the gate:** the OpenPort harness, the protocol oracle,
   the RomRaider oracle and the guard mutation suite (rows S-137-8, S-137-9,
   S-141-4, S-146-2 above record their own runs), and every row that needs
