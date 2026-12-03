@@ -27,6 +27,11 @@ import 'ui/wear/wear_shell.dart';
 import 'ui/screens/connect/connect_screen.dart';
 import 'ui/screens/dashboard/dashboard_screen.dart';
 import 'ui/screens/dtc/dtc_screen.dart';
+import 'ui/screens/ecu_studio/ecu_studio_routes.dart';
+import 'ui/screens/ecu_studio/ecu_studio_screen.dart';
+import 'ui/screens/ecu_studio/logger/ecu_studio_logger_screen.dart';
+import 'ui/screens/ecu_studio/rom/ecu_studio_rom_screen.dart';
+import 'ui/screens/ecu_studio/simulator/ecu_studio_simulator_screen.dart';
 import 'ui/screens/hud/hud_screen.dart';
 import 'ui/screens/performance/performance_screen.dart';
 import 'ui/screens/pids/powertrain_battery_catalog_screen.dart';
@@ -417,6 +422,29 @@ final _router = GoRouter(
       path: PowertrainBatteryCatalogScreen.path,
       parentNavigatorKey: _rootKey,
       builder: (context, state) => const PowertrainBatteryCatalogScreen(),
+    ),
+    GoRoute(
+      path: EcuStudioRoutes.hub,
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const EcuStudioScreen(),
+    ),
+    GoRoute(
+      path: EcuStudioRoutes.rom,
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          const EcuStudioScreen(tool: EcuStudioRomScreen()),
+    ),
+    GoRoute(
+      path: EcuStudioRoutes.logger,
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          const EcuStudioScreen(tool: EcuStudioLoggerScreen()),
+    ),
+    GoRoute(
+      path: EcuStudioRoutes.simulator,
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          const EcuStudioScreen(tool: EcuStudioSimulatorScreen()),
     ),
     GoRoute(
       path: ServiceRecipesScreen.path,

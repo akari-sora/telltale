@@ -19,6 +19,7 @@ certifications of an adapter, diagnosis, repair, vehicle, or safety outcome.
   labelled unverified, the Mode 21 one-shot laboratory, source and
   installability labels, consent gates, provenance, and physical-validation
   boundaries.
+- [ECU Studio user guide](ecu-studio/user-guide.md) and [繁體中文](ecu-studio/user-guide.zh-TW.md) — Android read-only identity and logging, mobile and desktop ROM exports, file retention, and how to resume observation or archive an interrupted simulated run. A Galaxy S21+ exercised simulated data. The physical OpenPort, ECU and vehicle paths await qualification.
 - [Privacy policy](../PRIVACY.md) — local data, permissions, diagnostic exports,
   and the user-controlled sharing boundary.
 - [Changelog](../CHANGELOG.md) — user-visible changes and version history.
@@ -34,6 +35,14 @@ certifications of an adapter, diagnosis, repair, vehicle, or safety outcome.
   device, transport, and platform observations.
 - [Review log](verification/review-log.md) — consolidated review findings and
   remediation status.
+- [ECU Studio decision record](architecture/ecu-studio-decision.md),
+  [source ledger](ecu-studio/source-ledger.md) and
+  [qualification matrix](ecu-studio/qualification-matrix.md) — the OpenPort
+  2.0 fault model, sources and licences, software oracles and independent review verdicts, S21+ rig build results, and the outstanding bench and vehicle checks.
+- [ECU profile qualification checklist](ecu-studio/profile-qualification-checklist.md)
+  — evidence and approvals for one exact ECU tuple, including which operations
+  require a profile grant and when generic reads or bounded logging remain available
+  on an unknown ECU. Each step names its matrix rows.
 - [Protocol deviations](protocol-deviations.zh-TW.md) — standards research and
   implementation decisions that affect hardware behaviour (Traditional Chinese).
 - [Vehicle data sources](vehicle-data-sources.md) — official offline snapshots,

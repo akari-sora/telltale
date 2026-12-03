@@ -94,6 +94,9 @@ class MainActivity : FlutterActivity() {
             renderer = RendererProcessRuntime.label(),
             rendererReason = RendererProcessRuntime.reason(),
         )
+        // ECU Studio "save a copy": needs the activity for the create-document
+        // screen. A second add on a reused engine is ignored by the registry.
+        flutterEngine.plugins.add(DocumentCopyChannel())
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

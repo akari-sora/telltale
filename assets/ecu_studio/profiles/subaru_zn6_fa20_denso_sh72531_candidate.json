@@ -1,0 +1,238 @@
+{
+  "profile_id": "subaru_zn6_fa20_denso_sh72531_candidate",
+  "schema_version": 1,
+  "revision": 1,
+  "display": {
+    "label_key": "ecu_studio.profile.subaru_zn6_fa20_denso_sh72531_candidate",
+    "family_label_key": "ecu_studio.family.subaru_zn6_fa20_denso"
+  },
+  "family": "subaru_zn6_fa20_denso",
+  "hardware": {
+    "mcu": "SH72531",
+    "part_numbers": []
+  },
+  "rom_geometry": {
+    "total_size": 1310720,
+    "regions": [
+      {
+        "interval": {
+          "start": 0,
+          "length": 32768
+        },
+        "kind": "unreadable_over_obd"
+      },
+      {
+        "interval": {
+          "start": 32768,
+          "length": 1277696
+        },
+        "kind": "calibration_and_code"
+      },
+      {
+        "interval": {
+          "start": 1310464,
+          "length": 256
+        },
+        "kind": "protected"
+      }
+    ]
+  },
+  "addressing": {
+    "bus": "can_11bit_500k",
+    "request_id": "7E0",
+    "response_id": "7E8"
+  },
+  "applicability": {
+    "markets": [],
+    "model_years": [],
+    "transmissions": []
+  },
+  "calibration_ids": [],
+  "operations": {
+    "generic_obd_read": {
+      "qualification": "needsBench",
+      "evidence": [
+        {
+          "claim": "first_generation_fa20_denso_sh72531_family",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        },
+        {
+          "claim": "engine_ecu_request_7e0_response_7e8",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "modules/ecu/flash_ecu_subaru_denso_sh72531_can.cpp"
+        },
+        {
+          "claim": "mode_09_identity_expected_on_this_family",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        }
+      ]
+    },
+    "enhanced_logging": {
+      "qualification": "needsBench",
+      "evidence": [
+        {
+          "claim": "first_generation_fa20_denso_sh72531_family",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        },
+        {
+          "claim": "engine_ecu_request_7e0_response_7e8",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "modules/ecu/flash_ecu_subaru_denso_sh72531_can.cpp"
+        },
+        {
+          "claim": "enhanced_logging_protocol_candidate",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        }
+      ]
+    },
+    "rom_backup": {
+      "qualification": "needsSource",
+      "evidence": [
+        {
+          "claim": "total_size_1310720_bytes",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "flash_blocks_follow_fblocks_sh72531",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "first_32_kib_unreadable_over_obd",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        },
+        {
+          "claim": "last_256_bytes_kind_not_established",
+          "status": "unverified",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        }
+      ]
+    },
+    "offline_edit": {
+      "qualification": "needsSource",
+      "evidence": [
+        {
+          "claim": "total_size_1310720_bytes",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "flash_blocks_follow_fblocks_sh72531",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "first_32_kib_unreadable_over_obd",
+          "status": "unverified",
+          "source_url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+          "source_revision": "issue-description-2026-12-02",
+          "source_path": "research-findings"
+        },
+        {
+          "claim": "last_256_bytes_kind_not_established",
+          "status": "unverified",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        }
+      ]
+    },
+    "bench_program": {
+      "qualification": "needsSource",
+      "evidence": [
+        {
+          "claim": "total_size_1310720_bytes",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "flash_blocks_follow_fblocks_sh72531",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "last_256_bytes_kind_not_established",
+          "status": "unverified",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        }
+      ]
+    },
+    "live_program": {
+      "qualification": "needsSource",
+      "evidence": [
+        {
+          "claim": "total_size_1310720_bytes",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "flash_blocks_follow_fblocks_sh72531",
+          "status": "inferred",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        },
+        {
+          "claim": "last_256_bytes_kind_not_established",
+          "status": "unverified",
+          "source_url": "https://github.com/miikasyvanen/FastECU",
+          "source_revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+          "source_path": "kernelmemorymodels.h"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "url": "https://github.com/miikasyvanen/FastECU",
+      "revision": "7361fafc6583ed0772b2c8e5b3a10bcbad09d590",
+      "licence": "GPL-3.0"
+    },
+    {
+      "url": "https://gitlab.com/aa22396584/telltale/-/issues/135",
+      "revision": "issue-description-2026-12-02",
+      "licence": "project-internal-research-note"
+    }
+  ],
+  "supersedes": null,
+  "is_revoked": false,
+  "canonical_hash": "f809e97f27011c881c69fb30d3fce9b26160759faafc4fb6e52f4b9b76382b87"
+}

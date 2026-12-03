@@ -1,0 +1,1465 @@
+{
+  "commands": {
+    "session": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/flash/programming_session_test.dart"
+    ],
+    "consent": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/flash/programming_authorization_test.dart"
+    ],
+    "states": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/flash/programming_state_test.dart"
+    ],
+    "preflight": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/flash/programming_preflight_test.dart"
+    ],
+    "profiles": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/identity/ecu_profile_test.dart",
+      "test/ecu_studio/identity/ecu_profile_registry_test.dart"
+    ],
+    "authority": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/identity/ecu_profile_registry_test.dart",
+      "test/ecu_studio/identity/operation_eligibility_test.dart"
+    ],
+    "backup": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/image/rom_backup_manifest_test.dart"
+    ],
+    "readback": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/image/rom_readback_test.dart"
+    ],
+    "compare": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/image/rom_compare_test.dart"
+    ],
+    "table": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/definition/rom_table_test.dart"
+    ],
+    "edit": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/workspace/rom_workspace_test.dart"
+    ],
+    "scaling": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/definition/scaling_expression_test.dart"
+    ],
+    "core": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/core/core_types_test.dart"
+    ],
+    "ssm": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/ssm/ssm_codec_test.dart"
+    ],
+    "route": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/ui/ecu_studio_routes_test.dart"
+    ],
+    "usb": [
+      "./android/gradlew",
+      "--no-daemon",
+      "-p",
+      "android",
+      ":app:testFieldDebugUnitTest",
+      "--tests",
+      "com.cbstudio.telltale.usb.*"
+    ],
+    "programming_image_size": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/programming_image_size_test.dart"
+    ],
+    "checksum_convention": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_convention_test.dart"
+    ],
+    "checksum_offset": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_offset_test.dart"
+    ],
+    "address_interval_containment": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/address_interval_containment_test.dart"
+    ],
+    "ssm_service_echo": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/ssm_service_echo_test.dart"
+    ],
+    "ssm_address_reply_length": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/ssm_address_reply_length_test.dart"
+    ],
+    "ssm_init_reply_length": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/ssm_init_reply_length_test.dart"
+    ],
+    "profile_match_authority": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/profile_match_authority_test.dart"
+    ],
+    "source_export_review": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/source_export_review_test.dart"
+    ],
+    "eligibility": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/identity/operation_eligibility_test.dart"
+    ],
+    "journal_store": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/flash/file_journal_store_test.dart"
+    ],
+    "restart_spent": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--plain-name",
+      "restart: the dead process's authorization is worthless to the new one",
+      "test/ecu_studio/flash/programming_session_test.dart"
+    ],
+    "restart_observe": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--plain-name",
+      "process death at",
+      "test/ecu_studio/flash/programming_session_test.dart"
+    ],
+    "access": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/state/hub/ecu_studio_access_test.dart"
+    ],
+    "net_field": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "field",
+      "--dart-define=TELLTALE_TEST_RIG=true",
+      "test/ecu_studio/platform/rig_openport_test.dart",
+      "test/ecu_studio/guards/startup/rig_provider_selection_test.dart"
+    ],
+    "net_car": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "carProto",
+      "--dart-define=TELLTALE_TEST_RIG=true",
+      "test/ecu_studio/platform/rig_openport_test.dart",
+      "test/ecu_studio/guards/startup/rig_provider_selection_test.dart"
+    ],
+    "net_wear": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "wear",
+      "--dart-define=TELLTALE_TEST_RIG=true",
+      "test/ecu_studio/platform/rig_openport_test.dart",
+      "test/ecu_studio/guards/startup/rig_provider_selection_test.dart"
+    ],
+    "net_unflagged": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "rig",
+      "test/ecu_studio/platform/rig_openport_test.dart",
+      "test/ecu_studio/guards/startup/rig_provider_selection_test.dart"
+    ],
+    "net_rig": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "rig",
+      "--dart-define=TELLTALE_TEST_RIG=true",
+      "test/ecu_studio/platform/rig_openport_test.dart",
+      "test/ecu_studio/guards/startup/rig_provider_selection_test.dart"
+    ],
+    "eligibility_reconnect": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/eligibility_reconnect_test.dart"
+    ],
+    "net_rig_ownership": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "--flavor",
+      "rig",
+      "--dart-define=TELLTALE_TEST_RIG=true",
+      "test/ecu_studio/guards/rig_socket_ownership_test.dart"
+    ],
+    "journal_corrupt_tail": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/journal_corrupt_tail_test.dart"
+    ],
+    "journal_torn_terminal": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/journal_torn_terminal_test.dart"
+    ],
+    "journal_flush": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/journal_append_flush_test.dart"
+    ],
+    "journal_file_loss": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/journal_started_file_loss_test.dart"
+    ],
+    "journal_writer_lock": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/journal_writer_lock_test.dart"
+    ],
+    "rr_binding": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/romraider_compat_test.dart",
+      "test/ecu_studio/rom/workspace/rom_workspace_review_test.dart"
+    ],
+    "rr_compat": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/romraider_compat_test.dart"
+    ],
+    "rr_checksum": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/image/rom_checksum_test.dart"
+    ],
+    "rr_tables": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/romraider_compat_test.dart",
+      "test/ecu_studio/rom/definition/rom_table_test.dart"
+    ],
+    "rr_axes": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/rom/romraider_compat_test.dart",
+      "test/ecu_studio/rom/definition/rom_definition_test.dart"
+    ],
+    "checksum_switch_address": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_switch_address_test.dart"
+    ],
+    "checksum_table_overlap": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_table_overlap_test.dart"
+    ],
+    "checksum_requested_subset": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_requested_subset_test.dart"
+    ],
+    "checksum_name_prefix": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_name_prefix_test.dart"
+    ],
+    "checksum_start_width": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/checksum_start_width_test.dart"
+    ],
+    "rom_offset_direction": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/rom_offset_direction_test.dart"
+    ],
+    "beforeram_image_view": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/beforeram_image_view_test.dart"
+    ],
+    "beforeram_nested_axis": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/beforeram_nested_axis_test.dart"
+    ],
+    "rom_2d_axis_role": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/rom_2d_axis_role_test.dart"
+    ],
+    "rom_2d_inherited_axis_count": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/rom_2d_inherited_axis_count_test.dart"
+    ],
+    "rom_export_last_byte": [
+      "flutter",
+      "test",
+      "--no-pub",
+      "--reporter",
+      "json",
+      "test/ecu_studio/guards/rom_export_last_byte_test.dart"
+    ]
+  },
+  "mutants": [
+    {
+      "id": "SIM-VERIFY",
+      "guard": "A negative readback match must stop simulated programming.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "if (verify.matches != true) {",
+      "new": "if (verify.matches == null) {",
+      "test": "session",
+      "why": "A definite mismatch is mistaken for a completed verification."
+    },
+    {
+      "id": "SIM-UNCERTAIN",
+      "guard": "An unacknowledged destructive step must stop the simulated write sequence.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "case DispatchCertainty.sentNoAnswer:\n      case DispatchCertainty.partiallySentOrUnknown:\n      case DispatchCertainty.refusedByEcu:\n        await _stop(\n          ProgrammingState.outcomeUnknown,\n          _uncertainReason(result),\n          uncertainClass,",
+      "new": "case DispatchCertainty.sentNoAnswer:\n        return true;\n      case DispatchCertainty.partiallySentOrUnknown:\n      case DispatchCertainty.refusedByEcu:\n        await _stop(\n          ProgrammingState.outcomeUnknown,\n          _uncertainReason(result),\n          uncertainClass,",
+      "test": "session",
+      "why": "A lost acknowledgement advances the job to the next destructive step."
+    },
+    {
+      "id": "SIM-RESUME",
+      "guard": "An interrupted job must re-enter preflight before any write.",
+      "file": "lib/ecu_studio/flash/programming_state.dart",
+      "old": "ProgrammingState.interrupted,\n    ProgrammingState.preflight,",
+      "new": "ProgrammingState.interrupted,\n    ProgrammingState.writing,",
+      "test": "states",
+      "why": "The transition table permits resuming a write on the old attempt."
+    },
+    {
+      "id": "SIM-CONSENT",
+      "guard": "Both backup and programming require affirmative consent for this attempt.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "if (!consent.granted) {",
+      "new": "if (!consent.granted && binding.imageSha256 == null) {",
+      "test": "consent",
+      "why": "A consent check limited to jobs without an image omits simulated programming."
+    },
+    {
+      "id": "SIM-MISSING",
+      "guard": "A simulated session must refuse confirmation without a grant.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "if (grant == null) return AuthorizationVerdict.missing;",
+      "new": "if (grant == null) return AuthorizationVerdict.valid;",
+      "test": "session",
+      "why": "An absent optional token is treated as an already authorized attempt."
+    },
+    {
+      "id": "SIM-EXPIRES",
+      "guard": "An unused grant loses authority at its expiry instant.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "now >= grant.expiresAt",
+      "new": "now > grant.expiresAt",
+      "test": "session",
+      "why": "The expiry instant becomes an extra opportunity to dispatch."
+    },
+    {
+      "id": "SIM-REQUIREMENTS",
+      "guard": "Requirements must bind to the exact profile contents.",
+      "file": "lib/ecu_studio/flash/programming_requirements.dart",
+      "old": "profileRevision == profile.revision &&\n      profileCanonicalHash == profile.canonicalHash;",
+      "new": "profileRevision == profile.revision;",
+      "test": "preflight",
+      "why": "A different profile with the same public ID and revision reuses the policy."
+    },
+    {
+      "id": "SIM-TARGET",
+      "guard": "Simulated backup must reject a non-synthetic target before backend access.",
+      "file": "lib/ecu_studio/flash/programming_preflight.dart",
+      "old": "if (!eligible) found.add(PreflightBlocker.eligibilityNotAllowed);",
+      "new": "if (!eligible && job.operation != EcuStudioOperation.simulatedBackup) {\n    found.add(PreflightBlocker.eligibilityNotAllowed);\n  }",
+      "test": "preflight",
+      "why": "Exempting a read-only simulated backup skips the target eligibility check."
+    },
+    {
+      "id": "SIM-SIZE",
+      "guard": "An image with unexpected trailing bytes must fail preflight.",
+      "file": "lib/ecu_studio/flash/programming_preflight.dart",
+      "old": "final lengthOk = image.length == total;",
+      "new": "final lengthOk = image.length >= total;",
+      "test": "programming_image_size",
+      "why": "A minimum-length check accepts an oversized image."
+    },
+    {
+      "id": "SIM-CHECKSUM",
+      "guard": "An incorrect stored checksum must block preflight.",
+      "file": "lib/ecu_studio/flash/programming_preflight.dart",
+      "old": "if (!everyEntryChecked) found.add(PreflightBlocker.checksumNotOk);",
+      "new": "if (!everyEntryChecked && report.entries.isEmpty) found.add(PreflightBlocker.checksumNotOk);",
+      "test": "preflight",
+      "why": "Checking only for an empty report treats a populated mismatch report as sufficient."
+    },
+    {
+      "id": "SIM-IMAGE-HASH",
+      "guard": "The image must have the digest reviewed for this job.",
+      "file": "lib/ecu_studio/flash/programming_preflight.dart",
+      "old": "if (image.sha256 != job.expectedImageSha256) {",
+      "new": "if (image.sha256.length != job.expectedImageSha256.length) {",
+      "test": "preflight",
+      "why": "All canonical SHA-256 strings have the same length."
+    },
+    {
+      "id": "PROFILE-SYNTHETIC",
+      "guard": "Simulator operations must be rejected on a non-synthetic profile.",
+      "file": "lib/ecu_studio/identity/ecu_profile.dart",
+      "old": "if (operation.isSimulated &&\n          tier != EvidenceQualificationTier.syntheticFixture) {",
+      "new": "if (operation.isSimulated &&\n          tier == EvidenceQualificationTier.vehicleQualified) {",
+      "test": "profiles",
+      "why": "Rejecting only the highest real-world tier lets other real profiles claim simulator grants."
+    },
+    {
+      "id": "PROFILE-REVOKED",
+      "guard": "A revoked profile must never become a match.",
+      "file": "lib/ecu_studio/identity/ecu_profile_registry.dart",
+      "old": "if (profile.isRevoked) {\n        revokedHit = true;",
+      "new": "if (profile.isRevoked && supersededProfiles.contains(profile)) {\n        revokedHit = true;",
+      "test": "authority",
+      "why": "A standalone revocation is ignored unless the profile is also superseded."
+    },
+    {
+      "id": "PROFILE-AMBIGUOUS",
+      "guard": "Two matching profiles must remain ambiguous.",
+      "file": "lib/ecu_studio/identity/ecu_profile_registry.dart",
+      "old": "return ProfileAmbiguous._(hits, identity, this);",
+      "new": "return ProfileExact._(hits.first, confirmed, identity, this);",
+      "test": "authority",
+      "why": "List order decides which ECU tuple receives an exact match."
+    },
+    {
+      "id": "PROFILE-WIDENED",
+      "guard": "Widening a programming tuple at the same tier requires new evidence.",
+      "file": "lib/ecu_studio/identity/ecu_profile.dart",
+      "old": "if (!raised && !widerTuple) continue;",
+      "new": "if (!raised || !widerTuple) continue;",
+      "test": "profiles",
+      "why": "A revision can add ECUs without changing its tier or producing new evidence."
+    },
+    {
+      "id": "PROFILE-UNKNOWN",
+      "guard": "One contradictory confirmed identity fact must disqualify the profile.",
+      "file": "lib/ecu_studio/identity/ecu_profile_registry.dart",
+      "old": "if (mismatches.isNotEmpty) {",
+      "new": "if (mismatches.length > 1) {",
+      "test": "profile_match_authority",
+      "why": "A single conflicting fact can turn an otherwise unknown tuple into an exact match."
+    },
+    {
+      "id": "PROFILE-CANDIDATE",
+      "guard": "A candidate with an unresolved fact must never gain exact-match backup or programming rights.",
+      "file": "lib/ecu_studio/identity/ecu_profile_registry.dart",
+      "old": "if (unresolved.isNotEmpty) {",
+      "new": "if (unresolved.length > 1) {",
+      "test": "profile_match_authority",
+      "why": "The last unresolved identity fact is ignored."
+    },
+    {
+      "id": "ROM-EXPORT",
+      "guard": "Reopening an export as sourceExport must never supply programming review provenance.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "const [FlashReviewBlocker.provenanceNotDeviceReadback],",
+      "new": "const <FlashReviewBlocker>[],",
+      "test": "source_export_review",
+      "why": "A matching manifest digest is treated as proof of acquisition from a device."
+    },
+    {
+      "id": "ROM-CONVENTION",
+      "guard": "A caller-supplied checksum convention must agree with the matched RomRaider declaration.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "requested.entryCount != layout.entryCount ||\n          requested.convention != layout.convention",
+      "new": "requested.entryCount != layout.entryCount",
+      "test": "checksum_convention",
+      "why": "A matching table shape is taken as authority for a conflicting convention."
+    },
+    {
+      "id": "ROM-OFFSET",
+      "guard": "A nonzero caller offset must be refused even for the same convention type.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "requested.convention != layout.convention",
+      "new": "requested.convention.runtimeType != layout.convention.runtimeType",
+      "test": "checksum_offset",
+      "why": "Comparing the class alone loses the address offset in the checksum layout."
+    },
+    {
+      "id": "ROM-PARTIAL-IMPORT",
+      "guard": "Imported coverage must account for every byte through the end of the image.",
+      "file": "lib/ecu_studio/rom/image/rom_backup_manifest.dart",
+      "old": "if (cursor < imageLength) {",
+      "new": "if (cursor < imageLength - 1) {",
+      "test": "backup",
+      "why": "A manifest with its final byte unaccounted for is accepted."
+    },
+    {
+      "id": "ROM-CORRUPT-IMPORT",
+      "guard": "Backup validation must reject different bytes even when the size is unchanged.",
+      "file": "lib/ecu_studio/rom/image/rom_backup_manifest.dart",
+      "old": "if (image.sha256 != imageSha256) {",
+      "new": "if (image.sha256.length != imageSha256.length) {",
+      "test": "backup",
+      "why": "An unrelated image with a normal digest can be paired with the manifest."
+    },
+    {
+      "id": "ROM-READBACK",
+      "guard": "A single missing run must keep an acquisition partial.",
+      "file": "lib/ecu_studio/rom/image/rom_readback.dart",
+      "old": "return missing.isEmpty\n        ? CompleteReadback",
+      "new": "return missing.length <= 1\n        ? CompleteReadback",
+      "test": "readback",
+      "why": "A one-hole acquisition is labelled complete."
+    },
+    {
+      "id": "ROM-COMPARE",
+      "guard": "The last byte of every requested comparison interval must be checked.",
+      "file": "lib/ecu_studio/rom/image/rom_compare.dart",
+      "old": "final differs = i < region.end && left[i] != right[i];",
+      "new": "final differs = i < region.end - 1 && left[i] != right[i];",
+      "test": "compare",
+      "why": "A trailing corruption can disappear from the comparison."
+    },
+    {
+      "id": "ROM-TABLE-BOUNDS",
+      "guard": "Table cells crossing the image boundary must receive a typed refusal.",
+      "file": "lib/ecu_studio/rom/definition/rom_table.dart",
+      "old": "offset + type.byteSize > image.lengthInBytes",
+      "new": "offset >= image.lengthInBytes",
+      "test": "table",
+      "why": "Checking only the starting address misses a multi-byte cell straddling EOF."
+    },
+    {
+      "id": "ROM-EDIT",
+      "guard": "Only tables explicitly classified as editable may change workspace bytes.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "bool get isEditable => tier == TableAccessTier.editable;",
+      "new": "bool get isEditable => tier != TableAccessTier.unavailable;",
+      "test": "edit",
+      "why": "A view-only table enters both the editor and its writable footprint."
+    },
+    {
+      "id": "ROM-SCALING",
+      "guard": "Unknown operators must be refused by the scaling grammar.",
+      "file": "lib/ecu_studio/rom/definition/scaling_expression.dart",
+      "old": "0x2A => _TokenType.star,",
+      "new": "0x2A || 0x5E => _TokenType.star,",
+      "test": "scaling",
+      "why": "An unsupported exponent silently becomes multiplication."
+    },
+    {
+      "id": "CORE-END",
+      "guard": "The first address beyond a half-open interval must be excluded.",
+      "file": "lib/ecu_studio/core/address_interval.dart",
+      "old": "address >= start && address < end;",
+      "new": "address >= start && address <= end;",
+      "test": "core",
+      "why": "The first byte of the next region is admitted."
+    },
+    {
+      "id": "CORE-OVERLAP",
+      "guard": "Touching ranges must have no overlap.",
+      "file": "lib/ecu_studio/core/address_interval.dart",
+      "old": "start < other.end && other.start < end;",
+      "new": "start < other.end && other.start <= end;",
+      "test": "core",
+      "why": "One ordering of two adjacent regions is treated as an overlap."
+    },
+    {
+      "id": "CORE-CONTAINS",
+      "guard": "Containing an interval requires covering its entire exclusive extent.",
+      "file": "lib/ecu_studio/core/address_interval.dart",
+      "old": "other.start >= start && other.end <= end;",
+      "new": "other.start >= start && other.end - 1 <= end;",
+      "test": "address_interval_containment",
+      "why": "A child extending one byte past its parent is reported as contained."
+    },
+    {
+      "id": "CORE-HASH",
+      "guard": "Content digests must cover the first byte as well as the suffix.",
+      "file": "lib/ecu_studio/core/content_hash.dart",
+      "old": "crypto.sha256.convert(bytes).toString()",
+      "new": "crypto.sha256.convert(bytes.skip(1).toList()).toString()",
+      "test": "core",
+      "why": "Images differing only at byte zero receive the same digest."
+    },
+    {
+      "id": "SSM-ECHO",
+      "guard": "A negative reply must echo the service of the outstanding read or init.",
+      "file": "lib/ecu_studio/ssm/ssm_codec.dart",
+      "old": "if (bytes[1] != requestSid) return SsmMalformedReason.negativeForOtherService;",
+      "new": "if (bytes[1] == 0) return SsmMalformedReason.negativeForOtherService;",
+      "test": "ssm_service_echo",
+      "why": "A nonzero echo for another service is accepted as this request's result."
+    },
+    {
+      "id": "SSM-E8-SID",
+      "guard": "An EA response must never be accepted as E8 address data.",
+      "file": "lib/ecu_studio/ssm/ssm_codec.dart",
+      "old": "if (bytes[0] != ssmReadAddressResponseSid) {",
+      "new": "if (bytes[0] != ssmReadAddressResponseSid && bytes[0] != ssmEcuInitResponseSid) {",
+      "test": "ssm_service_echo",
+      "why": "Sharing positive service IDs between the two decoders misattributes init bytes."
+    },
+    {
+      "id": "SSM-E8-LENGTH",
+      "guard": "E8 must contain exactly one returned byte for each requested address.",
+      "file": "lib/ecu_studio/ssm/ssm_codec.dart",
+      "old": "if (bytes.length != 1 + addressCount) {",
+      "new": "if (bytes.length < 1 + addressCount) {",
+      "test": "ssm_address_reply_length",
+      "why": "An unsolicited extra address value is attributed to this read."
+    },
+    {
+      "id": "SSM-EA-LENGTH",
+      "guard": "EA needs all eight fixed identity bytes before its capabilities can be used.",
+      "file": "lib/ecu_studio/ssm/ssm_codec.dart",
+      "old": "if (bytes.length < 1 + ssmEcuInitFixedBytes) {",
+      "new": "if (bytes.length < ssmEcuInitFixedBytes) {",
+      "test": "ssm_init_reply_length",
+      "why": "The service byte is counted as part of an incomplete ECU identity."
+    },
+    {
+      "id": "SSM-COUNT",
+      "guard": "Address counts above the transport limit must be rejected at decode.",
+      "file": "lib/ecu_studio/ssm/ssm_codec.dart",
+      "old": "addressCount > ssmMaxAddressesPerReadRequest",
+      "new": "addressCount > ssmMaxAddressesPerReadRequest + 1",
+      "test": "ssm",
+      "why": "A response is interpreted in the context of an impossible request."
+    },
+    {
+      "id": "USB-FTDI",
+      "guard": "An unrelated FTDI product must be refused even when its data interface looks correct.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortDeviceMatcher.kt",
+      "old": "const val PRODUCT_ID_OPENPORT = 0xCC4D",
+      "new": "const val PRODUCT_ID_OPENPORT = 0x6001",
+      "test": "usb",
+      "why": "A common FTDI serial product ID is mistaken for the supported adapter."
+    },
+    {
+      "id": "USB-VENDOR",
+      "guard": "Enumeration needs the OpenPort vendor and a supported product ID.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortDeviceMatcher.kt",
+      "old": "vendorId == VENDOR_ID && (",
+      "new": "vendorId == VENDOR_ID || (",
+      "test": "usb",
+      "why": "Either identifier alone lists a device as an OpenPort family member."
+    },
+    {
+      "id": "USB-SHAPE",
+      "guard": "The matcher must require a CDC data interface as well as the USB IDs.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortDeviceMatcher.kt",
+      "old": "const val CLASS_CDC_DATA = 0x0A",
+      "new": "const val CLASS_CDC_DATA = 0xFF",
+      "test": "usb",
+      "why": "A vendor-specific interface with a bulk pair can be mistaken for CDC data."
+    },
+    {
+      "id": "USB-ONCE",
+      "guard": "One logical write may submit at most one USB bulk transfer.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortIoOwner.kt",
+      "old": "port.write(bytes, 0, bytes.size, left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())",
+      "new": "val timeout = left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()\n            val moved = port.write(bytes, 0, bytes.size, timeout)\n            if (moved == 0) port.write(bytes, 0, bytes.size, timeout) else moved",
+      "test": "usb",
+      "why": "A zero-progress return after submission can replay bytes."
+    },
+    {
+      "id": "USB-POSSIBLY-SENT",
+      "guard": "A transfer error after submission must preserve uncertainty about delivery.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortIoOwner.kt",
+      "old": "moved < 0 -> WriteResult.unknown(0, \"transfer_error\")",
+      "new": "moved < 0 -> WriteResult.notWritten(\"transfer_error\")",
+      "test": "usb",
+      "why": "A caller can believe an attempted write was safe to resend."
+    },
+    {
+      "id": "USB-DENIED",
+      "guard": "A denied permission request must terminate without a process grant.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/UsbPermissionGate.kt",
+      "old": "if (outcome == PermissionOutcome.GRANTED) grant = Grant",
+      "new": "if (outcome != PermissionOutcome.FAILED) grant = Grant",
+      "test": "usb",
+      "why": "Dialog completion retains a grant even on explicit denial."
+    },
+    {
+      "id": "USB-REVOKED",
+      "guard": "An idle session must close when its USB permission is revoked.",
+      "file": "android/app/src/main/kotlin/com/cbstudio/telltale/usb/OpenPortIoOwner.kt",
+      "old": "safeProbe()?.let {\n                        close(it, \"idle_access_check\")",
+      "new": "safeProbe()?.takeIf { it == ClosureCause.DETACHED }?.let {\n                        close(it, \"idle_access_check\")",
+      "test": "usb",
+      "why": "Checking only for detach leaves a revoked owner open."
+    },
+    {
+      "id": "ROUTE-OPT-IN",
+      "guard": "A direct simulator route must require the Settings opt-in.",
+      "file": "lib/app.dart",
+      "old": "const EcuStudioScreen(tool: EcuStudioSimulatorScreen()),",
+      "new": "const EcuStudioSimulatorScreen(),",
+      "test": "route",
+      "why": "Opening the child directly skips the shared screen's access check."
+    },
+    {
+      "id": "ELIG-GENERATION",
+      "guard": "A snapshot and its match expire when the connection generation advances.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "identity?.connectionGeneration != liveConnectionGeneration",
+      "new": "(identity == null || identity.connectionGeneration > liveConnectionGeneration)",
+      "test": "eligibility",
+      "why": "A monotonic upper-bound check admits the preceding connection."
+    },
+    {
+      "id": "ELIG-MATCH-BINDING",
+      "guard": "A profile approval belongs to the exact identity snapshot used for matching.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (!identical(match.identity, identity)) {\n          blockers.add(EligibilityBlocker.matchNotForThisIdentity);",
+      "new": "if (match.identity?.backendId != identity.backendId) {\n          blockers.add(EligibilityBlocker.matchNotForThisIdentity);",
+      "test": "eligibility_reconnect",
+      "why": "A reused backend name makes a previous snapshot look current."
+    },
+    {
+      "id": "ELIG-TIER",
+      "guard": "Live programming needs vehicle-qualified evidence.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "requiredTier = EvidenceQualificationTier.vehicleQualified;",
+      "new": "requiredTier = EvidenceQualificationTier.benchQualified;",
+      "test": "eligibility",
+      "why": "The bench threshold is copied into the vehicle decision."
+    },
+    {
+      "id": "ELIG-ORIGIN-DEMO",
+      "guard": "A demo snapshot cannot authorize enhanced wire logging.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (!rigLogging &&\n          identity.origin !=",
+      "new": "if (!rigLogging &&\n          !(logging && identity.origin == IdentityOrigin.demo) &&\n          identity.origin !=",
+      "test": "eligibility",
+      "why": "The demo provenance is accepted as a vehicle observation for wire logging."
+    },
+    {
+      "id": "ELIG-ORIGIN-REPLAY",
+      "guard": "A replay snapshot cannot authorize enhanced wire logging.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (!rigLogging &&\n          identity.origin !=",
+      "new": "if (!rigLogging &&\n          !(logging && identity.origin == IdentityOrigin.replay) &&\n          identity.origin !=",
+      "test": "eligibility",
+      "why": "The replay provenance is accepted as a vehicle observation for wire logging."
+    },
+    {
+      "id": "ELIG-ORIGIN-IMPORTED",
+      "guard": "A imported snapshot cannot authorize enhanced wire logging.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (!rigLogging &&\n          identity.origin !=",
+      "new": "if (!rigLogging &&\n          !(logging && identity.origin == IdentityOrigin.imported) &&\n          identity.origin !=",
+      "test": "eligibility",
+      "why": "The imported provenance is accepted as a vehicle observation for wire logging."
+    },
+    {
+      "id": "ELIG-ORIGIN-RIG",
+      "guard": "A rig peer never qualifies for vehicle backup or programming.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (!rigLogging &&\n          identity.origin !=",
+      "new": "if (!rigLogging &&\n          !(identity.origin == IdentityOrigin.rigNetwork && needsExact) &&\n          identity.origin !=",
+      "test": "eligibility",
+      "why": "The rigNetwork provenance is accepted as a vehicle observation for vehicle backup or programming."
+    },
+    {
+      "id": "ELIG-LOG-GRANT",
+      "guard": "A matched profile must explicitly grant enhanced logging.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (granted == null) {\n    blockers.add(EligibilityBlocker.operationNotGranted);",
+      "new": "if (granted == null) {\n    if (operation != EcuStudioOperation.enhancedLogging) {\n      blockers.add(EligibilityBlocker.operationNotGranted);\n    }",
+      "test": "eligibility",
+      "why": "The unknown-ECU logging policy leaks into matched profiles with no logging grant."
+    },
+    {
+      "id": "ELIG-LOG-REVOKED",
+      "guard": "A matching revoked profile vetoes logging.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (reasons.contains(ProfileUnknownReason.matchingProfileRevoked)) {",
+      "new": "if (!logging && reasons.contains(ProfileUnknownReason.matchingProfileRevoked)) {",
+      "test": "eligibility",
+      "why": "A revoked match is handled as an ordinary unknown ECU during logging."
+    },
+    {
+      "id": "ELIG-CANDIDATE",
+      "guard": "Backup and programming require an exact profile match.",
+      "file": "lib/ecu_studio/identity/operation_eligibility.dart",
+      "old": "if (needsExact) blockers.add(EligibilityBlocker.profileCandidateOnly);",
+      "new": "if (needsExact && matched.operations.isEmpty) {\n        blockers.add(EligibilityBlocker.profileCandidateOnly);\n      }",
+      "test": "eligibility",
+      "why": "A populated grants table is mistaken for confirmation of missing identity facts."
+    },
+    {
+      "id": "JOURNAL-CORRUPT",
+      "guard": "A corrupt trailing record must keep even an otherwise closed session unresolved.",
+      "file": "lib/ecu_studio/flash/programming_journal.dart",
+      "old": "last.damaged = true;",
+      "new": "continue;",
+      "test": "journal_corrupt_tail",
+      "why": "Skipping an unparseable suffix trusts the last valid terminal state."
+    },
+    {
+      "id": "JOURNAL-TORN-LF",
+      "guard": "A final record without its commit newline is torn even if its JSON parses.",
+      "file": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+      "old": "lines.add('${latin1.decode(bytes.sublist(start))}\\x00');",
+      "new": "lines.add(latin1.decode(bytes.sublist(start)));",
+      "test": "journal_torn_terminal",
+      "why": "A complete JSON object left by a partial append can close a session."
+    },
+    {
+      "id": "JOURNAL-SPENT",
+      "guard": "A spent authorization from an earlier process cannot confirm a fresh simulated attempt.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "if (!identical(grant._owner, this)) {\n      return AuthorizationVerdict.notIssuedHere;\n    }",
+      "new": "if (!identical(grant._owner, this)) {\n      return grant.binding == _preflightBinding\n          ? AuthorizationVerdict.valid\n          : AuthorizationVerdict.notIssuedHere;\n    }",
+      "test": "restart_spent",
+      "why": "A value-equal job binding gives the old process token a second use."
+    },
+    {
+      "id": "JOURNAL-RELAUNCH-IO",
+      "guard": "Rebuilding an unresolved session makes zero calls on the simulated backend.",
+      "file": "lib/ecu_studio/flash/programming_session.dart",
+      "old": "registry._rememberJournal(session);\n    return ReentryResult._(ReentryStatus.reentered, assessment, session);",
+      "new": "registry._rememberJournal(session);\n    await backend.observe();\n    return ReentryResult._(ReentryStatus.reentered, assessment, session);",
+      "test": "restart_observe",
+      "why": "An automatic observation runs before the operator requests recovery."
+    },
+    {
+      "id": "JOURNAL-APPEND-FLUSH",
+      "guard": "An append must await durable storage before reporting its byte count.",
+      "file": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+      "old": "await handle.flush();\n      return bytes.length;",
+      "new": "return bytes.length;",
+      "test": "journal_flush",
+      "why": "Closing the descriptor is mistaken for a durability barrier."
+    },
+    {
+      "id": "JOURNAL-APPEND-AWAIT",
+      "guard": "An append must await durable storage before reporting its byte count.",
+      "file": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+      "old": "await handle.flush();\n      return bytes.length;",
+      "new": "handle.flush();\n      return bytes.length;",
+      "test": "journal_flush",
+      "why": "Starting the file flush is mistaken for receiving its completion."
+    },
+    {
+      "id": "JOURNAL-REPLACE-INPLACE",
+      "guard": "A failed replacement must preserve the last committed journal.",
+      "file": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+      "old": "current.firstUse ? 'journal.jsonl' : 'journal.next'",
+      "new": "'journal.jsonl'",
+      "test": "journal_store",
+      "why": "Opening the committed inode for truncation destroys its contents before rename."
+    },
+    {
+      "id": "JOURNAL-LOST",
+      "guard": "Once a session has started a missing journal must require recovery.",
+      "file": "lib/ecu_studio/flash/simulation/file_journal_store.dart",
+      "old": "return const JournalStoreContent.missing();",
+      "new": "return const JournalStoreContent.firstUse();",
+      "test": "journal_file_loss",
+      "why": "A provisioned directory without its history is mistaken for a fresh install."
+    },
+    {
+      "id": "JOURNAL-WRITER-LOCK",
+      "guard": "Independent writers must hold an exclusive lock across compare, staging and rename.",
+      "file": "lib/ecu_studio/flash/simulation/journal_directory_sync.dart",
+      "old": "const exclusive = 2;",
+      "new": "const exclusive = 8;",
+      "test": "journal_writer_lock",
+      "why": "The native constant selects LOCK_UN, allowing readers and writers inside the critical section."
+    },
+    {
+      "id": "NET-FACTORY-FIELD",
+      "guard": "The network factory must reject a flagged field build.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "    throw UnsupportedError('rig_network_adapter_unavailable');",
+      "new": "    if (isObdTestRigBuild &&\n        const String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'field') {\n      port = 0;\n    } else {\n      throw UnsupportedError('rig_network_adapter_unavailable');\n    }",
+      "test": "net_field",
+      "why": "A discovery-only adapter with an unusable endpoint is still constructible in this build."
+    },
+    {
+      "id": "NET-PROVIDER-FIELD",
+      "guard": "Startup must keep the native USB provider for a flagged field build.",
+      "file": "lib/main.dart",
+      "old": "if (isObdTestRigBuild && appFlavor == 'rig')",
+      "new": "if (isObdTestRigBuild && (appFlavor == 'rig' || appFlavor == 'field'))",
+      "test": "net_field",
+      "why": "Startup registers the rig override even though the independent constructor gate refuses it."
+    },
+    {
+      "id": "NET-FACTORY-CAR",
+      "guard": "The network factory must reject a flagged carProto build.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "    throw UnsupportedError('rig_network_adapter_unavailable');",
+      "new": "    if (isObdTestRigBuild &&\n        const String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'carProto') {\n      port = 0;\n    } else {\n      throw UnsupportedError('rig_network_adapter_unavailable');\n    }",
+      "test": "net_car",
+      "why": "A discovery-only adapter with an unusable endpoint is still constructible in this build."
+    },
+    {
+      "id": "NET-PROVIDER-CAR",
+      "guard": "Startup must keep the native USB provider for a flagged carProto build.",
+      "file": "lib/main.dart",
+      "old": "if (isObdTestRigBuild && appFlavor == 'rig')",
+      "new": "if (isObdTestRigBuild && (appFlavor == 'rig' || appFlavor == 'carProto'))",
+      "test": "net_car",
+      "why": "Startup registers the rig override even though the independent constructor gate refuses it."
+    },
+    {
+      "id": "NET-FACTORY-WEAR",
+      "guard": "The network factory must reject a flagged wear build.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "    throw UnsupportedError('rig_network_adapter_unavailable');",
+      "new": "    if (isObdTestRigBuild &&\n        const String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'wear') {\n      port = 0;\n    } else {\n      throw UnsupportedError('rig_network_adapter_unavailable');\n    }",
+      "test": "net_wear",
+      "why": "A discovery-only adapter with an unusable endpoint is still constructible in this build."
+    },
+    {
+      "id": "NET-PROVIDER-WEAR",
+      "guard": "Startup must keep the native USB provider for a flagged wear build.",
+      "file": "lib/main.dart",
+      "old": "if (isObdTestRigBuild && appFlavor == 'rig')",
+      "new": "if (isObdTestRigBuild && (appFlavor == 'rig' || appFlavor == 'wear'))",
+      "test": "net_wear",
+      "why": "Startup registers the rig override even though the independent constructor gate refuses it."
+    },
+    {
+      "id": "NET-FACTORY-UNFLAGGED",
+      "guard": "The network factory must reject a rig build without TELLTALE_TEST_RIG.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "    throw UnsupportedError('rig_network_adapter_unavailable');",
+      "new": "    if (!isObdTestRigBuild &&\n        const String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'rig') {\n      port = 0;\n    } else {\n      throw UnsupportedError('rig_network_adapter_unavailable');\n    }",
+      "test": "net_unflagged",
+      "why": "A discovery-only adapter with an unusable endpoint is still constructible in this build."
+    },
+    {
+      "id": "NET-PROVIDER-UNFLAGGED",
+      "guard": "Startup must keep the native USB provider for a rig build without TELLTALE_TEST_RIG.",
+      "file": "lib/main.dart",
+      "old": "if (isObdTestRigBuild && appFlavor == 'rig')",
+      "new": "if (appFlavor == 'rig')",
+      "test": "net_unflagged",
+      "why": "Startup registers the rig override even though the independent constructor gate refuses it."
+    },
+    {
+      "id": "NET-SOCKET-OWNER",
+      "guard": "An old socket's delayed completion can only close its original pipe.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "final class _NetworkPipe implements SimulatedAdapterPipe {\n  _NetworkPipe(this._socket, this.generation) {\n    _incoming = StreamController<Uint8List>(\n      sync: true,\n      onListen: () => scheduleMicrotask(_drain),\n      onResume: _drain,\n      onCancel: close,\n    );\n    _socket.listen(\n      _receive,\n      onError: _socketError,\n      onDone: () => _finish(PipeClosureCause.detached),",
+      "new": "final class _NetworkPipe implements SimulatedAdapterPipe {\n  static _NetworkPipe? _active;\n\n  _NetworkPipe(this._socket, this.generation) {\n    _active = this;\n    _incoming = StreamController<Uint8List>(\n      sync: true,\n      onListen: () => scheduleMicrotask(_drain),\n      onResume: _drain,\n      onCancel: close,\n    );\n    _socket.listen(\n      _receive,\n      onError: _socketError,\n      onDone: () => _active?._finish(PipeClosureCause.detached),",
+      "test": "net_rig_ownership",
+      "why": "A callback looks up the most recently opened pipe instead of closing the socket's owner."
+    },
+    {
+      "id": "NET-PEER-CLOSE",
+      "guard": "A peer close must be reported as a detach.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "onDone: () => _finish(PipeClosureCause.detached)",
+      "new": "onDone: () => _finish(PipeClosureCause.closedByOwner)",
+      "test": "net_rig",
+      "why": "An unexpected EOF is recorded as a deliberate operator close."
+    },
+    {
+      "id": "NET-WRITE-UNCERTAIN",
+      "guard": "A submitted socket write must preserve uncertainty if completion races close.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "disposition: PipeWriteDisposition.partialOrUnknown,",
+      "new": "disposition: PipeWriteDisposition.provenNotWritten,",
+      "test": "net_rig",
+      "why": "The caller is told that bytes already submitted to the socket never left."
+    },
+    {
+      "id": "NET-PIPE-ORIGIN",
+      "guard": "Identity acquired over a rig network pipe must retain simulated provenance.",
+      "file": "lib/ecu_studio/platform/network_openport.dart",
+      "old": "_NetworkPipe implements SimulatedAdapterPipe",
+      "new": "_NetworkPipe implements AdapterBytePipe",
+      "test": "net_rig_ownership",
+      "why": "A generic pipe loses the marker used by the session to stamp acquired identity."
+    },
+    {
+      "id": "NET-CANDIDATE-LABEL",
+      "guard": "Discovery must explicitly identify the network candidate as simulated.",
+      "file": "lib/ecu_studio/platform/ecu_studio_usb.dart",
+      "old": "deviceName: 'Simulated OpenPort (network)'",
+      "new": "deviceName: 'OpenPort 2.0'",
+      "test": "net_rig",
+      "why": "A physical adapter label obscures the selected source before the pipe opens."
+    },
+    {
+      "id": "ACCESS-OPT-OUT",
+      "guard": "Settings opt-out must disable active tool access before persistence completes.",
+      "file": "lib/state/ecu_studio/ecu_studio_access.dart",
+      "old": "if (!enabled) state = false;",
+      "new": "if (!enabled && !state) state = false;",
+      "test": "access",
+      "why": "A reversed idempotence guard leaves an enabled session accessible after opt-out."
+    },
+    {
+      "id": "RR-SWITCH-ADDRESS",
+      "guard": "A checksum Switch needs an explicit storage address in its inheritance chain.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "if (layer.address != null) address = _Sourced(layer.address!, source);",
+      "new": "if (layer.address != null) address = _Sourced(layer.address!, source);\n    if (kind?.value == TableKind.switchTable && isRomRaiderChecksumName(name ?? '')) {\n      address ??= _Sourced(0, source);\n    }",
+      "test": "checksum_switch_address",
+      "why": "Defaulting an absent Switch address to zero can bind a valid-looking slot in the file header."
+    },
+    {
+      "id": "RR-LEAF-DECLARATION",
+      "guard": "At least one resolved checksum declaration must come from the selected leaf.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "if (!extents.keys.any((table) => table.lastDefinitionId == definition.id)) {",
+      "new": "if (extents.isEmpty) {",
+      "test": "rr_binding",
+      "why": "A completely inherited table set gains authority even when the selected calibration names none."
+    },
+    {
+      "id": "RR-DESTINATION-OVERLAP",
+      "guard": "Partially overlapping checksum declarations must fail layout binding.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "if (intervals[i - 1].overlaps(intervals[i])) throw _unconfirmed;",
+      "new": "if (intervals[i - 1].start == intervals[i].start) throw _unconfirmed;",
+      "test": "checksum_table_overlap",
+      "why": "Distinct start addresses can still assign the same bytes to two checksum tables."
+    },
+    {
+      "id": "RR-CASE-ALIAS",
+      "guard": "Checksum declaration names must be unique after case folding.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "if (!names.add(table.name.toLowerCase())) throw _unconfirmed;",
+      "new": "if (!names.add(table.name)) throw _unconfirmed;",
+      "test": "rr_binding",
+      "why": "Two spellings of the same checksum name can acquire different destinations."
+    },
+    {
+      "id": "RR-REQUESTED-SUBSET",
+      "guard": "A caller-supplied single layout must agree with the complete declaration set.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "final layout = layouts.singleOrNull;",
+      "new": "final layout = layouts.firstOrNull;",
+      "test": "checksum_requested_subset",
+      "why": "Matching the first declaration hides the caller's disagreement about how many tables exist."
+    },
+    {
+      "id": "RR-CROSS-TABLE-RANGE",
+      "guard": "A checksum range must exclude the storage of every bound checksum table.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": ": _overlapsSorted(boundTables, summed)) {",
+      "new": ": summed.overlaps(table)) {",
+      "test": "rr_compat",
+      "why": "A checksum could depend on a sibling table that changes during export."
+    },
+    {
+      "id": "RR-BASELINE-CONSISTENCY",
+      "guard": "An inconsistent checksum baseline must stop export even after earlier tables have succeeded.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "return RomExportRefused._(\n        _checksumRefusal(refusal.reason),\n        checksumEntry: refusal.entry,\n      );",
+      "new": "if (refusal.reason != RomChecksumRefusalReason.baselineNotConsistent) {\n        return RomExportRefused._(\n          _checksumRefusal(refusal.reason),\n          checksumEntry: refusal.entry,\n        );\n      }",
+      "test": "rr_compat",
+      "why": "Treating an already damaged baseline as a recoverable warning can release a partially recomputed image."
+    },
+    {
+      "id": "RR-CHECKSUM-CASE",
+      "guard": "The RomRaider checksum name prefix must match regardless of case.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "name.toLowerCase().startsWith('checksum fix')",
+      "new": "name.startsWith('Checksum Fix')",
+      "test": "rr_compat",
+      "why": "A mixed-case declaration disappears from the set the workspace recomputes."
+    },
+    {
+      "id": "RR-CHECKSUM-PREFIX",
+      "guard": "Only a leading checksum-fix name may identify a checksum Switch.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "name.toLowerCase().startsWith('checksum fix')",
+      "new": "name.toLowerCase().contains('checksum fix')",
+      "test": "checksum_name_prefix",
+      "why": "An ordinary Switch with those words later in its label is mistaken for a checksum destination."
+    },
+    {
+      "id": "RR-START-WIDTH",
+      "guard": "The start field must preserve all 32 address bits.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "final start = image.readU32(entryAddress, Endian.big);",
+      "new": "final start = image.readU16(entryAddress + 2, Endian.big);",
+      "test": "checksum_start_width",
+      "why": "Reading only the low half aliases ranges beyond 64 KiB onto earlier file bytes."
+    },
+    {
+      "id": "RR-END-BYTE-ORDER",
+      "guard": "The end field of each checksum slot must use big-endian order.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "final end = image.readU32(entryAddress + 4, Endian.big);",
+      "new": "final end = image.readU32(entryAddress + 4, Endian.little);",
+      "test": "rr_checksum",
+      "why": "A reversed end changes the length and bounds of the range being checked."
+    },
+    {
+      "id": "RR-SUM-FIELD",
+      "guard": "The stored sum must come from the third four-byte field of its slot.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "final stored = image.readU32(entryAddress + 8, Endian.big);",
+      "new": "final stored = image.readU32(entryAddress + 4, Endian.big);",
+      "test": "rr_checksum",
+      "why": "Reading the end address twice substitutes it for the stored checksum."
+    },
+    {
+      "id": "RR-DISABLED-FIRST",
+      "guard": "A disabled first RomRaider slot must end verification of that table.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "if (low == 0 && high == 0 && stored == checksumTarget) {\n          entries.add(report(ChecksumEntryStatus.disabled));\n          // Java",
+      "new": "if (index > 0 && low == 0 && high == 0 && stored == checksumTarget) {\n          entries.add(report(ChecksumEntryStatus.disabled));\n          // Java",
+      "test": "rr_checksum",
+      "why": "Ignoring the sentinel at index zero treats later entries as active."
+    },
+    {
+      "id": "RR-RANGE-END",
+      "guard": "A RomRaider range extending beyond the available image must be reported as malformed.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "final high = (end - shift).toSigned(32);",
+      "new": "final high = (end - shift).toSigned(32).clamp(-0x80000000, image.length);",
+      "test": "rr_checksum",
+      "why": "Clipping a declared extent can validate a sum over just the available prefix."
+    },
+    {
+      "id": "RR-RECOMPUTE-ALL",
+      "guard": "Export must recompute every bound checksum table.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "for (final layout in checksumLayouts) {\n        final recomputed = recomputeChecksumTable(",
+      "new": "for (final layout in checksumLayouts.take(1)) {\n        final recomputed = recomputeChecksumTable(",
+      "test": "rr_compat",
+      "why": "Stopping after the first table leaves stale checksums for independent edits."
+    },
+    {
+      "id": "RR-DECODE-OFFSET",
+      "guard": "Decoding must refuse a nonzero RAM offset anywhere in a mixed beforeram definition.",
+      "file": "lib/ecu_studio/rom/definition/rom_table.dart",
+      "old": "table.matchesImage(Uint8List.sublistView(image)) !=\n          ImageMatchVerdict.match",
+      "new": "!const {ImageMatchVerdict.match, ImageMatchVerdict.sizeMismatch}\n          .contains(table.matchesImage(Uint8List.sublistView(image)))",
+      "test": "rr_tables",
+      "why": "Treating a size mismatch as readable permits a mixed-address decode."
+    },
+    {
+      "id": "RR-PATCH-OFFSET",
+      "guard": "Patch construction must refuse a nonzero RAM offset anywhere in a mixed beforeram definition.",
+      "file": "lib/ecu_studio/rom/definition/rom_table.dart",
+      "old": "if (table.matchesImage(image) != ImageMatchVerdict.match ||",
+      "new": "if (!const {ImageMatchVerdict.match, ImageMatchVerdict.sizeMismatch}\n            .contains(table.matchesImage(image)) ||",
+      "test": "rr_tables",
+      "why": "Bounds alone can admit a patch in the wrong address space."
+    },
+    {
+      "id": "RR-OFFSET-SIGN",
+      "guard": "Automatic translation must subtract the image length from the declared file size.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "? (fileSize ?? 0) - imageLength",
+      "new": "? imageLength - (fileSize ?? 0)",
+      "test": "rom_offset_direction",
+      "why": "Reversing the operands moves cells and axes in the opposite direction."
+    },
+    {
+      "id": "RR-OFFSET-VIEW",
+      "guard": "Mixed addressing must use the length of the supplied image view.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "_imageIdentity.hasBeforeRamTables && ramOffsetFor(image.length) != 0",
+      "new": "_imageIdentity.hasBeforeRamTables && ramOffsetFor(image.buffer.lengthInBytes) != 0",
+      "test": "beforeram_image_view",
+      "why": "The length of a backing allocation can hide a nonzero offset in a shorter image view."
+    },
+    {
+      "id": "RR-BEFORERAM-AXIS",
+      "guard": "A beforeram marker on a nested axis must restrict the entire definition.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "bool get hasBeforeRam => beforeRam || axes.any((axis) => axis.hasBeforeRam);",
+      "new": "bool get hasBeforeRam => beforeRam;",
+      "test": "beforeram_nested_axis",
+      "why": "Scanning only top-level flags leaves sibling tables available under a shifted mapping."
+    },
+    {
+      "id": "RR-2D-LATER-COUNT",
+      "guard": "A later RomRaider 2D count must replace the inherited count.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "if (romRaider2D && (layer.sizeX != null || layer.sizeY != null)) {\n      // Each node assigns a single count. Keep a contradiction written\n      // within this node visible to the finaliser.\n      sizeX = null;\n      sizeY = null;\n    }\n    if (layer.sizeX != null) sizeX = _Sourced(layer.sizeX!, source);\n    if (layer.sizeY != null) sizeY = _Sourced(layer.sizeY!, source);",
+      "new": "if (!romRaider2D || (sizeX == null && sizeY == null)) {\n      if (layer.sizeX != null) sizeX = _Sourced(layer.sizeX!, source);\n      if (layer.sizeY != null) sizeY = _Sourced(layer.sizeY!, source);\n    }",
+      "test": "rr_axes",
+      "why": "Keeping the first size silently drops or invents cells in the child calibration."
+    },
+    {
+      "id": "RR-2D-SINGLE-AXIS",
+      "guard": "A child X or Y declaration must update the one inherited numeric 2D axis.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "_numericAxis(inheritedAxis.kind?.value) &&\n              _numericAxis(axisLayer.kind)",
+      "new": "_numericAxis(inheritedAxis.kind?.value) &&\n              inheritedAxis.kind?.value == axisLayer.kind",
+      "test": "rom_2d_axis_role",
+      "why": "Matching inherited axes by orientation creates a second axis when the child changes roles."
+    },
+    {
+      "id": "RR-2D-AXIS-COUNT",
+      "guard": "A redeclared numeric 2D axis must take its parent's count at that layer.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "own = imposed ?? merged.sizeX ?? merged.sizeY;",
+      "new": "own = merged.sizeX ?? merged.sizeY ?? imposed;",
+      "test": "rr_axes",
+      "why": "An older explicit axis count wins over the newly declared parent size."
+    },
+    {
+      "id": "RR-2D-INHERITED-COUNT",
+      "guard": "An inherited 2D axis must retain the count from its last declaration.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "final imposed = axisOf2D ? merged.parentSizeWhenParsed : null;",
+      "new": "final imposed = axisOf2D ? parentSize : null;",
+      "test": "rom_2d_inherited_axis_count",
+      "why": "Resizing only the parent retroactively changes the axis and can invalidate its static labels."
+    },
+    {
+      "id": "RR-2D-SAME-NODE",
+      "guard": "Contradictory X and Y counts on a single RomRaider 2D node must be refused.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "merged.sizeX!.value != merged.sizeY!.value) {",
+      "new": "merged.sizeX!.source != merged.sizeY!.source &&\n              merged.sizeX!.value != merged.sizeY!.value) {",
+      "test": "rr_axes",
+      "why": "Extending the later-node exception to attributes on one node silently chooses one count."
+    },
+    {
+      "id": "RR-3D-AXIS-CONFLICT",
+      "guard": "A 3D axis whose declared count disagrees with its parent must remain invalid.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "if (imposed == null &&\n            own != null &&",
+      "new": "if (axisOf2D && imposed == null &&\n            own != null &&",
+      "test": "rr_axes",
+      "why": "Scoping the conflict check to 2D also admits inconsistent 3D dimensions."
+    },
+    {
+      "id": "RR-2D-SIBLING-AXES",
+      "guard": "A single RomRaider 2D node must refuse two separately declared X and Y axes.",
+      "file": "lib/ecu_studio/rom/definition/rom_definition.dart",
+      "old": "format == DefinitionFormat.romRaider &&\n                (merged.conflictingAxisAddresses ||\n                    (mergedX != null && mergedY != null)))))",
+      "new": "format == DefinitionFormat.romRaider &&\n                merged.axes.length > 2 &&\n                mergedX != null &&\n                mergedY != null)))",
+      "test": "rr_axes",
+      "why": "Allowing two local axes applies the one-axis inheritance rule to independent siblings."
+    },
+    {
+      "id": "RR-EXPORT-TAIL",
+      "guard": "Export must preserve the final image byte unless the edit or checksum covers it.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "var image = changes.isEmpty ? original : working;",
+      "new": "var image = changes.isEmpty\n        ? original\n        : RomImage.fromBytes(Uint8List(working.length)\n            ..setRange(0, working.length - 1, working.bytes));",
+      "test": "rom_export_last_byte",
+      "why": "Confusing the last index with an exclusive copy end zero-fills the last byte of every edited image."
+    },
+    {
+      "id": "RR-VALUE-WRITE",
+      "guard": "Recomputing a slot may change only its four-byte value field.",
+      "file": "lib/ecu_studio/rom/image/rom_checksum.dart",
+      "old": "ByteData.sublistView(bytes).setUint32(entry.valueAddress, expected);",
+      "new": "ByteData.sublistView(bytes).setUint64(entry.valueAddress - 4, expected);",
+      "test": "rr_compat",
+      "why": "A right-aligned eight-byte store writes the value but zeroes the preceding end address."
+    },
+    {
+      "id": "RR-EXPORT-UNCONFIRMED",
+      "guard": "Export must honor an explicit checksum-layout refusal.",
+      "file": "lib/ecu_studio/rom/workspace/rom_workspace.dart",
+      "old": "if (refusal != null) return RomExportRefused._(refusal);",
+      "new": "if (refusal != null && refusal != RomExportRefusal.checksumLayoutUnconfirmed) {\n      return RomExportRefused._(refusal);\n    }",
+      "test": "rr_binding",
+      "why": "Treating a conflicting declaration like an optional absent layout allows an unchecked export."
+    }
+  ]
+}

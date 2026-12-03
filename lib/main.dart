@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,12 +11,15 @@ import 'car/car_projection_runtime.dart';
 import 'core/app_locales_platform.dart';
 import 'core/field_evidence/platform_metadata.dart';
 import 'core/form_factor.dart';
+import 'core/licenses/ecu_studio_licenses.dart';
 import 'core/licenses/powertrain_battery_licenses.dart';
 import 'core/share/rig_app_share_platform.dart';
 import 'core/startup_system_chrome.dart';
+import 'ecu_studio/platform/network_openport.dart';
 import 'obd/session_evidence.dart';
 import 'state/app_runtime.dart';
 import 'state/app_share_coordinator.dart';
+import 'state/ecu_studio/ecu_studio_session.dart';
 import 'state/pid_registry.dart';
 import 'state/telemetry_recorder.dart';
 import 'state/telemetry_runtime.dart';
@@ -24,6 +28,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppLocalesPlatform.live = true;
   registerPowertrainBatteryLicenses();
+  registerEcuStudioLicenses();
 
   // Preferences are loaded before the first frame so every provider that
   // depends on them can be synchronous — otherwise the dashboard flashes its
@@ -91,6 +96,10 @@ Future<void> main() async {
         if (rigShareCaptureEnabled)
           appSharePlatformProvider.overrideWith(
             (ref) => RigAppSharePlatform(metadata: platformMetadata),
+          ),
+        if (isObdTestRigBuild && appFlavor == 'rig')
+          ecuStudioUsbPlatformProvider.overrideWith(
+            (ref) => createRigNetworkUsb(),
           ),
       ],
       child: const TorqueApp(),

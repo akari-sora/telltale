@@ -1,0 +1,36 @@
+{
+  "adapter": {"firmware": "1.17.4877", "pin16_mv": 12480},
+  "can": {"request": "7E0", "response": "7E8", "other_response": "7E9"},
+  "mode09": {
+    "supported": [2, 4, 6, 10],
+    "vin": "SIMULATRZTEST0001",
+    "calibration_ids": ["SIM-FIXTURE-A", "SIM-FIXTURE-B"],
+    "cvns": ["53494D31", "53494D32"],
+    "acronym": "SIMU",
+    "name": "BENCH ONLY"
+  },
+  "mode01": {
+    "bitmaps": {"00": "08180001", "20": "00000000"},
+    "samples": {"05": ["50", "51", "52"], "0C": ["0FA0", "1234", "1AB0"], "0D": ["10", "11", "12"]},
+    "unsupported_pid": "04",
+    "negative_code": 49
+  },
+  "ssm": {
+    "ecu_tag": "53494D",
+    "rom_id": "53494D3031",
+    "capabilities": "03",
+    "ram": {
+      "53A100": [4, 5, 6],
+      "53A101": [0, 8, 16],
+      "53A110": [65, 67, 70],
+      "53A1F0": [224, 225, 226]
+    },
+    "unselected_address": "53A1F0",
+    "parameters": [
+      {"id": "SIMWORD", "name": "Sim word", "units": "counts", "address": "53A100", "width": 2, "expr": "x/4", "format": "0.0"},
+      {"id": "SIMTEMP", "name": "Sim temperature", "units": "C", "address": "53A110", "width": 1, "expr": "x-40", "format": "0"}
+    ],
+    "expected_csv_header": "Time (msec),Sim word (counts),Sim temperature (C)",
+    "expected_csv_values": ["256.0,25", "322.0,27", "388.0,30"]
+  }
+}
