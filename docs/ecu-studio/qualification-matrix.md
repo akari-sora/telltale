@@ -191,4 +191,39 @@ The following limits are recorded in FIX-U-ROM, “Known limitations (frozen)”
 
 ## Software evidence
 
-Reserved for the orchestrator’s full-gate run on a named commit. Record the commit, environment, exact commands, result lines, failures and skips here.
+The repository's full CI gate, run once on the final code commit of this
+branch. It is software evidence (level S) only: it proves nothing about an
+adapter, an ECU or a car, and it is not Android device acceptance.
+
+- **Commit:** `aa57361c6bc49efc4273e0df1e9a91f9d84b3455` (tree
+  `309681a45c1194554d4d870db0a2bbd2ba9b133a`). This matrix section was
+  added in the commit after it; no code changed.
+- **Machine:** a development Mac (Apple M4 Max, macOS) in a clean detached
+  worktree of that commit (`git status` empty before the run), Flutter
+  3.47.0 / Dart 3.13 as pinned by `.fvmrc`, JDK and Android SDK of that
+  machine.
+- **Command:** `bash tool/ci/full_gate.sh`, 2026-12-03 19:21:47–19:34:49
+  CST, exit code 0. All 29 steps exited 0: source, flutter-config, sdk,
+  sdk-pin, pub-get, car-pigeon-codegen, arb-locales, analyze, python-tools,
+  python-aa08-pytest, python-mode08, car-core-unit, car-field-unit,
+  car-proto-unit, car-field-projected-build, car-projected-build,
+  car-aaos-build, car-field-manifest, car-field-release-manifest,
+  car-rig-manifest, car-wear-manifest, car-manifest-isolation,
+  foldable-quality, flutter-tests, mode08-required, ws10-s1-required,
+  ws10-s2-step1-native, l10n-required, apk-build.
+- **Result lines:**
+  - `flutter analyze`: `No issues found! (ran in 3.8s)`
+  - `flutter test` (whole project): `03:29 +6870 ~23: All tests passed!` —
+    the 23 skips are the same count as on the pre-branch commit `cd125d6`
+    (`+4627 ~23: All tests passed!` with the same gate on the same machine).
+  - foldable quality gate: `00:05 +40: All tests passed!`
+  - `python3 -m unittest discover -s test/tool -p 'test_*.py'`:
+    `Ran 949 tests … OK`; `pytest` AA-08 set: `20 passed`
+  - Android unit tests (`:app:testFieldDebugUnitTest` and the others):
+    `BUILD SUCCESSFUL`
+  - final line: `All gate commands and required replay passed. This is NOT
+    Android device acceptance.`
+- **Not covered by the gate:** the OpenPort harness, the protocol oracle,
+  the RomRaider oracle and the guard mutation suite (rows S-137-8, S-137-9,
+  S-141-4, S-146-2 above record their own runs), and every row that needs
+  a phone, an OpenPort, a bench ECU or a vehicle.
