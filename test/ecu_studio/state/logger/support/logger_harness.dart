@@ -16,6 +16,7 @@ import 'package:torque_obd/state/ecu_studio/logger_export_controller.dart';
 import 'package:torque_obd/state/ecu_studio/logger_profile.dart';
 import 'package:torque_obd/state/ecu_studio/logger_run_controller.dart';
 import 'package:torque_obd/state/ecu_studio/logger_selection_controller.dart';
+import 'package:torque_obd/state/ecu_studio/rom_studio_seams.dart';
 
 import '../../../ssm/support/fake_time.dart';
 import '../../../identity/support/identity_fixtures.dart'
@@ -130,6 +131,11 @@ class _LoggerLink extends ScriptedDiagnosticLink {
   }
 }
 
+// The saver otherwise follows the operating system that runs the tests
+// (`Platform`), and on a Linux or Windows runner it refuses Save a copy by
+// design. These suites exercise the file_picker path, as on macOS.
+EcuStudioHostOs _saverOs() => EcuStudioHostOs.macOS;
+
 class LoggerHarness {
   LoggerHarness({
     EcuStudioLoggerProfile? profile,
@@ -169,6 +175,9 @@ class LoggerHarness {
         ),
         if (!useSessionGate)
           ecuStudioLoggerAddressGateProvider.overrideWithValue(gate),
+        ecuStudioFileSaverProvider.overrideWithValue(
+          const SystemEcuStudioFileSaver(os: _saverOs),
+        ),
       ],
     );
     // Keep every notifier alive so its link and definition listeners run,
