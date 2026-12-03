@@ -19,10 +19,11 @@ class OpenPortIoOwnerTest {
     private val released = AtomicInteger(0)
     private var cause = ClosureCause.IO_FAILURE
     private val owners = ArrayList<OpenPortIoOwner>()
+    private val background = java.util.concurrent.Executor { Thread(it).start() }
 
     private fun owner(
         limits: IoLimits = IoLimits(),
-        release: java.util.concurrent.Executor = INLINE,
+        release: java.util.concurrent.Executor = background,
     ): OpenPortIoOwner = OpenPortIoOwner(
         generation = 7,
         port = port,
@@ -30,7 +31,7 @@ class OpenPortIoOwnerTest {
         deliver = deliver,
         release = release,
         sink = sink,
-        classifyFailure = { cause },
+        accessFailure = { cause },
         limits = limits,
         onReleased = { released.incrementAndGet() },
     ).also {
@@ -79,8 +80,8 @@ class OpenPortIoOwnerTest {
         val releaser = QueueExecutor()
         val owner = owner(IoLimits(maxRxQueuedBytes = 4), release = releaser)
         port.reads.addAll(listOf(data(1, 2, 3), data(4, 5, 6)))
-        deliver.runUntil { sink.events.isNotEmpty() }
         releaser.runUntil { port.closeCalls.get() == 1 }
+        deliver.runUntil { sink.events.isNotEmpty() }
         // Nothing was delivered: the three queued bytes die with the pipe,
         // and the closure is what tells the listener that bytes were lost.
         assertEquals(listOf("closed:7:ioFailure:rx_overflow"), sink.events)
@@ -117,7 +118,7 @@ class OpenPortIoOwnerTest {
     @Test
     fun `a classifier that throws still closes as an io failure`() {
         val localSink = RecordingSink()
-        val owner = OpenPortIoOwner(9, port, clock, deliver, INLINE, localSink, { throw IllegalStateException() })
+        val owner = OpenPortIoOwner(9, port, clock, deliver, background, localSink, { throw IllegalStateException() })
         owners.add(owner)
         owner.start()
         port.reads.add(ReadOutcome.Failed("x"))
@@ -134,6 +135,28 @@ class OpenPortIoOwnerTest {
         port.reads.addAll(listOf(data(), data(), data()))
         deliver.runUntil { sink.events.size == 2 }
         assertEquals(listOf("chunk:7:9", "closed:7:ioFailure:rx_empty_streak"), sink.events)
+    }
+
+    @Test
+    fun `bounded idle checks allow a healthy pipe then detect revocation off the caller thread`() {
+        val caller = Thread.currentThread()
+        val probes = CopyOnWriteArrayList<Thread>()
+        var failure: ClosureCause? = null
+        val local = OpenPortIoOwner(7, port, clock, deliver, background, sink, {
+            probes.add(Thread.currentThread())
+            failure
+        })
+        owners.add(local)
+        local.start()
+        port.reads.add(ReadOutcome.Idle)
+        port.awaitReadCalls(2)
+        assertFalse(local.isClosed)
+        failure = ClosureCause.PERMISSION_REVOKED
+        port.reads.add(ReadOutcome.Idle)
+        deliver.runUntil { sink.events.isNotEmpty() }
+        assertEquals(listOf("closed:7:permissionRevoked:idle_access_check"), sink.events)
+        assertEquals(2, probes.size)
+        assertTrue(probes.none { it === caller })
     }
 
     @Test
@@ -171,7 +194,7 @@ class OpenPortIoOwnerTest {
         val callbacks = AtomicInteger(0)
         owner.close(ClosureCause.DETACHED, null) { callbacks.incrementAndGet() }
         owner.close(ClosureCause.IO_FAILURE, "second") { callbacks.incrementAndGet() }
-        deliver.runAll()
+        deliver.runUntil { callbacks.get() == 2 }
         assertEquals(listOf("closed:7:detached:null"), sink.events)
         assertEquals(1, port.closeCalls.get())
         assertEquals(1, released.get())
@@ -197,18 +220,21 @@ class OpenPortIoOwnerTest {
     }
 
     @Test
-    fun `a port that throws on close still frees the slot`() {
+    fun `a port that throws on close keeps the slot quarantined`() {
         val throwing = object : BulkPort by port {
             override fun close() {
                 port.close()
                 throw IllegalStateException("already gone")
             }
         }
-        val owner = OpenPortIoOwner(7, throwing, clock, deliver, INLINE, sink, { cause }, onReleased = { released.incrementAndGet() })
+        val owner = OpenPortIoOwner(7, throwing, clock, deliver, background, sink, { cause }, onReleased = { released.incrementAndGet() })
         owners.add(owner)
         owner.start()
-        owner.close(ClosureCause.CLOSED_BY_OWNER, null)
-        assertEquals(1, released.get())
+        val answers = mutableListOf<Boolean>()
+        owner.close(ClosureCause.CLOSED_BY_OWNER, null) { answers.add(it) }
+        deliver.runUntil { answers.isNotEmpty() }
+        assertEquals(listOf(false), answers)
+        assertEquals(0, released.get())
     }
 
     @Test
@@ -243,7 +269,105 @@ class OpenPortIoOwnerTest {
     }
 
     @Test
-    fun `two logical writes never interleave`() {
+    fun `a withdrawal is confirmed only after the older write in its transfer has settled`() {
+        // Q4, r11 row 6. The first write is already inside its transfer; the
+        // second waits behind it. Withdrawing epoch 0 cancels the second at
+        // once, and the confirmation waits for the first write's own result.
+        val owner = owner()
+        val entered = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        port.onWrite = {
+            entered.countDown()
+            proceed.await(10, TimeUnit.SECONDS)
+            it.length
+        }
+        val order = CopyOnWriteArrayList<String>()
+        owner.write(byteArrayOf(1), 500, 0) { order.add("first:${it.disposition.code}") }
+        assertTrue(entered.await(10, TimeUnit.SECONDS))
+        owner.write(byteArrayOf(2), 500, 0) { order.add("second:${it.disposition.code}:${it.reason}") }
+        owner.withdraw(1) { order.add("withdrawn:$it") }
+        deliver.runUntil { order.isNotEmpty() }
+        deliver.runAll()
+        assertEquals(listOf("second:provenNotWritten:revoked"), order)
+        port.onWrite = { it.length }
+        proceed.countDown()
+        deliver.runUntil { order.size == 3 }
+        assertEquals(
+            listOf("second:provenNotWritten:revoked", "first:written", "withdrawn:true"),
+            order,
+        )
+        assertEquals(1, port.writeCalls.size)
+    }
+
+    @Test
+    fun `closing confirms a withdrawal only once a started write has left its transfer`() {
+        // r13 item 8. close() settles the write in its transfer as unknown at
+        // once, but the writer may still be about to enter bulk OUT; the
+        // withdrawal is confirmed only once the writer has returned.
+        val owner = owner()
+        val entered = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        port.onWrite = {
+            entered.countDown()
+            proceed.await(10, TimeUnit.SECONDS)
+            it.length
+        }
+        val order = CopyOnWriteArrayList<String>()
+        owner.write(byteArrayOf(1), 500, 0) { order.add("first:${it.disposition.code}") }
+        assertTrue(entered.await(10, TimeUnit.SECONDS))
+        owner.withdraw(1) { order.add("withdrawn:$it") }
+        owner.close(ClosureCause.CLOSED_BY_OWNER, null)
+        deliver.runUntil { order.isNotEmpty() }
+        deliver.runAll()
+        assertEquals(listOf("first:partialOrUnknown"), order)
+        proceed.countDown()
+        deliver.runUntil { order.size == 2 }
+        assertEquals(listOf("first:partialOrUnknown", "withdrawn:true"), order)
+    }
+
+    @Test
+    fun `a withdrawal after closing waits for a write still in its transfer`() {
+        // r13 item 8: close() has settled the write as unknown, but its
+        // writer has not yet left bulk OUT.
+        val owner = owner()
+        val entered = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        port.onWrite = {
+            entered.countDown()
+            proceed.await(10, TimeUnit.SECONDS)
+            it.length
+        }
+        val order = CopyOnWriteArrayList<String>()
+        owner.write(byteArrayOf(1), 500, 0) { order.add("first:${it.disposition.code}") }
+        assertTrue(entered.await(10, TimeUnit.SECONDS))
+        owner.close(ClosureCause.CLOSED_BY_OWNER, null)
+        owner.withdraw(1) { order.add("withdrawn:$it") }
+        deliver.runUntil { order.isNotEmpty() }
+        deliver.runAll()
+        assertEquals(listOf("first:partialOrUnknown"), order)
+        proceed.countDown()
+        deliver.runUntil { order.size == 2 }
+        assertEquals(listOf("first:partialOrUnknown", "withdrawn:true"), order)
+    }
+
+    @Test
+    fun `a write of a withdrawn epoch never reaches the port and a new one does`() {
+        val owner = owner()
+        val confirmed = CopyOnWriteArrayList<Boolean>()
+        owner.withdraw(3) { confirmed.add(it) }
+        val stale = CopyOnWriteArrayList<WriteResult>()
+        owner.write(byteArrayOf(1), 500, 2) { stale.add(it) }
+        val fresh = CopyOnWriteArrayList<WriteResult>()
+        owner.write(byteArrayOf(2), 500, 3) { fresh.add(it) }
+        deliver.runUntil { stale.isNotEmpty() && fresh.isNotEmpty() && confirmed.isNotEmpty() }
+        assertEquals(listOf(true), confirmed)
+        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "revoked"), stale.single())
+        assertEquals(WriteDisposition.WRITTEN, fresh.single().disposition)
+        assertEquals(listOf(WriteCall(2, 0, 1, 500)), port.writeCalls)
+    }
+
+    @Test
+    fun `a short transfer retires the pipe before any queued command`() {
         val owner = owner()
         val entered = CountDownLatch(1)
         val proceed = CountDownLatch(1)
@@ -262,11 +386,75 @@ class OpenPortIoOwnerTest {
         val second = writeResults(owner, byteArrayOf(20, 21))
         proceed.countDown()
         deliver.runUntil { first.isNotEmpty() && second.isNotEmpty() }
-        // The second write's only transfer comes after both of the first's.
-        assertEquals(
-            listOf(WriteCall(10, 0, 4, 500), WriteCall(10, 2, 2, 500), WriteCall(20, 0, 2, 500)),
-            port.writeCalls,
-        )
+        assertEquals(listOf(WriteCall(10, 0, 4, 500)), port.writeCalls)
+        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 2, "short_transfer"), first.single())
+        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "closed"), second.single())
+        deliver.runUntil { sink.events.isNotEmpty() }
+        assertEquals(listOf("closed:7:ioFailure:short_transfer"), sink.events)
+    }
+
+    @Test
+    fun `a close after the short write reply cannot overwrite the io failure`() {
+        val probing = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        val local = OpenPortIoOwner(7, port, clock, deliver, background, sink, {
+            probing.countDown()
+            check(proceed.await(5, TimeUnit.SECONDS))
+            ClosureCause.PERMISSION_REVOKED
+        })
+        owners.add(local)
+        local.start()
+        port.onWrite = { 1 }
+        val first = writeResults(local, byteArrayOf(1, 2))
+        try {
+            assertTrue(probing.await(5, TimeUnit.SECONDS))
+            deliver.runUntil { first.isNotEmpty() }
+            local.close(ClosureCause.CLOSED_BY_OWNER, null)
+        } finally {
+            proceed.countDown()
+        }
+        deliver.runUntil { sink.events.isNotEmpty() }
+        assertEquals(listOf("closed:7:ioFailure:short_transfer"), sink.events)
+        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 1, "short_transfer"), first.single())
+    }
+
+    @Test
+    fun `write error observes OS revocation and retires the pipe`() {
+        cause = ClosureCause.PERMISSION_REVOKED
+        port.onWrite = { -1 }
+        val local = owner()
+        val first = writeResults(local, byteArrayOf(1))
+        deliver.runUntil { first.isNotEmpty() }
+        val second = writeResults(local, byteArrayOf(2))
+        deliver.runUntil { second.isNotEmpty() }
+        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "closed"), second.single())
+        deliver.runUntil { sink.events.isNotEmpty() }
+        assertEquals(listOf("closed:7:permissionRevoked:transfer_error"), sink.events)
+    }
+
+    @Test
+    fun `a still running transfer keeps the process slot after port shutdown begins`() {
+        val release = ManualExecutor()
+        val local = owner(IoLimits(joinTimeoutMs = 20), release = release)
+        val entered = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        port.onWrite = {
+            entered.countDown()
+            proceed.await(10, TimeUnit.SECONDS)
+            1
+        }
+        try {
+            writeResults(local, byteArrayOf(1))
+            assertTrue(entered.await(10, TimeUnit.SECONDS))
+            local.close(ClosureCause.CLOSED_BY_OWNER, null)
+            release.runAll()
+            assertEquals(0, released.get())
+        } finally {
+            proceed.countDown()
+        }
+        assertTrue(local.awaitThreads(10_000))
+        release.runAll()
+        assertEquals(1, released.get())
     }
 
     @Test
@@ -329,20 +517,15 @@ class OpenPortIoOwnerTest {
             }
         }
         val localPort = FakePort()
-        val local = OpenPortIoOwner(8, localPort, clock, deliver, INLINE, recording, { cause })
+        val local = OpenPortIoOwner(8, localPort, clock, deliver, background, recording, { cause })
         owners.add(local)
         local.start()
         val entered = CountDownLatch(1)
         val proceed = CountDownLatch(1)
-        val calls = AtomicInteger(0)
         localPort.onWrite = {
-            if (calls.getAndIncrement() == 0) {
-                2
-            } else {
-                entered.countDown()
-                proceed.await(10, TimeUnit.SECONDS)
-                it.length
-            }
+            entered.countDown()
+            proceed.await(10, TimeUnit.SECONDS)
+            it.length
         }
         local.write(byteArrayOf(1, 2, 3, 4), 500) { order.add("inflight:${it.disposition.code}:${it.bytesAccepted}:${it.reason}") }
         assertTrue(entered.await(10, TimeUnit.SECONDS))
@@ -352,7 +535,7 @@ class OpenPortIoOwnerTest {
         assertEquals(
             listOf(
                 "queued:provenNotWritten:0:closed",
-                "inflight:partialOrUnknown:2:closed_during_write",
+                "inflight:partialOrUnknown:0:closed_during_write",
                 "closed:detached",
             ),
             order,
@@ -376,7 +559,7 @@ class OpenPortIoOwnerTest {
 
     @Test
     fun `a write before start is refused`() {
-        val idle = OpenPortIoOwner(5, FakePort(), clock, deliver, INLINE, sink, { cause })
+        val idle = OpenPortIoOwner(5, FakePort(), clock, deliver, background, sink, { cause })
         val results = CopyOnWriteArrayList<WriteResult>()
         idle.write(byteArrayOf(1), 500) { results.add(it) }
         deliver.runAll()

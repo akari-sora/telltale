@@ -27,12 +27,14 @@ internal data class UsbInterfaceSnapshot(
     val subclass: Int,
     val protocol: Int,
     val endpoints: List<UsbEndpointSnapshot>,
+    val alternateSetting: Int,
 )
 
 internal data class UsbDescriptorSnapshot(
     val vendorId: Int,
     val productId: Int,
     val interfaces: List<UsbInterfaceSnapshot>,
+    val configurationIds: List<Int>,
 )
 
 /** Why a device is not claimable. [code] is the stable wire value. */
@@ -88,6 +90,7 @@ internal object OpenPortDeviceMatcher {
             PRODUCT_ID_OPENPORT -> Unit
             else -> return refused(MatchRefusal.NOT_OPENPORT)
         }
+        if (device.configurationIds != listOf(1)) return refused(MatchRefusal.ENDPOINTS_UNEXPECTED)
         val dataInterfaces = device.interfaces.filter { it.interfaceClass == CLASS_CDC_DATA }
         if (dataInterfaces.isEmpty()) return refused(MatchRefusal.DATA_INTERFACE_MISSING)
         // Two CDC-data entries (a second interface, or an alternate setting,
@@ -95,6 +98,9 @@ internal object OpenPortDeviceMatcher {
         // "the" data interface a guess.
         if (dataInterfaces.size != 1) return refused(MatchRefusal.ENDPOINTS_UNEXPECTED)
         val data = dataInterfaces.single()
+        if (data.id !in 0..255 || data.alternateSetting != 0 || device.interfaces.count { it.id == data.id } != 1) {
+            return refused(MatchRefusal.ENDPOINTS_UNEXPECTED)
+        }
         if (data.endpoints.size != 2) return refused(MatchRefusal.ENDPOINTS_UNEXPECTED)
         if (data.endpoints.any { !isWellFormedBulk(it) }) {
             return refused(MatchRefusal.ENDPOINTS_UNEXPECTED)
@@ -113,7 +119,7 @@ internal object OpenPortDeviceMatcher {
     private fun isWellFormedBulk(endpoint: UsbEndpointSnapshot): Boolean {
         if (endpoint.type != ENDPOINT_TYPE_BULK) return false
         if (endpoint.direction != DIRECTION_IN && endpoint.direction != DIRECTION_OUT) return false
-        if (endpoint.address !in 0..0xFF) return false
+        if (endpoint.address != 0x82 && endpoint.address != 0x02) return false
         // Bit 7 of the address is the direction; a descriptor where the two
         // disagree is malformed and is not interpreted either way.
         if ((endpoint.address and DIRECTION_IN) != endpoint.direction) return false

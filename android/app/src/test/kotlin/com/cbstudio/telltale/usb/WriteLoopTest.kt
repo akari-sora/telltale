@@ -6,14 +6,13 @@ import org.junit.Test
 class WriteLoopTest {
     private val clock = FakeClock(start = 1_000)
     private val port = FakePort()
-    private val progress = ArrayList<Int>()
     private val eight = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
 
     private fun run(
         bytes: ByteArray = eight,
         deadlineMs: Long = 1_500,
-        mayTransfer: () -> Boolean = { true },
-    ) = WriteLoop.run(port, bytes, deadlineMs, clock, 3, mayTransfer) { progress.add(it) }
+        mayTransfer: () -> String? = { null },
+    ) = BulkWrite.run(port, bytes, deadlineMs, clock, mayTransfer)
 
     private fun script(vararg returns: Int) {
         val queue = ArrayDeque(returns.toList())
@@ -28,47 +27,23 @@ class WriteLoopTest {
     }
 
     @Test
-    fun `short writes continue from the accepted offset until complete`() {
+    fun `a short transfer returns its confirmed prefix without submitting a suffix`() {
         script(3, 5)
-        assertEquals(WriteResult(WriteDisposition.WRITTEN, 8, null), run())
-        assertEquals(listOf(WriteCall(1, 0, 8, 500), WriteCall(1, 3, 5, 500)), port.writeCalls)
-        assertEquals(listOf(3, 8), progress)
+        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 3, "short_transfer"), run())
+        assertEquals(listOf(WriteCall(1, 0, 8, 500)), port.writeCalls)
     }
 
     @Test
     fun `zero progress is bounded and reported unknown`() {
         script(0, 0, 0, 8)
         assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 0, "zero_progress"), run())
-        assertEquals(3, port.writeCalls.size)
-    }
-
-    @Test
-    fun `progress resets the zero streak`() {
-        script(0, 0, 4, 0, 0, 4)
-        assertEquals(WriteResult(WriteDisposition.WRITTEN, 8, null), run())
+        assertEquals(1, port.writeCalls.size)
     }
 
     @Test
     fun `an error on the first transfer is unknown, not proven unwritten`() {
         script(-1)
         assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 0, "transfer_error"), run())
-    }
-
-    @Test
-    fun `an error after partial progress keeps the accepted count`() {
-        script(4, -1)
-        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 4, "transfer_error"), run())
-        assertEquals(2, port.writeCalls.size)
-    }
-
-    @Test
-    fun `the deadline passing mid-write stops the loop as unknown`() {
-        port.onWrite = {
-            clock.now.set(1_500)
-            3
-        }
-        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 3, "deadline"), run())
-        assertEquals(1, port.writeCalls.size)
     }
 
     @Test
@@ -80,27 +55,33 @@ class WriteLoopTest {
 
     @Test
     fun `the remaining time, not the original timeout, bounds each transfer`() {
-        port.onWrite = {
-            clock.now.addAndGet(120)
-            4
-        }
+        clock.now.set(1_120)
         run()
-        assertEquals(listOf(500, 380), port.writeCalls.map { it.timeoutMs })
+        assertEquals(listOf(380), port.writeCalls.map { it.timeoutMs })
     }
 
     @Test
     fun `closed before the first transfer is proven unwritten`() {
-        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "closed"), run(mayTransfer = { false }))
+        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "closed"), run(mayTransfer = { "closed" }))
         assertEquals(0, port.writeCalls.size)
     }
 
     @Test
-    fun `closed between transfers is unknown`() {
-        script(3)
-        var allowed = 1
-        val result = run(mayTransfer = { allowed-- > 0 })
-        assertEquals(WriteResult(WriteDisposition.PARTIAL_OR_UNKNOWN, 3, "closed_during_write"), result)
-        assertEquals(1, port.writeCalls.size)
+    fun `the cutoff is checked again once the permit is held`() {
+        // r13 item 6: time spent getting the permit must not let bulk OUT
+        // start after the write's cutoff.
+        assertEquals(
+            WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "deadline_before_first_transfer"),
+            run(mayTransfer = { clock.now.addAndGet(600); null }),
+        )
+        assertEquals(0, port.writeCalls.size)
+    }
+
+    @Test
+    fun `a permit revoked before the first transfer makes no transfer`() {
+        // Q4: the permit is checked immediately before bulk OUT.
+        assertEquals(WriteResult(WriteDisposition.PROVEN_NOT_WRITTEN, 0, "revoked"), run(mayTransfer = { "revoked" }))
+        assertEquals(0, port.writeCalls.size)
     }
 
     @Test

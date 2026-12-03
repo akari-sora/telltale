@@ -2,6 +2,7 @@ package com.cbstudio.telltale.usb
 
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
@@ -23,19 +24,19 @@ internal const val DIR_OUT = 0x00
 
 internal val COMM_INTERFACE = UsbInterfaceSnapshot(
     id = 0, interfaceClass = 0x02, subclass = 0x02, protocol = 0x01,
-    endpoints = listOf(UsbEndpointSnapshot(0x81, TYPE_INTERRUPT, DIR_IN, 16)),
+    endpoints = listOf(UsbEndpointSnapshot(0x81, TYPE_INTERRUPT, DIR_IN, 16)), alternateSetting = 0,
 )
 internal val BULK_OUT = UsbEndpointSnapshot(0x02, TYPE_BULK, DIR_OUT, 64)
 internal val BULK_IN = UsbEndpointSnapshot(0x82, TYPE_BULK, DIR_IN, 64)
 
 internal fun dataInterface(vararg endpoints: UsbEndpointSnapshot, id: Int = 1, interfaceClass: Int = 0x0A) =
-    UsbInterfaceSnapshot(id, interfaceClass, 0, 0, endpoints.toList())
+    UsbInterfaceSnapshot(id, interfaceClass, 0, 0, endpoints.toList(), 0)
 
 internal fun openPort(
     vendorId: Int = VID,
     productId: Int = PID,
     interfaces: List<UsbInterfaceSnapshot> = listOf(COMM_INTERFACE, dataInterface(BULK_OUT, BULK_IN)),
-) = UsbDescriptorSnapshot(vendorId, productId, interfaces)
+) = UsbDescriptorSnapshot(vendorId, productId, interfaces, listOf(1))
 
 /** Opaque synthetic names; deliberately not shaped like a device path. */
 internal const val DEVICE_A = "usb-test-device-A"
@@ -75,14 +76,14 @@ internal class QueueExecutor : Executor {
 internal val INLINE = Executor { it.run() }
 
 internal class ManualExecutor : Executor {
-    val tasks = ArrayList<Runnable>()
+    private val tasks = ConcurrentLinkedQueue<Runnable>()
 
     override fun execute(command: Runnable) {
         tasks.add(command)
     }
 
     fun runAll() {
-        while (tasks.isNotEmpty()) tasks.removeAt(0).run()
+        while (true) (tasks.poll() ?: return).run()
     }
 }
 
@@ -119,10 +120,9 @@ internal class FakePort : BulkPort {
         return onWrite(call)
     }
 
-    override fun close() {
-        closeCalls.incrementAndGet()
-        reads.add(ReadOutcome.Stopped)
-    }
+    override fun stop() { reads.add(ReadOutcome.Stopped) }
+
+    override fun close() { closeCalls.incrementAndGet() }
 }
 
 internal class RecordingSink : OwnerSink {

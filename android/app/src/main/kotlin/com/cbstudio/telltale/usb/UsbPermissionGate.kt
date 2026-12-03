@@ -13,10 +13,13 @@ internal enum class PermissionOutcome(val code: String) {
     DENIED("permissionDenied"),
     DETACHED("detached"),
     TIMED_OUT("permissionTimedOut"),
+    CANCELLED("openCancelled"),
+    FAILED("permissionRequestFailed"),
 }
 
 internal enum class OpenAuthorization(val code: String) {
     AUTHORIZED("authorized"),
+    CHANGED("deviceChanged"),
 
     /** No grant from this process for this attachment of the device. */
     NOT_GRANTED("permissionNotGranted"),
@@ -51,13 +54,13 @@ internal class UsbPermissionGate(private val maxTrackedDevices: Int = 32) {
     }
 
     private class Pending(
-        val identity: DeviceIdentity,
+        val identity: HostDevice,
         val token: String,
         val attachGeneration: Long,
         val complete: (PermissionOutcome) -> Unit,
     )
 
-    private class Grant(val identity: DeviceIdentity, val attachGeneration: Long)
+    private class Grant(val identity: HostDevice, val attachGeneration: Long)
 
     private var pending: Pending? = null
     private var grant: Grant? = null
@@ -74,12 +77,13 @@ internal class UsbPermissionGate(private val maxTrackedDevices: Int = 32) {
     /** One request at a time: a second dialog over the first has no defined owner. */
     @Synchronized
     fun begin(
-        identity: DeviceIdentity,
+        identity: HostDevice,
         token: String,
         complete: (PermissionOutcome) -> Unit,
     ): Begin {
         if (pending != null) return Begin.Busy
         val generation = attachGenerationOf(identity.deviceName)
+        grant = null
         pending = Pending(identity, token, generation, complete)
         return Begin.Started(generation)
     }
@@ -91,26 +95,29 @@ internal class UsbPermissionGate(private val maxTrackedDevices: Int = 32) {
     }
 
     @Synchronized
-    fun onResult(token: String?, hasPermissionNow: (String) -> Boolean): Resolution? {
+    fun onResult(token: String?, probe: (HostDevice) -> PermissionOutcome): Resolution? {
         val current = pending ?: return null
         if (token == null || token != current.token) return null
         pending = null
         if (attachGenerationOf(current.identity.deviceName) != current.attachGeneration) {
             return Resolution(PermissionOutcome.DETACHED, current.complete)
         }
-        if (!hasPermissionNow(current.identity.deviceName)) {
-            return Resolution(PermissionOutcome.DENIED, current.complete)
-        }
-        grant = Grant(current.identity, current.attachGeneration)
-        return Resolution(PermissionOutcome.GRANTED, current.complete)
+        val outcome = probe(current.identity)
+        if (outcome == PermissionOutcome.GRANTED) grant = Grant(current.identity, current.attachGeneration)
+        return Resolution(outcome, current.complete)
     }
 
     @Synchronized
-    fun onTimeout(token: String): Resolution? {
+    fun onTimeout(token: String): Resolution? = endPending(token, PermissionOutcome.TIMED_OUT)
+
+    @Synchronized
+    fun cancel(token: String): Resolution? = endPending(token, PermissionOutcome.CANCELLED)
+
+    private fun endPending(token: String, outcome: PermissionOutcome): Resolution? {
         val current = pending ?: return null
         if (token != current.token) return null
         pending = null
-        return Resolution(PermissionOutcome.TIMED_OUT, current.complete)
+        return Resolution(outcome, current.complete)
     }
 
     /** Attach and detach both end the previous attachment of [deviceName]. */
@@ -146,9 +153,18 @@ internal class UsbPermissionGate(private val maxTrackedDevices: Int = 32) {
     }
 
     @Synchronized
-    fun authorizeOpen(identity: DeviceIdentity, hasPermissionNow: Boolean): OpenAuthorization {
+    fun discardGrant(name: String) {
+        if (grant?.identity?.deviceName == name) grant = null
+    }
+
+    @Synchronized
+    fun authorizeOpen(identity: HostDevice, hasPermissionNow: Boolean): OpenAuthorization {
         val held = grant ?: return OpenAuthorization.NOT_GRANTED
-        if (held.identity != identity) return OpenAuthorization.NOT_GRANTED
+        if (held.identity.deviceName != identity.deviceName) return OpenAuthorization.NOT_GRANTED
+        if (held.identity != identity) {
+            grant = null
+            return OpenAuthorization.CHANGED
+        }
         if (held.attachGeneration != attachGenerationOf(identity.deviceName)) {
             grant = null
             return OpenAuthorization.NOT_GRANTED

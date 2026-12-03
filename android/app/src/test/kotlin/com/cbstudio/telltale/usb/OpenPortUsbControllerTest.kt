@@ -34,35 +34,39 @@ private class FakeHost : UsbHost {
     var lastToken: String? = null
     var receiverReleases = 0
     var watcher: ((String?) -> Unit)? = null
+    var failWatch = false
     var watchCalls = 0
-    var classify = ClosureCause.IO_FAILURE
+    var classify: ClosureCause? = null
+    var deviceId = 7
+    var inode = 11L
     val ports = ArrayList<FakePort>()
     var openFailure: String? = null
     val openedWith = ArrayList<MatchResult.Match>()
 
     override fun isAvailable() = available
 
-    override fun devices() = attached.map { HostDevice(it.key, it.value) }
+    override fun devices() = attached.map { HostDevice(it.key, it.value, deviceId, UsbDeviceNode(1, inode, 21)) }
 
-    override fun hasPermission(deviceName: String) = deviceName in permitted
+    override fun accessFailure(expected: HostDevice) = classify ?: probeUsbAccess(
+        expected, { devices().singleOrNull { it.deviceName == expected.deviceName } }, { expected.deviceName in permitted },
+    )
 
-    override fun requestPermission(deviceName: String, token: String, onResult: (String?) -> Unit): ReleaseOnce? {
+    override fun requestPermission(expected: HostDevice, token: String, onResult: (String?) -> Unit): ReleaseOnce? {
         if (failRequest) return null
         lastToken = token
         deliverResult = onResult
         return ReleaseOnce { receiverReleases += 1 }
     }
 
-    override fun open(deviceName: String, match: MatchResult.Match): HostOpen {
+    override fun open(expected: HostDevice, match: MatchResult.Match): HostOpen {
         openedWith.add(match)
         openFailure?.let { return HostOpen.Failed(it) }
         return HostOpen.Opened(FakePort().also(ports::add))
     }
 
-    override fun classifyFailure(deviceName: String) = classify
-
     override fun watchAttachment(onChanged: (String?) -> Unit) {
         watchCalls += 1
+        if (failWatch) throw IllegalStateException("watch unavailable")
         watcher = onChanged
     }
 }
@@ -94,7 +98,7 @@ class OpenPortUsbControllerTest {
 
     init {
         host.attached[DEVICE_A] = openPort()
-        endpoint.onListen { events.add(it) }
+        endpoint.onListen("lease-a") { events.add(it) }
     }
 
     @After
@@ -105,7 +109,8 @@ class OpenPortUsbControllerTest {
 
     private fun call(method: String, arguments: Any? = null, on: OpenPortUsbEndpoint = endpoint): FakeReply {
         val reply = FakeReply()
-        on.onMethod(method, arguments, reply)
+        val args = if (method == "open" && arguments == identityArgs) identityArgs + ("subscription" to "lease-a") else arguments
+        on.onMethod(method, args, reply)
         return reply
     }
 
@@ -182,6 +187,100 @@ class OpenPortUsbControllerTest {
         assertEquals(1, host.watchCalls)
     }
 
+    @Test
+    fun `registration failures refuse every open until watching succeeds`() {
+        host.failWatch = true
+        repeat(2) {
+            assertEquals(mapOf("status" to "openFailed", "detail" to "attachment_watch_failed"), open().map)
+        }
+        host.failWatch = false
+        grant()
+        assertEquals("opened", open().status)
+        assertEquals(3, host.watchCalls)
+    }
+
+    @Test
+    fun `an ambiguous opened handle consumes consent even when the name still matches`() {
+        grant()
+        host.openFailure = "deviceChanged"
+        assertEquals("deviceChanged", open().status)
+        host.openFailure = null
+        assertEquals("permissionNotGranted", open().status)
+        grant()
+        assertEquals("opened", open().status)
+    }
+
+    @Test
+    fun `a grant does not migrate when other descriptors change under its name`() {
+        grant()
+        host.attached[DEVICE_A] = openPort(interfaces = listOf(COMM_INTERFACE.copy(protocol = 9), dataInterface(BULK_OUT, BULK_IN)))
+        assertEquals("deviceChanged", open().status)
+        assertEquals("permissionNotGranted", open().status)
+        assertTrue(host.openedWith.isEmpty())
+    }
+
+    @Test
+    fun `endpoint teardown releases only its own pending permission request`() {
+        val other = OpenPortUsbEndpoint(process)
+        val first = call("requestPermission", identityArgs)
+        other.onEngineGone("engine_restart")
+        assertTrue(first.answers.isEmpty())
+        endpoint.onEngineGone("engine_destroyed")
+        assertEquals("openCancelled", first.status)
+        assertEquals(1, host.receiverReleases)
+        assertEquals(1, cancelledTimeouts)
+        val second = call("requestPermission", identityArgs, other)
+        host.permitted.add(DEVICE_A)
+        host.deliverResult!!("token-1")
+        assertTrue(second.answers.isEmpty())
+        host.deliverResult!!("token-2")
+        assertEquals("granted", second.status)
+    }
+
+    @Test
+    fun `recorded detach wins over a failed open and a later teardown`() {
+        grant()
+        val reply = call("open", identityArgs)
+        host.watcher!!(DEVICE_A)
+        endpoint.onEngineGone("engine_destroyed")
+        host.openFailure = "claimFailed"
+        io.runAll()
+        settle()
+        assertEquals("detached", reply.status)
+        assertNull(process.slot.current())
+    }
+
+    @Test
+    fun `stale event cancellation and delayed open cannot take the replacement listener`() {
+        grant()
+        assertEquals("opened", open().status)
+        endpoint.onCancel("lease-a")
+        settle()
+        endpoint.onListen("lease-b") { events.add(it) }
+        assertEquals("eventStreamNotListening", open().status)
+        val second = call("open", identityArgs + ("subscription" to "lease-b"))
+        io.runAll()
+        main.runAll()
+        assertEquals(2L, second.map["generation"])
+        endpoint.onCancel("lease-a")
+        host.ports[1].reads.add(ReadOutcome.Data(byteArrayOf(5)))
+        main.runUntil { events.isNotEmpty() }
+        assertEquals(2L, events.single()["generation"])
+        assertEquals(0, host.ports[1].closeCalls.get())
+    }
+
+    @Test
+    fun `same USB name and descriptors with a replaced node require another request`() {
+        grant()
+        host.inode = 12
+        assertEquals("deviceChanged", open().status)
+        host.inode = 11
+        assertEquals("permissionNotGranted", open().status)
+        grant()
+        host.deviceId = 8
+        assertEquals("deviceChanged", open().status)
+    }
+
     // ---- argument validation --------------------------------------------
 
     @Test
@@ -206,6 +305,10 @@ class OpenPortUsbControllerTest {
             "write" to mapOf("generation" to 1, "data" to ByteArray(1), "timeoutMs" to "100"),
             "write" to mapOf("generation" to 1, "data" to ByteArray(1), "timeoutMs" to Long.MAX_VALUE),
             "write" to mapOf("generation" to 1, "data" to ByteArray(1)),
+            "write" to mapOf("generation" to 1, "data" to ByteArray(1), "timeoutMs" to 100),
+            "write" to mapOf("generation" to 1, "data" to ByteArray(1), "timeoutMs" to 100, "epoch" to -1),
+            "withdrawWrites" to mapOf("generation" to 1),
+            "withdrawWrites" to mapOf("generation" to 1, "epoch" to "1"),
             "close" to mapOf("generation" to "1"),
             "close" to emptyMap<String, Any>(),
         )
@@ -340,7 +443,7 @@ class OpenPortUsbControllerTest {
     @Test
     fun `open without an event listener is refused`() {
         grant()
-        endpoint.onCancel()
+        endpoint.onCancel("lease-a")
         assertEquals("eventStreamNotListening", open().status)
         assertTrue(host.openedWith.isEmpty())
     }
@@ -351,9 +454,27 @@ class OpenPortUsbControllerTest {
         assertEquals("opened", open().status)
         assertEquals("alreadyOpen", open().status)
         val other = OpenPortUsbEndpoint(process)
-        other.onListen { }
+        other.onListen("lease-a") { }
         assertEquals("alreadyOpen", open(other).status)
         assertEquals(1, host.ports.size)
+    }
+
+    @Test
+    fun `an open after another engine held the cable says so`() {
+        // r13 item 5: the other engine's reply history is not this one's.
+        grant()
+        assertEquals(null, open().map["handoff"])
+        assertEquals("closed", call("close", mapOf("generation" to 1)).also { settle() }.status)
+        val other = OpenPortUsbEndpoint(process)
+        other.onListen("lease-a") { }
+        val handedOver = open(other)
+        assertEquals("opened", handedOver.status)
+        assertEquals(true, handedOver.map["handoff"])
+        assertEquals("closed", call("close", mapOf("generation" to 2), other).also { settle() }.status)
+        val again = open(other)
+        assertEquals("opened", again.status)
+        assertEquals(null, again.map["handoff"])
+        assertEquals("closed", call("close", mapOf("generation" to 3), other).also { settle() }.status)
     }
 
     @Test
@@ -408,22 +529,41 @@ class OpenPortUsbControllerTest {
     fun `write maps the owner's result and refuses foreign generations`() {
         grant()
         open()
-        val wrong = call("write", mapOf("generation" to 2, "data" to byteArrayOf(1), "timeoutMs" to 100))
+        val wrong = call("write", mapOf("generation" to 2, "data" to byteArrayOf(1), "timeoutMs" to 100, "epoch" to 0))
         assertEquals(
             mapOf("disposition" to "provenNotWritten", "bytesAccepted" to 0, "reason" to "wrong_generation"),
             wrong.map,
         )
         val other = OpenPortUsbEndpoint(process)
-        val foreign = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 100), other)
+        val foreign = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 100, "epoch" to 0), other)
         assertEquals("not_open", foreign.map["reason"])
-        val range = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 0))
+        val range = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 0, "epoch" to 0))
         assertEquals("timeout_out_of_range", range.map["reason"])
         assertTrue(host.ports.single().writeCalls.isEmpty())
 
-        val ok = call("write", mapOf("generation" to 1L, "data" to byteArrayOf(7, 8, 9), "timeoutMs" to 100))
+        val ok = call("write", mapOf("generation" to 1L, "data" to byteArrayOf(7, 8, 9), "timeoutMs" to 100, "epoch" to 0))
         main.runUntil { ok.answers.isNotEmpty() }
         assertEquals(mapOf("disposition" to "written", "bytesAccepted" to 3, "reason" to null), ok.map)
         assertEquals(listOf(WriteCall(7, 0, 3, 100)), host.ports.single().writeCalls)
+    }
+
+    @Test
+    fun `withdrawing writes is confirmed for the open generation only`() {
+        grant()
+        open()
+        val wrong = call("withdrawWrites", mapOf("generation" to 2, "epoch" to 1))
+        assertEquals("notOpen", wrong.status)
+        val withdrawn = call("withdrawWrites", mapOf("generation" to 1, "epoch" to 1))
+        main.runUntil { withdrawn.answers.isNotEmpty() }
+        assertEquals("withdrawn", withdrawn.status)
+        // A write admitted under the withdrawn epoch never reaches the port.
+        val stale = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 100, "epoch" to 0))
+        main.runUntil { stale.answers.isNotEmpty() }
+        assertEquals(
+            mapOf("disposition" to "provenNotWritten", "bytesAccepted" to 0, "reason" to "revoked"),
+            stale.map,
+        )
+        assertTrue(host.ports.single().writeCalls.isEmpty())
     }
 
     @Test
@@ -444,6 +584,9 @@ class OpenPortUsbControllerTest {
             mapOf("event" to "closed", "generation" to 1L, "cause" to "permissionRevoked", "detail" to "rx_wait_failed"),
             events[1],
         )
+        host.classify = null
+        assertEquals("permissionNotGranted", open().status)
+        grant()
         // Until the release has run the slot stays held: the cable is not free yet.
         assertEquals("releaseInProgress", open().status)
         releaser.runUntil { process.slot.current() == null }
@@ -485,7 +628,7 @@ class OpenPortUsbControllerTest {
         assertEquals("closedByOwner", events.single()["cause"])
         assertEquals("notOpen", call("close", mapOf("generation" to 1)).status)
         assertEquals(1, host.ports.single().closeCalls.get())
-        val late = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 100))
+        val late = call("write", mapOf("generation" to 1, "data" to byteArrayOf(1), "timeoutMs" to 100, "epoch" to 0))
         assertEquals("not_open", late.map["reason"])
     }
 
@@ -493,12 +636,12 @@ class OpenPortUsbControllerTest {
     fun `cancelling the event stream or losing the engine closes the pipe`() {
         grant()
         open()
-        endpoint.onCancel()
+        endpoint.onCancel("lease-a")
         settle()
         assertEquals(1, host.ports[0].closeCalls.get())
         assertNull(process.slot.current())
 
-        endpoint.onListen { events.add(it) }
+        endpoint.onListen("lease-a") { events.add(it) }
         open()
         endpoint.onEngineGone("engine_destroyed")
         settle()

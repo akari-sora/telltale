@@ -19,7 +19,7 @@ class OpenPortDeviceMatcherTest {
     }
 
     @Test
-    fun `endpoint addresses and interface id are not hard-coded`() {
+    fun `a different bulk pair is refused even when both endpoints are valid`() {
         val moved = openPort(
             interfaces = listOf(
                 COMM_INTERFACE,
@@ -30,7 +30,7 @@ class OpenPortDeviceMatcherTest {
                 ),
             ),
         )
-        assertEquals(MatchResult.Match(3, 0x85, 0x04, 512), OpenPortDeviceMatcher.match(moved))
+        assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(moved))
     }
 
     @Test
@@ -97,6 +97,28 @@ class OpenPortDeviceMatcherTest {
             interfaces = listOf(dataInterface(BULK_OUT, UsbEndpointSnapshot(0x02, TYPE_BULK, DIR_IN, 64))),
         )
         assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(device))
+    }
+
+    @Test
+    fun `endpoint zero and a second use of the data interface id are refused`() {
+        for (pair in listOf(
+            listOf(BULK_IN, BULK_OUT.copy(address = 0)),
+            listOf(BULK_IN.copy(address = 0x80), BULK_OUT),
+            listOf(BULK_IN, BULK_OUT.copy(address = 0x12)),
+        )) {
+            assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(openPort(interfaces = listOf(dataInterface(*pair.toTypedArray())))))
+        }
+        val ambiguous = openPort(interfaces = listOf(COMM_INTERFACE.copy(id = 1), dataInterface(BULK_OUT, BULK_IN)))
+        assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(ambiguous))
+    }
+
+    @Test
+    fun `only the single supported configuration and default data alternate qualify`() {
+        for (ids in listOf(emptyList(), listOf(2), listOf(1, 2))) {
+            assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(openPort().copy(configurationIds = ids)))
+        }
+        val alternate = dataInterface(BULK_OUT, BULK_IN).copy(alternateSetting = 1)
+        assertEquals(MatchRefusal.ENDPOINTS_UNEXPECTED, refusal(openPort(interfaces = listOf(alternate))))
     }
 
     @Test

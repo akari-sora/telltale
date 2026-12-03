@@ -8,6 +8,9 @@ internal sealed interface ReadOutcome {
 
     class Failed(val detail: String) : ReadOutcome
 
+    /** A bounded wait expired with no completion. */
+    data object Idle : ReadOutcome
+
     /** The port was closed while the read waited. */
     data object Stopped : ReadOutcome
 }
@@ -15,15 +18,17 @@ internal sealed interface ReadOutcome {
 /**
  * The claimed bulk pair. The only seam between this file and Android.
  *
- * [read] blocks until bytes arrive, the pipe fails or [close] is called.
+ * [read] waits for one bounded completion. [stop] prevents posts and cancels queued reads.
  * [write] is one transfer call: it returns the number of bytes the operating
- * system accepted, or a negative value. [close] unblocks both and releases
- * the interface and the connection.
+ * system accepted, or a negative value. [close] reaps requests and releases
+ * the interface and the connection after the reader and writer have exited.
  */
 internal interface BulkPort {
     fun read(): ReadOutcome
 
     fun write(buffer: ByteArray, offset: Int, length: Int, timeoutMs: Int): Int
+
+    fun stop()
 
     fun close()
 }
@@ -78,74 +83,42 @@ internal data class IoLimits(
     val maxRxQueuedBytes: Int = 1024 * 1024,
     val maxEventBytes: Int = 64 * 1024,
     val maxConsecutiveEmptyReads: Int = 64,
-    val maxConsecutiveZeroProgress: Int = 3,
+    val joinTimeoutMs: Long = 1_500,
 )
 
 /**
- * One logical write as a loop of transfer calls.
+ * A command and its payload must reach the cable in the same bulk OUT transfer.
  *
- * Bulk writes can be short, and a half-written command line desynchronises
- * the adapter's parser (bisak/openport-j2534@343fc1b5 `src/op_usb.c` lines
- * 250-281, whose loop shape this adapts), so the loop continues until every
- * byte is accepted or the deadline passes.
- *
- * What it reports is limited to what the transfer call proves:
- *  * `provenNotWritten` only when no transfer call was made at all.
- *  * A negative return is `partialOrUnknown` even on the first call with
- *    nothing accepted. Android's `bulkTransfer` returns the same negative
- *    value for a timeout as for a failure, and after a timeout the host
- *    controller may already have moved packets, so "nothing left" cannot be
- *    proven from the return value.
- *  * Zero-length progress is bounded so a pipe that accepts nothing cannot
- *    spin until the deadline.
+ * [mayTransfer] is asked immediately before the transfer and answers null to
+ * let it begin, or the reason it may not ("closed", "revoked"); a refusal is
+ * proven unwritten.
  */
-internal object WriteLoop {
+internal object BulkWrite {
     fun run(
         port: BulkPort,
         bytes: ByteArray,
         deadlineMs: Long,
         clock: MonotonicClock,
-        maxConsecutiveZeroProgress: Int,
-        mayTransfer: () -> Boolean,
-        onProgress: (Int) -> Unit,
+        mayTransfer: () -> String?,
     ): WriteResult {
-        var accepted = 0
-        var transfers = 0
-        var zeroStreak = 0
-        while (accepted < bytes.size) {
-            val left = deadlineMs - clock.nowMs()
-            if (left <= 0) {
-                return if (transfers == 0) WriteResult.notWritten("deadline_before_first_transfer")
-                else WriteResult.unknown(accepted, "deadline")
-            }
-            if (!mayTransfer()) {
-                return if (transfers == 0) WriteResult.notWritten("closed")
-                else WriteResult.unknown(accepted, "closed_during_write")
-            }
-            transfers += 1
-            val remaining = bytes.size - accepted
-            // The platform call treats 0 as "wait forever"; `left` is at
-            // least 1 here, and the clamp keeps a long deadline in range.
-            val timeoutMs = left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            val moved = try {
-                port.write(bytes, accepted, remaining, timeoutMs)
-            } catch (_: RuntimeException) {
-                return WriteResult.unknown(accepted, "transfer_exception")
-            }
-            if (moved < 0) return WriteResult.unknown(accepted, "transfer_error")
-            if (moved > remaining) return WriteResult.unknown(accepted, "transfer_overreport")
-            if (moved == 0) {
-                zeroStreak += 1
-                if (zeroStreak >= maxConsecutiveZeroProgress) {
-                    return WriteResult.unknown(accepted, "zero_progress")
-                }
-                continue
-            }
-            zeroStreak = 0
-            accepted += moved
-            onProgress(accepted)
+        if (deadlineMs - clock.nowMs() <= 0) return WriteResult.notWritten("deadline_before_first_transfer")
+        mayTransfer()?.let { return WriteResult.notWritten(it) }
+        // The budget is taken once the permit is held, so waiting for it
+        // cannot let bulk OUT start after the cutoff (r13 item 6).
+        val left = deadlineMs - clock.nowMs()
+        if (left <= 0) return WriteResult.notWritten("deadline_before_first_transfer")
+        val moved = try {
+            port.write(bytes, 0, bytes.size, left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        } catch (_: RuntimeException) {
+            return WriteResult.unknown(0, "transfer_exception")
         }
-        return WriteResult.written(accepted)
+        return when {
+            moved == bytes.size -> WriteResult.written(moved)
+            moved < 0 -> WriteResult.unknown(0, "transfer_error")
+            moved == 0 -> WriteResult.unknown(0, "zero_progress")
+            moved > bytes.size -> WriteResult.unknown(0, "transfer_overreport")
+            else -> WriteResult.unknown(moved, "short_transfer")
+        }
     }
 }
 
@@ -170,18 +143,19 @@ internal class OpenPortIoOwner(
     private val deliver: Executor,
     private val release: Executor,
     private val sink: OwnerSink,
-    private val classifyFailure: () -> ClosureCause,
+    private val accessFailure: () -> ClosureCause?,
     private val limits: IoLimits = IoLimits(),
     private val onReleased: (Long) -> Unit = {},
 ) {
     private class PendingWrite(
         val bytes: ByteArray,
         val deadlineMs: Long,
+        /** The write permit it was handed over under (see [withdraw]). */
+        val epoch: Long,
         val reply: (WriteResult) -> Unit,
     ) {
         var settled = false
         var transferStarted = false
-        var accepted = 0
     }
 
     // java.lang.Object on purpose: the writer thread parks on its monitor.
@@ -189,8 +163,10 @@ internal class OpenPortIoOwner(
     private val lock = Object()
     private var started = false
     private var closed = false
-    private var released = false
-    private val releaseWaiters = ArrayList<() -> Unit>()
+    private var releaseResult: Boolean? = null
+    private var workers = 0
+    private var releaseOnExit = false
+    private val releaseWaiters = ArrayList<(Boolean) -> Unit>()
 
     private val rxQueue = ArrayDeque<ByteArray>()
     private var rxQueuedBytes = 0
@@ -200,8 +176,14 @@ internal class OpenPortIoOwner(
     private var queuedWriteBytes = 0
     private var inFlight: PendingWrite? = null
 
-    private val reader = Thread({ readLoop() }, "openport-usb-rx-$generation")
-    private val writer = Thread({ writeLoop() }, "openport-usb-tx-$generation")
+    /** Writes of an earlier epoch may not begin a transfer (see [withdraw]). */
+    private var permitEpoch = 0L
+
+    /** [withdraw] confirmations held until the older write in flight settles. */
+    private val confirmAfterInFlight = ArrayList<() -> Unit>()
+
+    private val reader = Thread({ runWorker(::readLoop) }, "openport-usb-rx-$generation")
+    private val writer = Thread({ runWorker(::writeLoop) }, "openport-usb-tx-$generation")
 
     val isClosed: Boolean get() = synchronized(lock) { closed }
 
@@ -209,24 +191,48 @@ internal class OpenPortIoOwner(
         synchronized(lock) {
             if (started || closed) return
             started = true
+            workers = 2
+            reader.isDaemon = true
+            writer.isDaemon = true
+            reader.start()
+            writer.start()
         }
-        reader.isDaemon = true
-        writer.isDaemon = true
-        reader.start()
-        writer.start()
     }
 
-    /** Test seam: waits for both threads to end. Never called on the main thread. */
+    private fun runWorker(loop: () -> Unit) {
+        try {
+            loop()
+        } finally {
+            val finish = synchronized(lock) {
+                workers -= 1
+                workers == 0 && releaseOnExit
+            }
+            if (finish) release.execute(::finishAfterExit)
+        }
+    }
+
+    /** Both joins share one deadline. Thread.join(0) would wait forever. */
     fun awaitThreads(timeoutMs: Long): Boolean {
-        reader.join(timeoutMs)
-        writer.join(timeoutMs)
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000
+        for (thread in listOf(reader, writer)) {
+            val left = deadline - System.nanoTime()
+            if (thread.isAlive && left > 0) {
+                try {
+                    thread.join(left / 1_000_000, (left % 1_000_000).toInt())
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return false
+                }
+            }
+        }
         return !reader.isAlive && !writer.isAlive
     }
 
-    fun write(bytes: ByteArray, timeoutMs: Int, reply: (WriteResult) -> Unit) {
+    fun write(bytes: ByteArray, timeoutMs: Int, epoch: Long = 0L, reply: (WriteResult) -> Unit) {
         synchronized(lock) {
             val refusal = when {
                 closed || !started -> "closed"
+                epoch < permitEpoch -> "revoked"
                 bytes.isEmpty() -> "empty"
                 bytes.size > limits.maxWriteBytes -> "oversize"
                 timeoutMs !in 1..limits.maxWriteTimeoutMs -> "timeout_out_of_range"
@@ -240,10 +246,46 @@ internal class OpenPortIoOwner(
             }
             // The deadline runs from submission: time spent queued behind
             // another write is part of what the caller agreed to wait.
-            writeQueue.addLast(PendingWrite(bytes.copyOf(), clock.nowMs() + timeoutMs, reply))
+            writeQueue.addLast(PendingWrite(bytes.copyOf(), clock.nowMs() + timeoutMs, epoch, reply))
             queuedWriteBytes += bytes.size
             lock.notifyAll()
         }
+    }
+
+    /**
+     * Raises the write permit to [epoch] (Q4). Under the lock that admits
+     * writes and starts transfers: every queued write of an earlier epoch is
+     * answered as proven unwritten ("revoked"), and the one the writer has
+     * taken but not begun is refused at its permit check, immediately before
+     * bulk OUT. A write whose transfer may have begun is not withdrawn: it
+     * went out before the revocation, and [reply] waits until it has settled
+     * (r11 row 6). [reply] is posted after all of those answers; from then on
+     * no write of an earlier epoch can begin a transfer or is still in one.
+     */
+    fun withdraw(epoch: Long, reply: (Boolean) -> Unit) {
+        synchronized(lock) {
+            if (epoch > permitEpoch) permitEpoch = epoch
+            val revoked = writeQueue.filter { it.epoch < permitEpoch }
+            writeQueue.removeAll(revoked)
+            for (write in revoked) {
+                queuedWriteBytes -= write.bytes.size
+                settle(write, WriteResult.notWritten("revoked"))
+            }
+            val running = inFlight
+            // Settled by close() is not left: a started writer may still be
+            // in bulk OUT until it returns (r13 item 8).
+            if (running != null && running.epoch < permitEpoch && (!running.settled || running.transferStarted)) {
+                confirmAfterInFlight.add { reply(true) }
+            } else {
+                deliver.execute { reply(true) }
+            }
+        }
+    }
+
+    /** Caller holds [lock]: the write in flight has just been settled. */
+    private fun releaseConfirmations() {
+        for (confirm in confirmAfterInFlight) deliver.execute(confirm)
+        confirmAfterInFlight.clear()
     }
 
     /**
@@ -252,11 +294,12 @@ internal class OpenPortIoOwner(
      * unknown unless its first transfer had not started. The transfer's own
      * later return is then discarded by the once-guard in [settle].
      */
-    fun close(cause: ClosureCause, detail: String?, whenReleased: (() -> Unit)? = null) {
+    fun close(cause: ClosureCause, detail: String?, whenReleased: ((Boolean) -> Unit)? = null) {
         synchronized(lock) {
             if (closed) {
                 if (whenReleased != null) {
-                    if (released) deliver.execute(whenReleased) else releaseWaiters.add(whenReleased)
+                    val result = releaseResult
+                    if (result == null) releaseWaiters.add(whenReleased) else deliver.execute { whenReleased(result) }
                 }
                 return
             }
@@ -270,12 +313,16 @@ internal class OpenPortIoOwner(
                 settle(
                     write,
                     if (write.transferStarted) {
-                        WriteResult.unknown(write.accepted, "closed_during_write")
+                        WriteResult.unknown(0, "closed_during_write")
                     } else {
                         WriteResult.notWritten("closed")
                     },
                 )
             }
+            // A started write may still be about to enter bulk OUT: its
+            // withdrawal is confirmed once the writer returns or the handle
+            // release is confirmed (r13 item 8).
+            if (inFlight?.transferStarted != true) releaseConfirmations()
             if (whenReleased != null) releaseWaiters.add(whenReleased)
             deliver.execute { sink.onClosed(generation, cause, detail) }
             lock.notifyAll()
@@ -284,17 +331,45 @@ internal class OpenPortIoOwner(
         // releasing can coincide with a transfer still inside the kernel.
         release.execute {
             try {
-                port.close()
+                port.stop()
             } catch (_: RuntimeException) {
-                // Nothing further can be released; the slot is still freed.
+                // A failed cancel still requires worker exit and final handle cleanup.
             }
-            onReleased(generation)
-            synchronized(lock) {
-                released = true
-                for (waiter in releaseWaiters) deliver.execute(waiter)
-                releaseWaiters.clear()
+            if (awaitThreads(limits.joinTimeoutMs)) {
+                finishRelease()
+            } else {
+                // A timed-out transfer still owns the handle. Its eventual exit
+                // schedules cleanup once, without polling or opening a second owner.
+                reportRelease(false)
+                val exited = synchronized(lock) {
+                    releaseOnExit = true
+                    workers == 0
+                }
+                if (exited) finishAfterExit()
             }
         }
+    }
+
+    private fun finishAfterExit() {
+        if (awaitThreads(limits.joinTimeoutMs)) finishRelease() else reportRelease(false)
+    }
+
+    private fun finishRelease() {
+        val success = try {
+            port.close()
+            true
+        } catch (_: RuntimeException) {
+            false
+        }
+        if (success) onReleased(generation)
+        reportRelease(success)
+    }
+
+    private fun reportRelease(success: Boolean) = synchronized(lock) {
+        if (success) releaseConfirmations()
+        releaseResult = success
+        for (waiter in releaseWaiters) deliver.execute { waiter(success) }
+        releaseWaiters.clear()
     }
 
     /** Caller holds [lock]. Posting inside it keeps replies ahead of the closure. */
@@ -306,21 +381,27 @@ internal class OpenPortIoOwner(
 
     private fun readLoop() {
         var emptyStreak = 0
-        while (true) {
+        while (!isClosed) {
             val outcome = try {
                 port.read()
             } catch (_: RuntimeException) {
                 ReadOutcome.Failed("read_exception")
             }
             when (outcome) {
+                ReadOutcome.Idle -> {
+                    safeProbe()?.let {
+                        close(it, "idle_access_check")
+                        return
+                    }
+                }
                 is ReadOutcome.Stopped -> {
                     // Only close() stops the port; anything else stopping it
                     // is a failure the owner must not sit on silently.
-                    close(ClosureCause.IO_FAILURE, "read_stopped")
+                    if (!isClosed) close(safeProbe() ?: ClosureCause.IO_FAILURE, "read_stopped")
                     return
                 }
                 is ReadOutcome.Failed -> {
-                    if (!isClosed) close(safeClassify(), outcome.detail)
+                    if (!isClosed) close(safeProbe() ?: ClosureCause.IO_FAILURE, outcome.detail)
                     return
                 }
                 is ReadOutcome.Data -> {
@@ -329,7 +410,7 @@ internal class OpenPortIoOwner(
                         // completion; an endless run of them is a dead pipe.
                         emptyStreak += 1
                         if (emptyStreak >= limits.maxConsecutiveEmptyReads) {
-                            close(ClosureCause.IO_FAILURE, "rx_empty_streak")
+                            close(safeProbe() ?: ClosureCause.IO_FAILURE, "rx_empty_streak")
                             return
                         }
                         continue
@@ -363,72 +444,94 @@ internal class OpenPortIoOwner(
         return true
     }
 
-    /** Runs on [deliver]. Coalesces what queued up into bounded events. */
+    /** Yield the main looper between bounded events so teardown can run under load. */
     private fun drain() {
-        while (true) {
-            val event = synchronized(lock) {
-                // close() empties the queue and enqueue() refuses afterwards,
-                // so a closed pipe always lands here with nothing to deliver.
-                if (rxQueue.isEmpty()) {
-                    drainScheduled = false
-                    return
-                }
-                var size = 0
-                var count = 0
-                for (chunk in rxQueue) {
-                    if (count > 0 && size + chunk.size > limits.maxEventBytes) break
-                    size += chunk.size
-                    count += 1
-                }
-                val merged = ByteArray(size)
-                var at = 0
-                repeat(count) {
-                    val chunk = rxQueue.removeFirst()
-                    chunk.copyInto(merged, at)
-                    at += chunk.size
-                }
-                rxQueuedBytes -= size
-                merged
+        val event = synchronized(lock) {
+            // close() empties the queue and enqueue() refuses afterwards,
+            // so a closed pipe always lands here with nothing to deliver.
+            if (rxQueue.isEmpty()) {
+                drainScheduled = false
+                return
             }
-            sink.onChunk(generation, event)
+            var size = 0
+            var count = 0
+            for (chunk in rxQueue) {
+                if (count > 0 && size + chunk.size > limits.maxEventBytes) break
+                size += chunk.size
+                count += 1
+            }
+            val merged = ByteArray(size)
+            var at = 0
+            repeat(count) {
+                val chunk = rxQueue.removeFirst()
+                chunk.copyInto(merged, at)
+                at += chunk.size
+            }
+            rxQueuedBytes -= size
+            merged
+        }
+        sink.onChunk(generation, event)
+        synchronized(lock) {
+            if (rxQueue.isEmpty()) {
+                drainScheduled = false
+            } else {
+                deliver.execute { drain() }
+            }
         }
     }
 
     private fun writeLoop() {
         while (true) {
             val write = synchronized(lock) {
-                while (writeQueue.isEmpty() && !closed) lock.wait()
+                while (writeQueue.isEmpty() && !closed) lock.wait(1_000)
                 if (closed) return
                 val next = writeQueue.removeFirst()
                 queuedWriteBytes -= next.bytes.size
                 inFlight = next
                 next
             }
-            val result = WriteLoop.run(
+            val result = BulkWrite.run(
                 port = port,
                 bytes = write.bytes,
                 deadlineMs = write.deadlineMs,
                 clock = clock,
-                maxConsecutiveZeroProgress = limits.maxConsecutiveZeroProgress,
                 mayTransfer = {
                     synchronized(lock) {
-                        if (closed) false else {
-                            write.transferStarted = true
-                            true
+                        when {
+                            closed -> "closed"
+                            write.epoch < permitEpoch -> "revoked"
+                            clock.nowMs() >= write.deadlineMs -> "deadline_before_first_transfer"
+                            else -> {
+                                write.transferStarted = true
+                                null
+                            }
                         }
                     }
                 },
-                onProgress = { accepted -> synchronized(lock) { write.accepted = accepted } },
             )
+            val short = result.reason == "short_transfer"
+            val cause = when {
+                short -> ClosureCause.IO_FAILURE
+                result.disposition == WriteDisposition.PARTIAL_OR_UNKNOWN -> safeProbe() ?: ClosureCause.IO_FAILURE
+                else -> null
+            }
             synchronized(lock) {
                 inFlight = null
                 settle(write, result)
+                releaseConfirmations()
+                if (cause != null) close(cause, result.reason)
+            }
+            if (cause != null) {
+                // A short transfer already proves framing loss. Recheck permission
+                // after retiring it so a slow probe cannot let an owner-close win.
+                if (short) safeProbe()
+                return
             }
         }
     }
 
-    private fun safeClassify(): ClosureCause = try {
-        classifyFailure()
+    private fun safeProbe(): ClosureCause? = try {
+        accessFailure()
     } catch (_: RuntimeException) {
         ClosureCause.IO_FAILURE
     }

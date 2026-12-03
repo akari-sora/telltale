@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
@@ -14,11 +13,17 @@ import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.hardware.usb.UsbRequest
 import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructStat
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import java.nio.ByteBuffer
+import java.util.concurrent.Executor
 import java.util.concurrent.TimeoutException
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The Android half of the USB seam: this whole file is the shell that the
@@ -30,9 +35,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * the CDC data interface and uses its bulk pair, as upstream does over
  * libusb (bisak/openport-j2534@343fc1b5 `src/op_usb.c` lines 580-589).
  */
-internal class AndroidUsbHost(context: Context) : UsbHost {
+internal class AndroidUsbHost(context: Context, private val release: Executor) : UsbHost {
     private val app: Context = context.applicationContext
-    private val requestCodes = AtomicInteger(0)
 
     private fun manager(): UsbManager? = app.getSystemService(Context.USB_SERVICE) as? UsbManager
 
@@ -45,54 +49,48 @@ internal class AndroidUsbHost(context: Context) : UsbHost {
         return manager() != null
     }
 
-    private fun attached(): Collection<UsbDevice> = try {
-        manager()?.deviceList?.values ?: emptyList()
-    } catch (_: RuntimeException) {
-        emptyList()
-    }
+    private fun attached(): Collection<UsbDevice> = checkNotNull(manager()).deviceList.values
 
-    private fun find(deviceName: String): UsbDevice? = attached().firstOrNull { it.deviceName == deviceName }
+    private fun find(deviceName: String): UsbDevice? = attached().singleOrNull { it.deviceName == deviceName }
 
     override fun devices(): List<HostDevice> = attached()
         .filter { OpenPortDeviceMatcher.isOpenPortFamily(it.vendorId, it.productId) }
-        .map { HostDevice(it.deviceName, snapshot(it)) }
+        .map(::describe)
 
-    private fun snapshot(device: UsbDevice): UsbDescriptorSnapshot = UsbDescriptorSnapshot(
-        vendorId = device.vendorId,
-        productId = device.productId,
-        interfaces = (0 until device.interfaceCount).map { index ->
-            val usbInterface = device.getInterface(index)
-            UsbInterfaceSnapshot(
-                id = usbInterface.id,
-                interfaceClass = usbInterface.interfaceClass,
-                subclass = usbInterface.interfaceSubclass,
-                protocol = usbInterface.interfaceProtocol,
-                endpoints = (0 until usbInterface.endpointCount).map { endpointIndex ->
-                    val endpoint = usbInterface.getEndpoint(endpointIndex)
-                    UsbEndpointSnapshot(
-                        address = endpoint.address,
-                        type = endpoint.type,
-                        direction = endpoint.direction,
-                        maxPacketSize = endpoint.maxPacketSize,
-                    )
-                },
-            )
-        },
-    )
+    private fun node(stat: StructStat): UsbDeviceNode? =
+        if (OsConstants.S_ISCHR(stat.st_mode) && stat.st_ino != 0L) {
+            UsbDeviceNode(stat.st_dev, stat.st_ino, stat.st_rdev)
+        } else null
 
-    override fun hasPermission(deviceName: String): Boolean {
-        val device = find(deviceName) ?: return false
-        return try {
-            manager()?.hasPermission(device) == true
-        } catch (_: RuntimeException) {
-            false
+    private fun describe(device: UsbDevice): HostDevice {
+        val configs = (0 until device.configurationCount).map(device::getConfiguration)
+        val interfaces = configs.flatMap { config ->
+            (0 until config.interfaceCount).map { snapshot(config.getInterface(it)) }
         }
+        val descriptors = UsbDescriptorSnapshot(device.vendorId, device.productId, interfaces, configs.map { it.id })
+        val identity = try {
+            node(Os.stat(device.deviceName))
+        } catch (_: Exception) {
+            null
+        }
+        return HostDevice(device.deviceName, descriptors, device.deviceId, identity)
     }
 
-    override fun classifyFailure(deviceName: String): ClosureCause = when {
-        find(deviceName) == null -> ClosureCause.DETACHED
-        !hasPermission(deviceName) -> ClosureCause.PERMISSION_REVOKED
-        else -> ClosureCause.IO_FAILURE
+    private fun snapshot(iface: UsbInterface) = UsbInterfaceSnapshot(
+        iface.id, iface.interfaceClass, iface.interfaceSubclass, iface.interfaceProtocol,
+        (0 until iface.endpointCount).map { index ->
+            val ep = iface.getEndpoint(index)
+            UsbEndpointSnapshot(ep.address, ep.type, ep.direction, ep.maxPacketSize)
+        },
+        iface.alternateSetting,
+    )
+
+    override fun accessFailure(expected: HostDevice): ClosureCause? {
+        var device: UsbDevice? = null
+        return probeUsbAccess(expected, {
+            device = find(expected.deviceName)
+            device?.let(::describe)
+        }, { checkNotNull(manager()).hasPermission(checkNotNull(device)) })
     }
 
     /**
@@ -109,41 +107,48 @@ internal class AndroidUsbHost(context: Context) : UsbHost {
      * "Restrictions to implicit and pending intents")
      * does not come into play.
      *
-     * PendingIntent identity ignores extras, so each request takes a fresh
-     * request code; otherwise a second request would reuse the first one's
-     * token. The receiver is NOT_EXPORTED: the PendingIntent is sent with
-     * this app's own identity, so no other app can deliver this action.
+     * The random token is part of the action used by Intent.filterEquals, including
+     * across process restarts. No request-code counter or mutable fill-in extras are needed.
      */
     override fun requestPermission(
-        deviceName: String,
+        expected: HostDevice,
         token: String,
         onResult: (String?) -> Unit,
     ): ReleaseOnce? {
         val usb = manager() ?: return null
-        val device = find(deviceName) ?: return null
+        val device = find(expected.deviceName) ?: return null
+        if (describe(device) != expected) return null
+        val action = permissionAction(token)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == ACTION_PERMISSION) onResult(intent.getStringExtra(EXTRA_TOKEN))
+                if (intent.action == action) onResult(token)
             }
         }
         ContextCompat.registerReceiver(
             app,
             receiver,
-            IntentFilter(ACTION_PERMISSION),
+            IntentFilter(action),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        var pending: PendingIntent? = null
         val registration = ReleaseOnce {
-            try {
-                app.unregisterReceiver(receiver)
-            } catch (_: IllegalArgumentException) {
-                // Already gone with the process state; nothing left to release.
+            release.execute {
+                try {
+                    pending?.cancel()
+                } finally {
+                    try {
+                        app.unregisterReceiver(receiver)
+                    } catch (_: IllegalArgumentException) {
+                        // The receiver was already released.
+                    }
+                }
             }
         }
         return try {
-            val intent = Intent(ACTION_PERMISSION).setPackage(app.packageName).putExtra(EXTRA_TOKEN, token)
-            val pending = PendingIntent.getBroadcast(
+            val intent = Intent(action).setPackage(app.packageName)
+            pending = PendingIntent.getBroadcast(
                 app,
-                requestCodes.incrementAndGet(),
+                0,
                 intent,
                 PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
             )
@@ -181,36 +186,39 @@ internal class AndroidUsbHost(context: Context) : UsbHost {
         ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
-    override fun open(deviceName: String, match: MatchResult.Match): HostOpen {
+    override fun open(expected: HostDevice, match: MatchResult.Match): HostOpen {
+        // requestWait() on API 24-25 has no timeout. A bounded read/reap is required.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return HostOpen.Failed("openFailed", "bounded_wait_unavailable")
         val usb = manager() ?: return HostOpen.Failed("usbHostUnavailable")
-        val device = find(deviceName) ?: return HostOpen.Failed("deviceNotFound")
-        // Judged again on the object actually being opened, so the endpoints
-        // used are the ones the matcher approved for this very device.
-        if (OpenPortDeviceMatcher.match(snapshot(device)) != match) return HostOpen.Failed("deviceChanged")
-        val dataInterface = (0 until device.interfaceCount).map(device::getInterface)
-            .firstOrNull { it.id == match.dataInterfaceId && it.interfaceClass == UsbConstants.USB_CLASS_CDC_DATA }
-            ?: return HostOpen.Failed("deviceChanged")
-        val endpoints = (0 until dataInterface.endpointCount).map(dataInterface::getEndpoint)
-        val bulkIn = endpoints.firstOrNull { it.address == match.bulkInAddress }
-        val bulkOut = endpoints.firstOrNull { it.address == match.bulkOutAddress }
-        if (bulkIn == null || bulkOut == null) return HostOpen.Failed("deviceChanged")
-        val connection = try {
-            usb.openDevice(device)
-        } catch (_: RuntimeException) {
-            null
-        } ?: return HostOpen.Failed("openFailed")
-        if (!connection.claimInterface(dataInterface, true)) {
-            connection.close()
-            return HostOpen.Failed("claimFailed")
-        }
-        return HostOpen.Opened(AndroidBulkPort(connection, dataInterface, bulkIn, bulkOut))
-    }
-
-    private companion object {
-        const val ACTION_PERMISSION = "com.cbstudio.telltale.usb.OPENPORT_PERMISSION"
-        const val EXTRA_TOKEN = "com.cbstudio.telltale.usb.extra.TOKEN"
+        val device = find(expected.deviceName) ?: return HostOpen.Failed("deviceNotFound")
+        if (describe(device) != expected) return HostOpen.Failed("deviceChanged")
+        val config = device.getConfiguration(0)
+        val iface = (0 until config.interfaceCount).map(config::getInterface).singleOrNull {
+            it.id == match.dataInterfaceId && it.alternateSetting == 0
+        } ?: return HostOpen.Failed("deviceChanged")
+        val endpoints = (0 until iface.endpointCount).map(iface::getEndpoint)
+        val bulkIn = endpoints.singleOrNull { it.address == match.bulkInAddress } ?: return HostOpen.Failed("deviceChanged")
+        val bulkOut = endpoints.singleOrNull { it.address == match.bulkOutAddress } ?: return HostOpen.Failed("deviceChanged")
+        val connection = usb.openDevice(device) ?: return HostOpen.Failed("openFailed")
+        return claimVerifiedHandle(
+            expected,
+            current = { find(expected.deviceName)?.let(::describe) },
+            openedDeviceId = {
+                val name = Os.readlink("/proc/self/fd/${connection.fileDescriptor}")
+                if (name == expected.deviceName) UsbDevice.getDeviceId(name) else -1
+            },
+            openedNode = {
+                ParcelFileDescriptor.fromFd(connection.fileDescriptor).use { node(Os.fstat(it.fileDescriptor)) }
+            },
+            descriptors = { connection.rawDescriptors },
+            claim = { connection.claimInterface(iface, true) },
+            port = { AndroidBulkPort(connection, iface, bulkIn, bulkOut) },
+            closeConnection = connection::close,
+        )
     }
 }
+
+internal fun permissionAction(token: String): String = "com.cbstudio.telltale.usb.OPENPORT_PERMISSION.$token"
 
 /**
  * The claimed bulk pair over `UsbDeviceConnection`.
@@ -225,98 +233,66 @@ internal class AndroidUsbHost(context: Context) : UsbHost {
  * Only IN requests are ever queued, so everything `requestWait` returns is a
  * read.
  */
+@RequiresApi(Build.VERSION_CODES.O)
 private class AndroidBulkPort(
     private val connection: UsbDeviceConnection,
     private val dataInterface: UsbInterface,
     private val bulkIn: UsbEndpoint,
     private val bulkOut: UsbEndpoint,
 ) : BulkPort {
-    private val requests = ArrayList<UsbRequest>(RX_REQUESTS)
-
-    @Volatile
-    private var stopping = false
+    private val requests = UsbReadRequests<UsbRequest>({ it.cancel() }, UsbRequest::close)
     private var posted = false
-    private var deferredFailure: String? = null
 
     override fun read(): ReadOutcome {
-        if (stopping) return ReadOutcome.Stopped
-        deferredFailure?.let { return ReadOutcome.Failed(it) }
+        if (requests.stopping) return ReadOutcome.Stopped
         if (!posted) {
             posted = true
             repeat(RX_REQUESTS) {
-                val request = UsbRequest()
-                if (!request.initialize(connection, bulkIn)) return ReadOutcome.Failed("rx_request_init_failed")
-                val buffer = ByteBuffer.allocateDirect(RX_REQUEST_BYTES)
-                request.clientData = buffer
-                synchronized(requests) { requests.add(request) }
-                if (!queue(request, buffer)) return ReadOutcome.Failed("rx_queue_failed")
+                val failure = requests.post(::UsbRequest, { request ->
+                    request.clientData = ByteBuffer.allocateDirect(RX_REQUEST_BYTES)
+                    request.initialize(connection, bulkIn)
+                }, ::queue)
+                if (failure != null) return ReadOutcome.Failed(failure)
             }
         }
-        while (true) {
-            if (stopping) return ReadOutcome.Stopped
-            val request = try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    // Bounded so a close that races the wait cannot park this
-                    // thread forever; a timeout only means "nothing yet".
-                    connection.requestWait(RX_WAIT_MS)
-                } else {
-                    connection.requestWait()
-                }
-            } catch (_: TimeoutException) {
-                continue
-            } catch (_: RuntimeException) {
-                return if (stopping) ReadOutcome.Stopped else ReadOutcome.Failed("rx_wait_exception")
-            }
-            if (stopping) return ReadOutcome.Stopped
-            if (request == null) return ReadOutcome.Failed("rx_wait_failed")
-            val buffer = request.clientData as? ByteBuffer ?: return ReadOutcome.Failed("rx_foreign_request")
-            val bytes = ByteArray(buffer.position())
-            buffer.flip()
-            buffer.get(bytes)
-            // Reposted before returning, so the endpoint is never short of
-            // a waiting read while the bytes travel to the queue.
-            if (!queue(request, buffer) && !stopping) deferredFailure = "rx_requeue_failed"
-            return ReadOutcome.Data(bytes)
+        val request = try {
+            connection.requestWait(RX_WAIT_MS)
+        } catch (_: TimeoutException) {
+            return ReadOutcome.Idle
+        } ?: return ReadOutcome.Failed("rx_wait_failed")
+        if (!requests.completed(request)) return ReadOutcome.Failed("rx_foreign_request")
+        if (requests.stopping) return ReadOutcome.Stopped
+        val buffer = request.clientData as ByteBuffer
+        val bytes = ByteArray(buffer.position())
+        buffer.flip()
+        buffer.get(bytes)
+        if (!requests.enqueue(request, ::queue)) {
+            return if (requests.stopping) ReadOutcome.Stopped else ReadOutcome.Failed("rx_requeue_failed")
         }
+        return ReadOutcome.Data(bytes)
     }
 
-    private fun queue(request: UsbRequest, buffer: ByteBuffer): Boolean {
+    private fun queue(request: UsbRequest): Boolean {
+        val buffer = request.clientData as ByteBuffer
         buffer.clear()
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                request.queue(buffer)
-            } else {
-                @Suppress("DEPRECATION")
-                request.queue(buffer, RX_REQUEST_BYTES)
-            }
-        } catch (_: RuntimeException) {
-            false
-        }
+        return request.queue(buffer)
     }
 
     override fun write(buffer: ByteArray, offset: Int, length: Int, timeoutMs: Int): Int =
-        // A timeout of 0 means "wait forever" to this call; the write loop
-        // never passes less than 1, and this keeps that true here as well.
         connection.bulkTransfer(bulkOut, buffer, offset, length, timeoutMs.coerceAtLeast(1))
 
+    override fun stop() = requests.stop()
+
     override fun close() {
-        stopping = true
-        // Cancelling completes the waiting reads, which is what wakes the
-        // reader on API levels whose requestWait has no timeout.
-        val queued = synchronized(requests) { ArrayList(requests) }
-        for (request in queued) {
+        requests.release({ SystemClock.elapsedRealtime() }, RX_WAIT_MS, connection::requestWait) {
             try {
-                request.cancel()
+                connection.releaseInterface(dataInterface)
             } catch (_: RuntimeException) {
-                // The connection is going away regardless.
+                // The interface can disappear on detach. Closing the fd still releases it.
+            } finally {
+                connection.close()
             }
         }
-        try {
-            connection.releaseInterface(dataInterface)
-        } catch (_: RuntimeException) {
-            // Detached devices refuse; close below still frees the handle.
-        }
-        connection.close()
     }
 
     private companion object {
