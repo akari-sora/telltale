@@ -3,8 +3,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../diagnostics/diagnostic_link.dart';
-import '../../ecu_studio/identity/ecu_identity_reader.dart'
-    show IdentityOrigin;
+import '../../ecu_studio/identity/ecu_identity_reader.dart' show IdentityOrigin;
 
 /// The diagnostic link of the open ECU Studio adapter session, with the facts
 /// a consumer must stamp on every request it sends through it.
@@ -41,25 +40,38 @@ final class EcuStudioActiveLink {
 /// (identity, logger) read it and stop when it changes.
 final class EcuStudioActiveLinkController
     extends Notifier<EcuStudioActiveLink?> {
+  int? _latestGeneration;
+
   @override
   EcuStudioActiveLink? build() => null;
 
   void publish(EcuStudioActiveLink active) {
+    final generation = active.connectionGeneration;
+    if (generation != active.link.connectionGeneration) {
+      throw ArgumentError.value(generation, 'connectionGeneration');
+    }
+    final latest = _latestGeneration;
+    if (latest != null &&
+        (generation < latest || (generation == latest && state == null))) {
+      throw StateError('retired_generation');
+    }
+    _latestGeneration = generation;
     state = active;
   }
 
-  /// Clears the link if it is still the one for [connectionGeneration].
+  /// Retires this generation and any earlier session it superseded.
   ///
   /// The generation check keeps a late teardown of an old session from
   /// retiring the link of a newer one.
   void retire(int connectionGeneration) {
-    if (state?.connectionGeneration == connectionGeneration) {
-      state = null;
-    }
+    final latest = _latestGeneration;
+    if (latest != null && connectionGeneration < latest) return;
+    _latestGeneration = connectionGeneration;
+    if (state != null) state = null;
   }
 }
 
 final ecuStudioActiveLinkProvider =
     NotifierProvider<EcuStudioActiveLinkController, EcuStudioActiveLink?>(
-  EcuStudioActiveLinkController.new,
-);
+      EcuStudioActiveLinkController.new,
+    );

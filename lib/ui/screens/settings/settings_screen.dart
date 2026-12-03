@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/licenses/ecu_studio_licenses.dart';
 import '../../../core/licenses/powertrain_battery_licenses.dart';
 import '../../../obd/physics/vehicle_profile.dart';
 import '../../../obd/physics/vehicle_evidence.dart';
@@ -20,6 +21,9 @@ import '../../../obd/vehicle_catalog/tw_vehicle_catalog.dart';
 import '../../../obd/vehicle_catalog/tw_vehicle_profile.dart';
 import '../../../obd/vehicle_catalog/us_vehicle_catalog.dart';
 import '../../../obd/vehicle_catalog/us_vehicle_profile.dart';
+import '../../../state/ecu_studio/ecu_studio_access.dart';
+import '../../../state/ecu_studio/ecu_studio_session.dart'
+    show ecuStudioHostPlatformProvider;
 import '../../../state/manual_command_refusal.dart';
 import '../../../state/obd_session.dart';
 import '../../../state/powertrain_battery_experiments.dart';
@@ -36,6 +40,7 @@ import '../../widgets/recommended_purchase_panel.dart';
 import '../../widgets/language_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../connect/connect_screen.dart';
+import '../ecu_studio/ecu_studio_routes.dart';
 import 'gauge_skin_copy.dart';
 import 'vehicle_profile_copy.dart';
 import 'adapter_concern_copy.dart';
@@ -352,6 +357,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(vehicleProfileProvider.notifier).update(application.profile);
   }
 
+  Future<void> _setEcuStudioAccess(bool enabled) async {
+    final l = AppLocalizations.of(context);
+    if (enabled) {
+      // The switch is offered on every platform, but the adapter link only
+      // exists on an Android phone with USB host; elsewhere the consent says
+      // so before the owner turns ECU Studio on.
+      final adapterHost = ref.read(ecuStudioHostPlatformProvider);
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(l.ecuStudioAccessTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.ecuStudioAccessConsent),
+              if (!adapterHost) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l.ecuStudioOfflineToolsNotice,
+                  key: const Key('ecu_studio_consent_offline_notice'),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.settingsCancel),
+            ),
+            FilledButton(
+              key: const Key('ecu_studio_consent'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.ecuStudioAccessEnable),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true || !mounted) return;
+    }
+    try {
+      await ref.read(ecuStudioAccessProvider.notifier).setEnabled(enabled);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.ecuStudioAccessSaveFailed)),
+        );
+      }
+    }
+  }
+
   Future<void> _setExperimentalBatteryAccess(bool enabled) async {
     // Every string below is chosen after an await, and the consent dialog runs
     // under its own builder context. Reading the localizations once, here,
@@ -450,6 +508,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final themeMode = ref.watch(themeModeProvider);
     final connection = ref.watch(obdSessionProvider);
     final identity = ref.watch(vehicleIdentityProvider);
+    final ecuStudioAccess = ref.watch(ecuStudioAccessProvider);
     final experimentalBatteryAccess = ref.watch(
       powertrainBatteryExperimentalAccessProvider,
     );
@@ -855,6 +914,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
             const SizedBox(height: Spacing.lg),
+            Panel(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    key: const Key('ecu_studio_access_switch'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.ecuStudioAccessTitle),
+                    value: ecuStudioAccess,
+                    onChanged: _setEcuStudioAccess,
+                  ),
+                  if (ecuStudioAccess)
+                    ListTile(
+                      key: const Key('ecu_studio_entry'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.ecuStudioAccessOpen),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(EcuStudioRoutes.hub),
+                    ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: Spacing.lg),
             SectionHeading(l10n.languageSectionTitle),
             const Panel(child: LanguagePicker(showHeading: false)),
 
@@ -892,6 +974,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               key: const Key('open_source_licenses'),
               onPressed: () {
                 registerPowertrainBatteryLicenses();
+                registerEcuStudioLicenses();
                 showLicensePage(
                   context: context,
                   // The product name, not copy.

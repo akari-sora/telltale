@@ -4288,6 +4288,2682 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectActivityReconnectingAutomatically => '轉接器停止回應，正在自動重新連線…';
+
+  @override
+  String get ecuStudioRomExportFilesHeading => '本 App 內的匯出檔';
+
+  @override
+  String get ecuStudioRomExportFilesNotice =>
+      '匯出檔會一直留在本 App 的私人儲存空間，直到你將它刪除。「儲存副本」會把一個檔案交給你在系統對話框中選擇的位置。編輯後的 ROM 映像檔是你的私人資料：若存到雲端資料夾，該副本就會離開這支手機。';
+
+  @override
+  String get ecuStudioLoggerExportFilesHeading => '本 App 內的匯出紀錄';
+
+  @override
+  String get ecuStudioLoggerExportFilesNotice =>
+      '匯出的紀錄會一直留在本 App 的私人儲存空間，直到你將它刪除。「儲存副本」會把一個 CSV 檔交給你在系統對話框中選擇的位置，內容是紀錄的數值，以及你選擇加入時的 ECU ID。若存到雲端資料夾，該副本就會離開這支手機。';
+
+  @override
+  String get ecuStudioExportFilesLoading => '正在讀取匯出檔清單。';
+
+  @override
+  String get ecuStudioExportFilesListFailed => '無法讀取匯出檔清單。';
+
+  @override
+  String get ecuStudioExportFilesEmpty => '本 App 內沒有儲存任何匯出檔。';
+
+  @override
+  String ecuStudioExportFilesMore(int shown, int total) {
+    return '顯示最新的 $shown 個檔案，共 $total 個。';
+  }
+
+  @override
+  String ecuStudioExportFileSize(int count) {
+    return '大小（位元組）：$count';
+  }
+
+  @override
+  String get ecuStudioExportFileSaveCopy => '儲存副本';
+
+  @override
+  String ecuStudioExportFileSaveCopyOf(String name) {
+    return '儲存 $name 的副本';
+  }
+
+  @override
+  String get ecuStudioExportFileDelete => '刪除';
+
+  @override
+  String ecuStudioExportFileDeleteOf(String name) {
+    return '從本 App 刪除 $name';
+  }
+
+  @override
+  String get ecuStudioExportDeleteTitle => '要從本 App 刪除嗎？';
+
+  @override
+  String ecuStudioExportDeleteBody(String name) {
+    return '$name 將從本 App 的儲存空間移除。你另存到其他位置的副本不受影響。此動作無法復原。';
+  }
+
+  @override
+  String get ecuStudioExportDeleteCancel => '取消';
+
+  @override
+  String get ecuStudioExportDeleteConfirm => '刪除';
+
+  @override
+  String ecuStudioExportCopySaved(String name) {
+    return '已將 $name 的副本儲存到你選擇的位置。';
+  }
+
+  @override
+  String ecuStudioExportCopyCancelled(String name) {
+    return '未儲存 $name 的副本：對話框在選擇位置前就已關閉。';
+  }
+
+  @override
+  String ecuStudioExportCopyFailed(String name) {
+    return '無法儲存 $name 的副本。若對話框已建立檔案，該檔案可能是空的或不完整。';
+  }
+
+  @override
+  String ecuStudioExportUnreadable(String name) {
+    return '無法讀取 $name，因此沒有交出任何內容。';
+  }
+
+  @override
+  String ecuStudioExportDeleted(String name) {
+    return '已從本 App 刪除 $name。';
+  }
+
+  @override
+  String ecuStudioExportDeleteFailed(String name) {
+    return '無法刪除 $name，它仍在本 App 的儲存空間中。';
+  }
+
+  @override
+  String get ecuStudioExportBusy => '未執行任何動作：有其他錄製、匯出或分享正在進行。請等它完成後再試。';
+
+  @override
+  String ecuStudioExportMissing(String name) {
+    return '$name 已不在本 App 的儲存空間中。';
+  }
+
+  @override
+  String get ecuStudioRigAdapter => '模擬轉接器 (測試版)';
+
+  @override
+  String get ecuStudioRigCandidate => '模擬 OpenPort (網路)';
+
+  @override
+  String get ecuStudioOfflineToolsNotice =>
+      '連接轉接器需要支援 USB 主機模式的 Android 手機。您可以離線使用 ROM 工作區和模擬器。';
+
+  @override
+  String get ecuStudioReadCurrentIdentity => '請在 ECU 工作室讀取目前連線的 ECU 識別資料。';
+
+  @override
+  String get ecuStudioSimApplyRecipe => '套用模擬復原程序';
+
+  @override
+  String get ecuStudioSimRecipeApplied => '模擬復原程序已還原模型的原始內容，並恢復正常模式。';
+
+  @override
+  String get ecuStudioSimModelUnavailable => '無法讀取中斷時儲存的模型狀態，結果仍不明。';
+
+  @override
+  String get ecuStudioSimRecipeFailed => '模擬復原程序未能完成，仍需復原。';
+
+  @override
+  String get ecuStudioLoggerRigFiles =>
+      '檔名以 ssm-log-simulated-rig-network- 開頭的檔案，內含測試版本中網路模擬器的資料。';
+
+  @override
+  String get ecuStudioSimOperationBackup => '模擬備份';
+
+  @override
+  String get ecuStudioSimOperationProgram => '模擬寫入';
+
+  @override
+  String get ecuStudioSimRequirementsTrusted => '需求符合已審閱的雜湊值';
+
+  @override
+  String get ecuStudioSimStableContext => '預檢期間連線與應用程式皆維持作用中';
+
+  @override
+  String get ecuStudioSimRecoverJournal => '復原遺失的模擬紀錄';
+
+  @override
+  String get ecuStudioSimRecoveryResolved => '已記錄模擬復原結果';
+
+  @override
+  String get ecuStudioHubTemporarilyRefused =>
+      '識別資料讀取暫時被拒絕，因為先前請求的回應可能仍會到達。請稍候再試。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChangedDuringRun =>
+      '紀錄期間，ECU 在確認時回報了不同的 ECU ID 或不同的支援參數。紀錄已停止，之後未再讀取任何資料。請重新連線至 ECU。';
+
+  @override
+  String get ecuStudioHubSupportUnknown => '車輛沒有回報它支援哪些識別欄位，因此這份識別資料不完整。';
+
+  @override
+  String get ecuStudioHubFieldNotRequested => '未請求';
+
+  @override
+  String get ecuStudioHubFieldNotRead => '未讀取：讀取在此欄位之前已停止';
+
+  @override
+  String get ecuStudioHubUncertainReply =>
+      '讀取識別資料時，有些回覆無法對應到觸發它的請求，因此這份識別資料不完整，也無法確認 VIN。請等幾秒再重新讀取。';
+
+  @override
+  String get ecuStudioSimStopReasonPreflightBlocked => '模擬事前檢查有項目未通過，因此無法開始。';
+
+  @override
+  String get ecuStudioSimStopReasonConsentDenied => '使用者未同意執行這次模擬。';
+
+  @override
+  String get ecuStudioSimStopReasonCancelledByOperator => '這次模擬已取消。';
+
+  @override
+  String get ecuStudioSimStopReasonAuthorizationInvalid => '這次模擬的操作授權已失效。';
+
+  @override
+  String get ecuStudioSimStopReasonConnectionGenerationChanged =>
+      '模擬連線在事前檢查後已變更。';
+
+  @override
+  String get ecuStudioSimStopReasonLifecycleEpochChanged =>
+      '模擬事前檢查後，應用程式的執行狀態已變更。';
+
+  @override
+  String get ecuStudioSimStopReasonLinkOwnershipLost => '模擬器已無法獨占連線。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyStale => '模擬供電電壓讀值的時間不在有效範圍內。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyOutOfRange => '模擬供電電壓讀值超出允許範圍。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyNotMeasured => '模擬器沒有可用的供電電壓量測值。';
+
+  @override
+  String get ecuStudioSimStopReasonStationaryObservationStale =>
+      '目前無法確認模擬車輛是否靜止。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityChanged => '模擬 ECU 的識別資料與事前檢查時不符。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityNotObserved => '無法讀取模擬 ECU 的識別資料。';
+
+  @override
+  String get ecuStudioSimStopReasonReadFailed => '模擬器無法讀取指定的記憶體區塊。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupMismatch => '模擬記憶體的讀取結果與備份不符。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupNotRepeatable => '模擬器無法確認兩次備份讀取的內容一致。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupIncomplete => '模擬器未能完整讀取核對備份所需的資料。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchNotSent => '模擬器未送出最後一個請求。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchUncertain => '模擬器無法確認最後一個請求是否生效。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu => '模擬 ECU 拒絕了最後一個請求。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyMismatch => '驗證結果顯示資料與模擬映像檔不符。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyNotObserved => '模擬器未取得可用的驗證結果。';
+
+  @override
+  String get ecuStudioSimStopReasonPostObservationFailed => '無法確認模擬 ECU 的最終狀態。';
+
+  @override
+  String get ecuStudioSimStopReasonPostIdentityMismatch =>
+      '最後檢查未能確認模擬 ECU 的身分、模式與校正資料皆符合預期。';
+
+  @override
+  String get ecuStudioSimStopReasonJournalFailure => '模擬器無法儲存工作階段紀錄。';
+
+  @override
+  String get ecuStudioSimStopReasonRestoredFromJournal => '重新啟動後，模擬工作階段僅能用於觀察。';
+
+  @override
+  String get ecuStudioSimStopReasonObservedAfterInterruption =>
+      '模擬器已在中斷後嘗試觀察模型狀態。';
+
+  @override
+  String ecuStudioSimStopNextPreflight(String reason) {
+    return '$reason請重新執行事前檢查。';
+  }
+
+  @override
+  String ecuStudioSimStopNextObserve(String reason) {
+    return '$reason請觀察模擬 ECU，查看目前狀態。';
+  }
+
+  @override
+  String ecuStudioSimStopNextReview(String reason) {
+    return '$reason請查看模擬結果與紀錄，瞭解復原詳情。';
+  }
+
+  @override
+  String get ecuStudioSimVehicleStationarityUnconfirmed => '目前無法確認模擬車輛是否靜止。';
+
+  @override
+  String get ecuStudioSimArchiveHistory => '封存模擬紀錄並重新開始';
+
+  @override
+  String get ecuStudioSimArchiveConfirmation =>
+      '要結束這個結果尚未確定的模擬工作階段嗎？模擬器會將紀錄與現有檢查點封存在此裝置上以日期命名的資料夾中，然後建立新的紀錄。';
+
+  @override
+  String get ecuStudioSimArchiveFailed => '無法確認封存是否完成。請從紀錄重新啟動模擬器，檢查已儲存的紀錄。';
+
+  @override
+  String get ecuStudioRomHashCopyFailed => '無法複製雜湊值。';
+
+  @override
+  String ecuStudioExportCopyRefused(String name) {
+    return '未儲存 $name 的副本：你選擇的位置不接受這個檔案。';
+  }
+
+  @override
+  String ecuStudioExportCopyExists(String name) {
+    return '未儲存 $name 的副本：你選擇的文件已有內容，本 App 不會覆寫任何文件。請重新儲存並使用新的名稱。';
+  }
+
+  @override
+  String get ecuStudioExportSaveCopyUnavailable =>
+      '這個版本在這台電腦上無法把副本儲存到 App 之外。檔案會留在 App 的儲存空間，直到你將它刪除。';
+
+  @override
+  String get ecuStudioRomPickIncomplete => '系統無法交出所有選擇的檔案，因此沒有使用其中任何一個。';
+
+  @override
+  String get ecuStudioRomLengthMismatch => '讀到的位元組數與系統回報的檔案大小不符，因此沒有使用這個檔案。';
+
+  @override
+  String get ecuStudioRomSaveFailedStale =>
+      '未寫入任何內容：顯示摘要後編輯內容已有變動。請檢視變更後再匯出一次。';
+
+  @override
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes) {
+    return '已變更的儲存格：至少 $cells 個（清單只列到這裡），分布於 $tables 個表格。與已開啟檔案不同的位元組：$bytes 個。';
+  }
+
+  @override
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes) {
+    return '變更內容：至少 $cells 個表格儲存格（清單只列到這裡）；與已開啟檔案相比有 $bytes 個位元組不同。';
+  }
+
+  @override
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  ) {
+    return '第 $rowFirst 至 $rowLast 列（共 $rows 列），第 $columnFirst 至 $columnLast 欄（共 $columns 欄）。';
+  }
+
+  @override
+  String get ecuStudioRomGridPreviousRows => '前面的列';
+
+  @override
+  String get ecuStudioRomGridNextRows => '後面的列';
+
+  @override
+  String get ecuStudioRomGridPreviousColumns => '前面的欄';
+
+  @override
+  String get ecuStudioRomGridNextColumns => '後面的欄';
+
+  @override
+  String ecuStudioExportCopyHandedOver(String name) {
+    return '已將 $name 交給你選擇的位置。本 App 無法在那裡讀回確認；若是雲端資料夾，可能仍在上傳中。';
+  }
+
+  @override
+  String ecuStudioExportCopyReadBack(String name) {
+    return '已將 $name 寫入你選擇的位置，並讀回確認內容相同。若是雲端資料夾，可能仍在上傳中。';
+  }
+
+  @override
+  String ecuStudioExportCopyLeftBehind(String name) {
+    return '未儲存 $name 的副本。你選擇的文件可能仍留在該位置，內容是空的或只有不完整的副本。';
+  }
+
+  @override
+  String ecuStudioExportDamaged(String name) {
+    return '$name 已與匯出時記錄的內容不符，因此沒有交出任何內容。';
+  }
+
+  @override
+  String ecuStudioExportPairDeleted(String name) {
+    return '已從本 App 刪除 $name 及同一匯出的另一個檔案。';
+  }
+
+  @override
+  String ecuStudioExportDeletePairBody(String name, String partner) {
+    return '此匯出的兩個檔案 $name 與 $partner 將從本 App 的儲存空間移除。你另存到其他位置的副本不受影響。此動作無法復原。';
+  }
+
+  @override
+  String get ecuStudioExportFilesWithheld =>
+      '此資料夾中有些項目未列出：它們不屬於本 App 能確認的完整匯出，已原樣保留。';
+
+  @override
+  String get ecuStudioExportSaveCopyInDocuments =>
+      '這台電腦不提供「儲存副本」：你的匯出檔案已在「文件」資料夾的 ecu_studio 中，請直接從那裡複製。';
+
+  @override
+  String get ecuStudioRomSaveFailedWithdrawn => '未保留任何內容：寫入匯出檔案時，ECU 工作室已被關閉。';
+
+  @override
+  String get ecuStudioSimJournalFolderMissing => '模擬紀錄資料夾遺失。請還原資料夾，再從紀錄重新啟動。';
+
+  @override
+  String get ecuStudioSimJournalFileMissing => '模擬紀錄檔遺失。請先復原紀錄。';
+
+  @override
+  String get ecuStudioSimJournalReadFailed => '無法讀取模擬紀錄。請檢查儲存空間，再從紀錄重新啟動。';
+
+  @override
+  String get ecuStudioSimCounterScope => '模擬器啟動或重設後的模型計數';
+
+  @override
+  String ecuStudioSimBackendAttempts(int count) {
+    return '模擬後端嘗試次數：$count';
+  }
+
+  @override
+  String ecuStudioSimBackendMutatingAttempts(int count) {
+    return '模擬後端嘗試變更狀態的次數：$count';
+  }
+
+  @override
+  String ecuStudioSimSessionMutatingCalls(int count) {
+    return '模擬工作階段發出的狀態變更呼叫次數：$count';
+  }
+
+  @override
+  String get ecuStudioAccessTitle => 'ECU 工作室 (實驗功能)';
+
+  @override
+  String get ecuStudioAccessConsent =>
+      'ECU 工作室是實驗功能，尚未以實體轉接器或 ECU 驗證。車輛連線僅供讀取，本 App 未提供 ECU 程式寫入功能。';
+
+  @override
+  String get ecuStudioAccessEnable => '啟用唯讀存取';
+
+  @override
+  String get ecuStudioAccessSaveFailed => '無法儲存設定。重新開啟 App 後請再次確認。';
+
+  @override
+  String get ecuStudioAccessOpen => '開啟 ECU 工作室';
+
+  @override
+  String get ecuStudioAccessDisabled => 'ECU 工作室已關閉。可在設定的實驗功能中啟用。';
+
+  @override
+  String get ecuStudioHubNotice =>
+      '請停妥車輛後再操作。本實驗功能僅供讀取車輛資料，無法寫入 ECU。工作室沒有車速讀值，不會依車速鎖定操作。';
+
+  @override
+  String get ecuStudioHubAdapter => 'USB 轉接器';
+
+  @override
+  String get ecuStudioHubConfig => '僅支援 ISO 15765，11 位元 CAN，500 kbit/s。';
+
+  @override
+  String get ecuStudioHubBackground => 'Android 可能會終止背景工作階段。關閉 ECU 工作室即會釋放轉接器。';
+
+  @override
+  String get ecuStudioHubIdle => '尚無轉接器工作階段';
+
+  @override
+  String get ecuStudioHubListing => '正在尋找 USB 轉接器';
+
+  @override
+  String get ecuStudioHubCandidates => '選擇已接上的裝置';
+
+  @override
+  String get ecuStudioHubEmpty => '找不到 OpenPort 裝置。請檢查 USB 線。';
+
+  @override
+  String get ecuStudioHubRequesting => '等候 USB 存取權限';
+
+  @override
+  String get ecuStudioHubOpening => '正在連線並辨識轉接器';
+
+  @override
+  String get ecuStudioHubIdentified => '已辨識轉接器';
+
+  @override
+  String get ecuStudioHubOpeningChannel => '正在開啟 CAN 通道';
+
+  @override
+  String get ecuStudioHubChannelOpen => 'CAN 通道已開啟';
+
+  @override
+  String get ecuStudioHubClosed => '轉接器工作階段已關閉';
+
+  @override
+  String get ecuStudioHubList => '尋找 USB 裝置';
+
+  @override
+  String ecuStudioHubSelect(String device) {
+    return '要求存取 $device';
+  }
+
+  @override
+  String get ecuStudioHubOpenChannel => '開啟 CAN 通道';
+
+  @override
+  String get ecuStudioHubClose => '關閉工作階段';
+
+  @override
+  String ecuStudioHubFirmware(String version) {
+    return '轉接器韌體 $version';
+  }
+
+  @override
+  String get ecuStudioHubMeasure => '讀取轉接器第 16 腳位';
+
+  @override
+  String get ecuStudioHubPinUnknown => '尚無轉接器第 16 腳位讀值。';
+
+  @override
+  String get ecuStudioHubNoHost => '無法使用 USB 主機模式。請使用支援此模式的 Android 手機或平板。';
+
+  @override
+  String get ecuStudioHubDetached => '轉接器已拔除。請重新接上後再尋找裝置。';
+
+  @override
+  String get ecuStudioHubChanged => 'USB 裝置已變更。請重新尋找並選取裝置。';
+
+  @override
+  String get ecuStudioHubWrongDevice => '不支援此裝置。請選擇 OpenPort 2.0。';
+
+  @override
+  String get ecuStudioHubBootloader => '轉接器處於開機載入模式。請以一般模式重新連接。';
+
+  @override
+  String get ecuStudioHubStorage => '轉接器處於儲存模式。請取出 microSD 卡後重新連接。';
+
+  @override
+  String get ecuStudioHubInterface => '缺少 USB 資料介面。請選擇一般模式的 OpenPort。';
+
+  @override
+  String get ecuStudioHubEndpoints => 'USB 端點不符。請選擇相容的 OpenPort。';
+
+  @override
+  String get ecuStudioHubDenied => 'USB 權限未獲准。請重新選取裝置以要求存取。';
+
+  @override
+  String get ecuStudioHubRevoked => 'USB 權限已撤銷。請重新要求存取。';
+
+  @override
+  String get ecuStudioHubGrant => '尚未取得 USB 權限。請選取裝置以要求存取。';
+
+  @override
+  String get ecuStudioHubBusy => '轉接器忙碌中。請等候目前的 USB 操作完成。';
+
+  @override
+  String get ecuStudioHubTimeout => 'USB 要求逾時。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubIo => 'USB 通訊失敗。請先檢查線材再建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubAdapterFault => '轉接器未能完成指令。請檢查連接狀態與模式。';
+
+  @override
+  String get ecuStudioHubUnknownWrite => '指令可能已送出。請先檢查轉接器再建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubElm => 'ELM 已連線。請先中斷 ELM 連線再使用 OpenPort。';
+
+  @override
+  String get ecuStudioHubOwner => '已在本機關閉工作階段。';
+
+  @override
+  String get ecuStudioHubIdentity => 'ECU 識別資料';
+
+  @override
+  String get ecuStudioHubReadIdentity => '讀取 ECU 識別資料';
+
+  @override
+  String get ecuStudioHubNotRead => '尚未讀取識別資料。';
+
+  @override
+  String get ecuStudioHubReadingIdentity => '正在讀取 ECU 識別資料';
+
+  @override
+  String get ecuStudioHubInterrupted => '識別資料讀取中斷。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubProfilesFailed => '無法載入內建設定檔。請重新開啟 ECU 工作室後再檢查。';
+
+  @override
+  String ecuStudioHubResponder(String address) {
+    return '回應的 ECU 位址 $address';
+  }
+
+  @override
+  String get ecuStudioHubVin => '車身號碼 (VIN)';
+
+  @override
+  String get ecuStudioHubCal => '校正 ID';
+
+  @override
+  String get ecuStudioHubCvns => '校正驗證碼 (CVN)';
+
+  @override
+  String get ecuStudioHubName => 'ECU 名稱';
+
+  @override
+  String get ecuStudioHubShowVin => '顯示完整車身號碼';
+
+  @override
+  String get ecuStudioHubHideVin => '隱藏車身號碼';
+
+  @override
+  String ecuStudioHubRaw(String field) {
+    return '顯示$field的原始位元組';
+  }
+
+  @override
+  String get ecuStudioHubOk => '已收到數值';
+
+  @override
+  String get ecuStudioHubAbsent => '未回報數值';
+
+  @override
+  String get ecuStudioHubUnsupported => '此 ECU 不支援';
+
+  @override
+  String get ecuStudioHubMalformed => '回應格式異常';
+
+  @override
+  String get ecuStudioHubNegative => 'ECU 回覆否定回應';
+
+  @override
+  String get ecuStudioHubSingle => '僅回報一組車身號碼';
+
+  @override
+  String get ecuStudioHubConflict => '各 ECU 回報的車身號碼不一致';
+
+  @override
+  String get ecuStudioHubProfile => 'ECU 設定檔';
+
+  @override
+  String get ecuStudioHubProfileUnknown => '設定檔未知';
+
+  @override
+  String get ecuStudioHubCandidate => '候選設定檔。下列項目仍待確認：';
+
+  @override
+  String get ecuStudioHubAmbiguous => '符合多個設定檔';
+
+  @override
+  String get ecuStudioHubExact => '設定檔完全相符';
+
+  @override
+  String get ecuStudioHubHardware => '硬體零件編號';
+
+  @override
+  String get ecuStudioHubMarket => '車輛銷售市場';
+
+  @override
+  String get ecuStudioHubYear => '車輛年式';
+
+  @override
+  String get ecuStudioHubTransmission => '變速箱型式';
+
+  @override
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified) {
+    return '證據項目：已確認 $confirmed 項，推論 $inferred 項，未驗證 $unverified 項。';
+  }
+
+  @override
+  String get ecuStudioHubSynthetic => '模擬 ECU 設定檔';
+
+  @override
+  String get ecuStudioHubOperations => '操作資格';
+
+  @override
+  String get ecuStudioHubAllowed => '設定檔規則允許';
+
+  @override
+  String get ecuStudioHubBlocked => '設定檔規則封鎖';
+
+  @override
+  String get ecuStudioHubGenericRead => '通用 OBD 讀取';
+
+  @override
+  String get ecuStudioHubEnhanced => '進階資料紀錄';
+
+  @override
+  String get ecuStudioHubBackup => 'ECU 韌體備份';
+
+  @override
+  String get ecuStudioHubEdit => '離線 ROM 編輯';
+
+  @override
+  String get ecuStudioHubBench => '測試台 ECU 程式寫入';
+
+  @override
+  String get ecuStudioHubLive => '實車 ECU 程式寫入';
+
+  @override
+  String get ecuStudioHubNeedIdentity => '需要實車識別資料。';
+
+  @override
+  String get ecuStudioHubNotLive => '識別資料並非來自實車。';
+
+  @override
+  String get ecuStudioHubNeedProfile => '尚未辨識出 ECU 設定檔。';
+
+  @override
+  String get ecuStudioHubNeedExact => '目前僅有候選設定檔。';
+
+  @override
+  String get ecuStudioHubRevokedProfile => '此設定檔已撤銷。';
+
+  @override
+  String get ecuStudioHubNotGranted => '此設定檔未授權這項操作。';
+
+  @override
+  String get ecuStudioHubLowTier => '證據未達所需的驗證等級。';
+
+  @override
+  String get ecuStudioHubFixtureOnly => '模擬設定檔無法授權實車操作。';
+
+  @override
+  String get ecuStudioHubTools => '工作室工具';
+
+  @override
+  String get ecuStudioHubRomTool => '離線 ROM 工作區';
+
+  @override
+  String get ecuStudioHubLoggerTool => '診斷紀錄器';
+
+  @override
+  String get ecuStudioHubSimTool => '模擬 ECU，不會透過轉接器傳輸';
+
+  @override
+  String get ecuStudioHubIdentifyFailed => '無法辨識轉接器。請以一般模式重新連接。';
+
+  @override
+  String get ecuStudioHubDemo => '示範識別資料 (模擬)';
+
+  @override
+  String get ecuStudioHubReplay => '來自回放的識別資料';
+
+  @override
+  String get ecuStudioHubImported => '匯入的識別資料';
+
+  @override
+  String get ecuStudioHubOtherIdentity => '此設定檔比對結果屬於另一組識別資料。';
+
+  @override
+  String get ecuStudioHubOldProfile => '此設定檔版本已非現行版本。';
+
+  @override
+  String get ecuStudioHubMissingCal => '預期的 ECU 未回報相符的校正 ID。';
+
+  @override
+  String get ecuStudioHubNone => '沒有已知位址的 ECU 回報有效車身號碼';
+
+  @override
+  String ecuStudioHubReading(int mv, String date, String time) {
+    return '轉接器第 16 腳位於 $date $time 測得 $mv mV。';
+  }
+
+  @override
+  String ecuStudioHubObservedAge(int seconds) {
+    return '$seconds 秒前測得';
+  }
+
+  @override
+  String get ecuStudioHubNoRaw => '未保留原始位元組。';
+
+  @override
+  String get ecuStudioHubPermissionPrompt => '已有 USB 權限要求。請回應 Android 的權限提示。';
+
+  @override
+  String get ecuStudioHubPermissionFailed => 'Android 無法要求 USB 存取權限。請重新選取裝置。';
+
+  @override
+  String get ecuStudioHubAlreadyOpen => '轉接器已有連線。請先關閉目前的工作階段。';
+
+  @override
+  String get ecuStudioHubReleasing => '上一個工作階段正在釋放 USB 介面。請等候作業完成。';
+
+  @override
+  String get ecuStudioHubEvents => '無法接收 USB 事件。請重新開啟 ECU 工作室。';
+
+  @override
+  String get ecuStudioHubOpenFailed => '無法開啟 USB 裝置。請重新連接裝置。';
+
+  @override
+  String get ecuStudioHubClaimFailed => '無法取得 USB 介面。請關閉正在使用轉接器的 App。';
+
+  @override
+  String get ecuStudioHubCancelled => '開啟 USB 裝置的作業已取消。請重新選取裝置。';
+
+  @override
+  String get ecuStudioHubPlatform => 'Android USB 服務發生錯誤。請重新啟動 App。';
+
+  @override
+  String get ecuStudioHubUsbReply => 'USB 服務傳回無法辨識的回覆。請重新啟動 App。';
+
+  @override
+  String get ecuStudioHubNotSent => 'USB 指令未送出。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubRejected => '轉接器拒絕指令。請檢查運作模式。';
+
+  @override
+  String get ecuStudioHubAdapterReply => '轉接器回覆與預期不符。請檢查運作模式。';
+
+  @override
+  String get ecuStudioHubSyncLost => '轉接器資料串流失去同步。請重新連接轉接器。';
+
+  @override
+  String get ecuStudioHubStageChanged => '此指令不適用於工作階段目前的階段。請建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubProfileNotTrusted => '此設定檔版本尚未獲准用於實車。';
+
+  @override
+  String get ecuStudioRomTitle => 'ROM 工作區';
+
+  @override
+  String get ecuStudioRomIntro => '此畫面的所有功能都只處理本機上的檔案，不會傳送任何資料到車輛、轉接器或網路。';
+
+  @override
+  String get ecuStudioRomFileSection => 'ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileEmptyTitle => '尚未開啟 ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileEmptyBody =>
+      '開啟你自己擁有的 ROM 檔案即可檢視其中的表格。檔案會讀入記憶體，不會上傳。在 Android 上，選擇檔案時會在本 App 的快取中產生一份暫存副本；App 用完該檔案後會立即刪除這份副本。';
+
+  @override
+  String get ecuStudioRomOpenFile => '開啟 ROM 檔案';
+
+  @override
+  String get ecuStudioRomOpenAnotherFile => '開啟其他 ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileNameLabel => '檔案名稱';
+
+  @override
+  String get ecuStudioRomFileLengthLabel => '長度（位元組）';
+
+  @override
+  String get ecuStudioRomHashLabel => '內容雜湊值（SHA-256）';
+
+  @override
+  String get ecuStudioRomCopyHash => '複製完整雜湊值';
+
+  @override
+  String get ecuStudioRomHashCopied => '已複製雜湊值。';
+
+  @override
+  String get ecuStudioRomProvenanceImported =>
+      '匯入的檔案。其中哪些位元組確實是從 ECU 讀出的，目前無從得知。';
+
+  @override
+  String ecuStudioRomProvenanceManifest(int read, int total) {
+    return '資訊清單記載 $total 個位元組中有 $read 個是從 ECU 讀出的。本 App 無法查證這項記載。';
+  }
+
+  @override
+  String get ecuStudioRomOriginDesktopImport => '資訊清單記載的來源：由桌面工具匯入。';
+
+  @override
+  String get ecuStudioRomOriginEcuReadback => '資訊清單記載的來源：從 ECU 讀回。';
+
+  @override
+  String get ecuStudioRomOriginSynthetic => '資訊清單記載的來源：合成的測試資料，並非來自車輛。';
+
+  @override
+  String get ecuStudioRomOriginEditedExport => '資訊清單記載的來源：由另一個映像檔編輯後匯出。';
+
+  @override
+  String get ecuStudioRomOpenManifest => '開啟備份資訊清單';
+
+  @override
+  String get ecuStudioRomRemoveManifest => '移除資訊清單';
+
+  @override
+  String get ecuStudioRomManifestFileLabel => '資訊清單檔案';
+
+  @override
+  String get ecuStudioRomManifestNone => '尚未為此檔案開啟資訊清單。';
+
+  @override
+  String get ecuStudioRomManifestValidated =>
+      '資訊清單與此檔案相符：長度相同、雜湊值相同，且其宣告的填充位元組確實存在。';
+
+  @override
+  String get ecuStudioRomManifestLengthMismatch => '資訊清單描述的檔案長度與此檔案不同。';
+
+  @override
+  String get ecuStudioRomManifestShaMismatch => '資訊清單描述的是不同的內容：其雜湊值與此檔案不同。';
+
+  @override
+  String get ecuStudioRomManifestFillMismatch => '資訊清單宣告了一段填充區域，但此檔案中並沒有。';
+
+  @override
+  String get ecuStudioRomImageEmpty => '檔案是空的。';
+
+  @override
+  String get ecuStudioRomImageOversize => '檔案超過此工作區可接受的 8 MiB。';
+
+  @override
+  String get ecuStudioRomImageNonByte => '檔案內容不是位元組序列。';
+
+  @override
+  String get ecuStudioRomPickerFailed => '無法開啟檔案選擇視窗。';
+
+  @override
+  String get ecuStudioRomReadFailed => '無法讀取檔案。';
+
+  @override
+  String get ecuStudioRomDuplicateFileName => '有兩個檔案的名稱相同。請將其中一個改名後再匯入。';
+
+  @override
+  String get ecuStudioRomManifestTooLarge => '資訊清單超過本 App 可接受的大小。';
+
+  @override
+  String get ecuStudioRomManifestNotJson => '這不是本 App 寫出的資訊清單：檔案不是 JSON 物件。';
+
+  @override
+  String get ecuStudioRomManifestUnknownKey => '資訊清單含有本 App 不認得的欄位。';
+
+  @override
+  String get ecuStudioRomManifestMissingKey => '資訊清單缺少必要欄位。';
+
+  @override
+  String get ecuStudioRomManifestWrongType => '資訊清單的某個欄位型別不正確。';
+
+  @override
+  String get ecuStudioRomManifestSchemaVersion => '資訊清單使用本 App 不支援的結構版本。';
+
+  @override
+  String get ecuStudioRomManifestUnknownValue => '資訊清單的某個欄位含有本 App 不認得的值。';
+
+  @override
+  String get ecuStudioRomManifestInvalidValue => '資訊清單的某個欄位含有無效的值。';
+
+  @override
+  String get ecuStudioRomManifestCoverage => '資訊清單的涵蓋範圍清單沒有把檔案的每個位元組恰好描述一次。';
+
+  @override
+  String get ecuStudioRomManifestContradiction => '資訊清單的欄位彼此矛盾。';
+
+  @override
+  String ecuStudioRomDetailCode(String code) {
+    return '原因代碼：$code';
+  }
+
+  @override
+  String ecuStudioRomDetailField(String field) {
+    return '有問題的欄位：$field';
+  }
+
+  @override
+  String ecuStudioRomDetailFile(String file) {
+    return '有問題的檔案：$file';
+  }
+
+  @override
+  String ecuStudioRomDetailSubject(String subject) {
+    return '此拒絕原因指出的項目：$subject';
+  }
+
+  @override
+  String get ecuStudioRomProfileSection => 'ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfileIntro =>
+      '請選擇此檔案所對應的 ECU。這項選擇是你的聲明；App 不會從檔案或檔名自動判斷。';
+
+  @override
+  String get ecuStudioRomChooseProfile => '選擇 ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfilePickerTitle => '此檔案對應哪一個 ECU？';
+
+  @override
+  String get ecuStudioRomProfileNoneOption => '不選擇設定檔';
+
+  @override
+  String ecuStudioRomProfileStatement(String id, int revision) {
+    return '你的聲明：此檔案對應設定檔 $id，修訂版 $revision。';
+  }
+
+  @override
+  String ecuStudioRomProfileRowDetail(String mcu, int size) {
+    return '微控制器 $mcu，ROM 大小 $size 位元組';
+  }
+
+  @override
+  String get ecuStudioRomProfilesLoading => '正在載入內建的 ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfilesEmpty => '此版本沒有內建任何 ECU 設定檔，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomProfilesError => '無法載入內建的 ECU 設定檔，因此無法選擇。';
+
+  @override
+  String get ecuStudioRomProfileSynthetic => '測試用的合成設定檔，並未描述任何真實的 ECU。';
+
+  @override
+  String ecuStudioRomProfileSizes(int expected, int actual) {
+    return '設定檔中的 ROM 大小：$expected 位元組。此檔案長度：$actual 位元組。';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatNone => '尚未選擇設定檔，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomProfileCompatMatch =>
+      '檔案長度與設定檔的 ROM 大小相同。除此之外，並未以設定檔核對檔案的其他內容。';
+
+  @override
+  String get ecuStudioRomProfileCompatMismatch =>
+      '檔案長度與設定檔的 ROM 大小不同，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomTierSynthetic => '此設定檔的依據：合成的測試資料，背後沒有真實的 ECU。';
+
+  @override
+  String get ecuStudioRomTierNeedsSource => '此設定檔的依據：尚無經審閱的來源。';
+
+  @override
+  String get ecuStudioRomTierNeedsBench => '此設定檔的依據：來源已經審閱，但尚未在測試台上驗證。';
+
+  @override
+  String get ecuStudioRomTierBench => '此設定檔的依據：已在測試台上驗證，尚未在車輛上驗證。';
+
+  @override
+  String get ecuStudioRomTierVehicle => '此設定檔的依據：已在車輛上驗證。';
+
+  @override
+  String get ecuStudioRomEditBlockRevoked => '此設定檔已被撤銷，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockNotCurrent => '此設定檔不是內建設定檔中的現行版本，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockNotGranted => '此設定檔未授予離線編輯，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockOther => '此設定檔的某項規則因本畫面未列出的原因而禁止編輯，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomDefinitionSection => '定義檔';
+
+  @override
+  String get ecuStudioRomDefinitionIntro =>
+      '請匯入此 ROM 的 XML 定義檔（RomRaider 或 EcuFlash 格式）。一份定義可能需要多個檔案。';
+
+  @override
+  String get ecuStudioRomImportDefinitions => '匯入定義檔';
+
+  @override
+  String get ecuStudioRomClearDefinitions => '移除所有定義檔';
+
+  @override
+  String get ecuStudioRomDefinitionNone => '尚未匯入定義檔。';
+
+  @override
+  String ecuStudioRomDefinitionIdsFound(int count) {
+    return '在檔案中找到的定義數：$count';
+  }
+
+  @override
+  String get ecuStudioRomDefinitionChoose => '找到多份定義。請選擇適用於此檔案的那一份；App 不會替你選。';
+
+  @override
+  String get ecuStudioRomChooseDefinition => '選擇定義';
+
+  @override
+  String get ecuStudioRomSearchDefinitions => '依 ID 搜尋定義';
+
+  @override
+  String get ecuStudioRomNoDefinitionMatches => '沒有符合搜尋的定義 ID。';
+
+  @override
+  String ecuStudioRomDefinitionChosen(String id) {
+    return '已選擇的定義：$id';
+  }
+
+  @override
+  String ecuStudioRomDefinitionChain(String chain) {
+    return '繼承順序（由基底開始）：$chain';
+  }
+
+  @override
+  String get ecuStudioRomWorking => '正在處理檔案';
+
+  @override
+  String get ecuStudioRomDefCompatNone => '尚未選擇定義，因此無法列出表格。';
+
+  @override
+  String get ecuStudioRomDefCompatMatch => '定義與此檔案相符：大小與內部 ID 都一致。';
+
+  @override
+  String get ecuStudioRomDefCompatSize => '大小不符：此定義適用於不同大小的檔案。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefCompatId => 'ID 不符：此檔案的內部 ID 與定義不同。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefCompatNotCheckable =>
+      '無法核對：此定義沒有提供可用來確認它屬於此檔案的資訊。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefFailEmptySet => '沒有提供任何定義檔。';
+
+  @override
+  String ecuStudioRomDefFailTooManyFiles(int limit) {
+    return '檔案過多：一組最多 $limit 個。';
+  }
+
+  @override
+  String ecuStudioRomDefFailSetTooLarge(int limit) {
+    return '所有檔案合計超過 $limit MiB 的上限。';
+  }
+
+  @override
+  String ecuStudioRomDefFailFileTooLarge(int limit) {
+    return '檔案過大：有檔案超過 $limit MiB 的上限。';
+  }
+
+  @override
+  String get ecuStudioRomDefFailFileEmpty => '有定義檔是空的。';
+
+  @override
+  String get ecuStudioRomDefFailFileName => '有檔案名稱不能作為定義名稱使用。';
+
+  @override
+  String get ecuStudioRomDefFailEncoding => '無法讀取某個檔案的文字編碼。';
+
+  @override
+  String get ecuStudioRomDefFailDoctype =>
+      '有檔案含有本 App 不接受的 DOCTYPE 宣告：格式錯誤，或宣告了元素與屬性清單以外的內容。單純的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioRomDefFailEntity => '有檔案宣告或使用了標準以外的 XML 實體。這類檔案一律拒絕。';
+
+  @override
+  String get ecuStudioRomDefFailMalformedXml => '有檔案不是格式正確的 XML。';
+
+  @override
+  String get ecuStudioRomDefFailXmlLimit => '有檔案超過 XML 讀取器的限制。';
+
+  @override
+  String get ecuStudioRomDefFailUnexpectedRoot =>
+      '有檔案既不是 RomRaider 定義，也不是 EcuFlash 定義。';
+
+  @override
+  String get ecuStudioRomDefFailMixedFormat =>
+      '同一條繼承鏈混用了 RomRaider 與 EcuFlash 定義。';
+
+  @override
+  String get ecuStudioRomDefFailMissingId => '有定義缺少 ID。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateId => '有兩份定義使用相同的 ID。';
+
+  @override
+  String get ecuStudioRomDefFailBadValue => '有定義含有無法讀取的數值或位元組順序。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateName => '有定義重複指定了相同的換算或相同的基底。';
+
+  @override
+  String get ecuStudioRomDefFailPathReference => '有定義以路徑參照其他檔案。只接受單純的名稱。';
+
+  @override
+  String get ecuStudioRomDefFailMissingBase =>
+      '缺少基底：有定義繼承自不在已匯入檔案中的定義。請匯入包含該定義的檔案。';
+
+  @override
+  String get ecuStudioRomDefFailCycle => '繼承循環：這些定義互相繼承，形成循環。';
+
+  @override
+  String get ecuStudioRomDefFailTooDeep => '繼承鏈超過 8 層。';
+
+  @override
+  String get ecuStudioRomDefFailUnknownDefinition => '所選的定義不在已匯入的檔案中。';
+
+  @override
+  String get ecuStudioRomTablesSection => '校正表格';
+
+  @override
+  String get ecuStudioRomTablesNeedDefinition => '請先選擇定義，才能列出此檔案的表格。';
+
+  @override
+  String ecuStudioRomCountEditable(int count) {
+    return '可編輯：$count';
+  }
+
+  @override
+  String ecuStudioRomCountViewOnly(int count) {
+    return '僅供檢視：$count';
+  }
+
+  @override
+  String ecuStudioRomCountUnavailable(int count) {
+    return '無法顯示：$count';
+  }
+
+  @override
+  String get ecuStudioRomSearchTables => '依名稱搜尋表格';
+
+  @override
+  String get ecuStudioRomNoTableMatches => '沒有符合搜尋的表格。';
+
+  @override
+  String get ecuStudioRomUncategorized => '未分類';
+
+  @override
+  String get ecuStudioRomOpenTable => '開啟表格';
+
+  @override
+  String get ecuStudioRomTierEditable => '可編輯';
+
+  @override
+  String get ecuStudioRomTierViewOnly => '僅供檢視';
+
+  @override
+  String get ecuStudioRomTierUnavailable => '無法顯示';
+
+  @override
+  String get ecuStudioRomWhyUnresolved => '定義缺少讀取此表格所需的資訊（位址、儲存型別、大小或位元組順序）。';
+
+  @override
+  String get ecuStudioRomWhyUnsupported => '定義在此表格使用了本 App 無法解碼的功能。';
+
+  @override
+  String get ecuStudioRomWhyInvalid => '此表格的定義自相矛盾或無法讀取。';
+
+  @override
+  String get ecuStudioRomWhyOutsideImage => '此表格或其某個軸位於檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomWhyDefSize => '此定義適用於不同大小的檔案。';
+
+  @override
+  String get ecuStudioRomWhyDefId => '此檔案的內部 ID 與定義不同。';
+
+  @override
+  String get ecuStudioRomWhyDefNotCheckable => '無法確認此定義是否屬於此檔案。';
+
+  @override
+  String get ecuStudioRomWhyNoInverse => '定義沒有提供將數值換回儲存資料的公式。';
+
+  @override
+  String get ecuStudioRomWhyInverseInvalid => '定義的反向公式無法讀取。';
+
+  @override
+  String get ecuStudioRomWhyInverseInconsistent => '定義的反向公式無法還原其正向公式的結果。';
+
+  @override
+  String get ecuStudioRomWhyNothingToEdit => '此項目是固定的標籤，而不是儲存在檔案中的數值。';
+
+  @override
+  String get ecuStudioRomWhyNoProfile => '尚未選擇 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomWhyProfileGeometry => '檔案長度與所選設定檔的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomWhyProtected => '此表格碰到設定檔標示為受保護的區域。';
+
+  @override
+  String get ecuStudioRomWhyUnreadable => '此表格碰到設定檔標示為無法經由 OBD 讀取的區域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumRegion => '此表格碰到設定檔保留給檢查碼表的區域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumTable => '此表格與檢查碼表本身重疊。';
+
+  @override
+  String get ecuStudioRomWhyInternalId => '此表格涵蓋了定義用來辨識此檔案的位元組。';
+
+  @override
+  String get ecuStudioRomWhyManifestMismatch =>
+      '已開啟的資訊清單描述的不是此檔案。請開啟正確的資訊清單，或移除目前這份。';
+
+  @override
+  String get ecuStudioRomWhyCoverageFill => '資訊清單記載這些位元組是填充資料，而不是從 ECU 讀出的內容。';
+
+  @override
+  String get ecuStudioRomWhyCoverageNotRead => '資訊清單記載這些位元組並未從 ECU 讀出。';
+
+  @override
+  String ecuStudioRomTableSize(int columns, int rows) {
+    return '$columns 欄 × $rows 列';
+  }
+
+  @override
+  String ecuStudioRomTableUnits(String units) {
+    return '數值單位：$units';
+  }
+
+  @override
+  String get ecuStudioRomUnitNotStated => '未標示單位';
+
+  @override
+  String ecuStudioRomAxisColumns(String name, String units) {
+    return '欄軸：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomAxisRows(String name, String units) {
+    return '列軸：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomCellLabel(int row, int column) {
+    return '第 $row 列，第 $column 欄';
+  }
+
+  @override
+  String ecuStudioRomCellLabelChanged(int row, int column) {
+    return '第 $row 列，第 $column 欄，已變更';
+  }
+
+  @override
+  String get ecuStudioRomChangedMark => '已改';
+
+  @override
+  String get ecuStudioRomNoScaledValue => '無數值';
+
+  @override
+  String get ecuStudioRomSelectCellHint => '選取儲存格即可查看其數值。';
+
+  @override
+  String ecuStudioRomSelectedCell(int row, int column) {
+    return '已選取的儲存格：第 $row 列，第 $column 欄';
+  }
+
+  @override
+  String ecuStudioRomScaledValue(String value) {
+    return '換算後數值：$value';
+  }
+
+  @override
+  String get ecuStudioRomScaledValueUnavailable => '換算後數值：無法依定義計算';
+
+  @override
+  String ecuStudioRomRawValue(String value) {
+    return '儲存的原始值：$value';
+  }
+
+  @override
+  String get ecuStudioRomAdvancedToggle => '顯示位址與原始位元組';
+
+  @override
+  String ecuStudioRomCellAddress(String address) {
+    return '在檔案中的位移：$address';
+  }
+
+  @override
+  String ecuStudioRomCellOriginalBytes(String bytes) {
+    return '已開啟檔案中的位元組（編輯前）：$bytes';
+  }
+
+  @override
+  String get ecuStudioRomViewStatusOk => '顯示的是工作副本中的數值，包含你的編輯。';
+
+  @override
+  String get ecuStudioRomViewStatusUnknown => '所選的定義中沒有此表格。';
+
+  @override
+  String get ecuStudioRomViewStatusUnavailable => '此表格無法顯示，原因如下。';
+
+  @override
+  String ecuStudioRomEditFieldLabel(String units) {
+    return '新數值（$units）';
+  }
+
+  @override
+  String get ecuStudioRomEditApply => '寫入工作副本';
+
+  @override
+  String get ecuStudioRomEditNotANumber => '請輸入數字。';
+
+  @override
+  String ecuStudioRomEditStored(String stored, String requested) {
+    return '四捨五入後實際儲存：$stored。你輸入的是 $requested。';
+  }
+
+  @override
+  String get ecuStudioRomEditRejectNotEditable => '未寫入任何內容：此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomEditRejectCellRange => '未寫入任何內容：該儲存格不在表格範圍內。';
+
+  @override
+  String get ecuStudioRomEditRejectNonFinite => '未寫入任何內容：該數值不是有限的數字。';
+
+  @override
+  String get ecuStudioRomEditRejectDeclaredRange => '未寫入任何內容：該數值超出定義為此表格宣告的範圍。';
+
+  @override
+  String get ecuStudioRomEditRejectStorageRange =>
+      '未寫入任何內容：該數值超出此表格儲存型別可容納的範圍。';
+
+  @override
+  String get ecuStudioRomEditRejectInverse => '未寫入任何內容：定義的反向公式無法換算此數值。';
+
+  @override
+  String get ecuStudioRomEditRejectNoChange => '沒有變更：該儲存格已經儲存這個數值。';
+
+  @override
+  String get ecuStudioRomEditRejectInconsistent => '已捨棄這次編輯：它會改動此表格以外的位元組。';
+
+  @override
+  String get ecuStudioRomHistoryApplied => '編輯紀錄已移動一步。';
+
+  @override
+  String get ecuStudioRomHistoryNothing => '編輯紀錄中沒有可移動的步驟。';
+
+  @override
+  String get ecuStudioRomHistoryInconsistent => '已捨棄這個步驟：它會改動所屬表格以外的位元組。';
+
+  @override
+  String get ecuStudioRomUndo => '復原上一次編輯';
+
+  @override
+  String get ecuStudioRomRedo => '重做已復原的編輯';
+
+  @override
+  String get ecuStudioRomChangesSection => '你的編輯';
+
+  @override
+  String get ecuStudioRomChangesTitle => '檢視變更';
+
+  @override
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes) {
+    return '已變更的儲存格：$cells 個，分布於 $tables 個表格。與已開啟檔案不同的位元組：$bytes 個。';
+  }
+
+  @override
+  String get ecuStudioRomNoChanges => '沒有變更。工作副本與已開啟的檔案相同。';
+
+  @override
+  String get ecuStudioRomReviewChanges => '檢視變更並匯出';
+
+  @override
+  String get ecuStudioRomChangedCellsHeading => '已變更的儲存格（變更前與變更後）';
+
+  @override
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  ) {
+    return '第 $row 列，第 $column 欄：$before 變為 $after';
+  }
+
+  @override
+  String get ecuStudioRomChangedRangesHeading => '與已開啟檔案不同的位元組範圍';
+
+  @override
+  String ecuStudioRomByteRange(String start, String end, int count) {
+    return '從 $start 到 $end（不含）：$count 個位元組';
+  }
+
+  @override
+  String ecuStudioRomListFirstOf(int shown, int total) {
+    return '僅顯示 $total 筆中的前 $shown 筆。';
+  }
+
+  @override
+  String get ecuStudioRomListCut => '清單已被截短；實際項目比顯示的多。';
+
+  @override
+  String get ecuStudioRomChecksumHeading => '檢查碼狀態';
+
+  @override
+  String get ecuStudioRomChecksumUnknownLayout =>
+      '本 App 不知道此 ROM 的檢查碼表位於何處。檢查碼不會被檢查，也不會被更新。';
+
+  @override
+  String get ecuStudioRomChecksumOutOfBounds => '所指定的檢查碼表位置在此檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomChecksumReported => '已讀取工作副本的檢查碼表。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictOk =>
+      '每個啟用中的檢查碼項目都與其涵蓋的位元組相符。這並不代表 ECU 會接受此檔案。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictDisabled => '所有檢查碼項目都標示為停用。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictMismatch => '至少有一個檢查碼項目與其涵蓋的位元組不符。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictUncomputable => '至少有一個檢查碼項目無法計算。';
+
+  @override
+  String get ecuStudioRomExport => '匯出為新檔案';
+
+  @override
+  String get ecuStudioRomExportTitle => '匯出前請確認';
+
+  @override
+  String ecuStudioRomExportChanged(int cells, int bytes) {
+    return '變更內容：$cells 個表格儲存格；與已開啟檔案相比有 $bytes 個位元組不同。';
+  }
+
+  @override
+  String get ecuStudioRomExportChecksumsNotUpdated =>
+      '檢查碼未更新：本 App 不知道此 ROM 的檢查碼表位於何處。';
+
+  @override
+  String ecuStudioRomExportChecksumsUpdated(int count) {
+    return '匯出檔中重新寫入的檢查碼項目數：$count。';
+  }
+
+  @override
+  String ecuStudioRomExportHashOriginal(String hash) {
+    return '已開啟檔案的雜湊值：$hash';
+  }
+
+  @override
+  String ecuStudioRomExportHashNew(String hash) {
+    return '匯出檔的雜湊值：$hash';
+  }
+
+  @override
+  String get ecuStudioRomReviewNotEligible => '此匯出檔不符合燒錄審查的資格。';
+
+  @override
+  String get ecuStudioRomReviewEligible =>
+      '本 App 沒有發現會讓此匯出檔被排除在燒錄審查之外的項目。本 App 本身無法燒錄 ECU。';
+
+  @override
+  String get ecuStudioRomReviewReasonsHeading => '不符合資格的原因';
+
+  @override
+  String get ecuStudioRomBlockerNoProfile => '未選擇 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomBlockerProfileGeometry => '檔案長度與設定檔的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomBlockerNoDefinition => '未選擇定義。';
+
+  @override
+  String get ecuStudioRomBlockerNoManifest =>
+      '此檔案沒有附帶備份資訊清單，因此沒有任何資料說明其位元組的來源。';
+
+  @override
+  String get ecuStudioRomBlockerManifestNotValidated => '資訊清單描述的不是此檔案。';
+
+  @override
+  String get ecuStudioRomBlockerNoChecksumLayout =>
+      '本 App 不知道檢查碼表位於何處，因此檢查碼未更新。';
+
+  @override
+  String get ecuStudioRomBlockerChecksumEntries => '重新計算後，並非每個檢查碼項目都一致。';
+
+  @override
+  String get ecuStudioRomBlockerUnattributed => '部分已變更的位元組不屬於任何表格。';
+
+  @override
+  String get ecuStudioRomBlockerChangedNotEditable =>
+      '某次編輯同時改動了與其共用位元組、且不可編輯的表格。';
+
+  @override
+  String get ecuStudioRomExportNewFileNote =>
+      '匯出內容會寫成一個新檔案並附上自己的資訊清單。已開啟的檔案不會被更動。';
+
+  @override
+  String get ecuStudioRomExportConfirm => '寫入新檔案';
+
+  @override
+  String get ecuStudioRomCancel => '取消';
+
+  @override
+  String get ecuStudioRomClose => '關閉';
+
+  @override
+  String get ecuStudioRomRefusedUnattributed =>
+      '未匯出任何內容：工作副本在所有表格以外的位置與已開啟的檔案不同。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumBounds => '未匯出任何內容：檢查碼表的位置在檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumEntry => '未匯出任何內容：有檢查碼項目無法重新計算。';
+
+  @override
+  String get ecuStudioRomRefusedManifest => '未匯出任何內容：無法建立匯出檔的資訊清單。';
+
+  @override
+  String get ecuStudioRomRefusedCoverage =>
+      '未匯出任何內容：重新計算的檢查碼會被寫入資訊清單宣告為填充的位元組。';
+
+  @override
+  String get ecuStudioRomSaving => '正在寫入匯出檔';
+
+  @override
+  String ecuStudioRomSaved(String image, String manifest) {
+    return '已寫入 App 的文件資料夾：$image 與 $manifest。';
+  }
+
+  @override
+  String get ecuStudioRomSaveFailedTargetIsSource => '未寫入任何內容：目標位置就是已開啟的檔案本身。';
+
+  @override
+  String get ecuStudioRomSaveFailedBusy => '未寫入任何內容：有其他錄製、匯出或分享正在進行。請等它完成後再試。';
+
+  @override
+  String get ecuStudioRomSaveFailedStorage => '無法寫入匯出檔，未保留任何內容。';
+
+  @override
+  String get ecuStudioRomDiscardTitle => '要捨棄你的編輯嗎？';
+
+  @override
+  String get ecuStudioRomDiscardBody => '此步驟會重新開啟工作區。尚未匯出的編輯將會遺失；已匯出的檔案則維持原狀。';
+
+  @override
+  String get ecuStudioRomDiscardConfirm => '捨棄編輯';
+
+  @override
+  String get ecuStudioRomCompare => '與其他檔案比較';
+
+  @override
+  String get ecuStudioRomCompareTitle => '比較 ROM 檔案';
+
+  @override
+  String get ecuStudioRomCompareNote => '比較時使用的是檔案開啟當時的內容，不包含你的編輯。';
+
+  @override
+  String get ecuStudioRomComparePick => '選擇第二個檔案';
+
+  @override
+  String get ecuStudioRomCompareSecondFile => '第二個檔案';
+
+  @override
+  String get ecuStudioRomCompareIdentical => '完全相同：兩個檔案的位元組一致。';
+
+  @override
+  String get ecuStudioRomCompareDifferent => '不同：兩個檔案的位元組不一致。';
+
+  @override
+  String get ecuStudioRomCompareNotComparable => '無法比較：這兩個檔案無法逐位元組比較。';
+
+  @override
+  String get ecuStudioRomCompareReasonLength => '兩個檔案的長度不同。';
+
+  @override
+  String get ecuStudioRomCompareReasonNothing => '沒有可比較的位元組。';
+
+  @override
+  String ecuStudioRomCompareCounts(int differing, int compared) {
+    return '不同的位元組：在已比較的 $compared 個中有 $differing 個。';
+  }
+
+  @override
+  String get ecuStudioRomCompareRangesHeading => '最前面的差異範圍';
+
+  @override
+  String ecuStudioRomCompareTables(String tables) {
+    return '涉及此範圍的表格：$tables';
+  }
+
+  @override
+  String get ecuStudioRomCompareNoTable => '所選定義中沒有任何表格涵蓋此範圍。';
+
+  @override
+  String get ecuStudioRomCompareNoDefinition => '尚未選擇定義，因此不會將範圍對應到表格。';
+
+  @override
+  String get ecuStudioLoggerTitle => 'SSM 紀錄器（唯讀）';
+
+  @override
+  String get ecuStudioLoggerNoticeStationary => '僅限車輛靜止時使用。行駛中請勿操作此畫面。';
+
+  @override
+  String get ecuStudioLoggerNoticeScreenOnly =>
+      '只有此畫面開啟時才會紀錄。離開畫面或 App 進入背景時即停止。';
+
+  @override
+  String get ecuStudioLoggerNoLinkTitle => '尚未開啟轉接器工作階段';
+
+  @override
+  String get ecuStudioLoggerNoLinkBody => '請先在 ECU 工作室開啟轉接器工作階段。此畫面不提供示範資料。';
+
+  @override
+  String get ecuStudioLoggerBackToHub => '返回 ECU 工作室';
+
+  @override
+  String get ecuStudioLoggerOriginNotVehicle => '目前的工作階段不是實車。數值來自示範或重播資料。';
+
+  @override
+  String get ecuStudioLoggerDefinitionHeading => '紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionEmpty =>
+      '尚未匯入紀錄器定義檔。App 未內建任何定義檔：請匯入您自備的 RomRaider 格式 logger.xml。';
+
+  @override
+  String get ecuStudioLoggerDefinitionImport => '匯入紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerTitle => '選擇紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionLoading => '正在讀取檔案…';
+
+  @override
+  String ecuStudioLoggerDefinitionFile(String name) {
+    return '已匯入檔案：$name';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionSha(String hash) {
+    return 'SHA-256（前 12 碼）：$hash';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  ) {
+    return '已解析項目。參數：$parameters。開關：$switches。ECU 專屬參數：$extended。';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason) {
+    return '未匯入 $name。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerFailed => '無法開啟或讀取檔案。未匯入任何內容。';
+
+  @override
+  String get ecuStudioLoggerRejectTooLarge => '檔案超過定義檔的大小上限。';
+
+  @override
+  String get ecuStudioLoggerRejectEmpty => '檔案是空的。';
+
+  @override
+  String get ecuStudioLoggerRejectMalformedEncoding => '檔案內容不符合其宣告的文字編碼。';
+
+  @override
+  String get ecuStudioLoggerRejectUnsupportedEncoding => '檔案使用不支援的文字編碼。';
+
+  @override
+  String get ecuStudioLoggerRejectDoctype =>
+      '檔案含有被拒絕的 DOCTYPE 宣告：格式錯誤，或宣告了元素與屬性清單以外的內容。單純的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioLoggerRejectEntity => '檔案宣告了 XML 實體，因此被拒絕。';
+
+  @override
+  String get ecuStudioLoggerRejectXmlSyntax => '檔案不是格式正確的 XML。';
+
+  @override
+  String get ecuStudioLoggerRejectStructureLimit =>
+      '檔案超過 XML 讀取器的限制（元素數量、巢狀深度、每個元素的屬性數、屬性長度或文字長度）。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateAttribute => '檔案中有元素重複了相同的屬性。';
+
+  @override
+  String get ecuStudioLoggerRejectWrongRoot =>
+      '根元素不是 <logger>，因此不是 RomRaider 格式的紀錄器定義檔。';
+
+  @override
+  String get ecuStudioLoggerRejectNoSsm => '檔案中沒有 id 為 SSM 的通訊協定。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateSsm => '檔案中有多個 id 為 SSM 的通訊協定。';
+
+  @override
+  String get ecuStudioLoggerRejectTooManyEntries => '檔案列出的項目超過上限。';
+
+  @override
+  String get ecuStudioLoggerRejectInvalidEntryId => '檔案中有項目缺少 id 或 id 過長。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateEntryId => '檔案中有兩個項目使用相同的 id。';
+
+  @override
+  String get ecuStudioLoggerEcuHeading => '紀錄用的 ECU 連線';
+
+  @override
+  String ecuStudioLoggerEcuAddress(String request, String response) {
+    return '此設定檔假定的引擎 ECU 位址：請求 $request，回應 $response。此處無法變更。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuConnect => '連線至 ECU 以進行紀錄';
+
+  @override
+  String get ecuStudioLoggerEcuConnectHint =>
+      '透過已開啟的轉接器工作階段送出一次 SSM 初始化請求。紀錄器只讀取，不會對 ECU 寫入任何內容。';
+
+  @override
+  String get ecuStudioLoggerEcuConnecting => '正在等待 ECU 回應…';
+
+  @override
+  String get ecuStudioLoggerEcuNeedsDefinition => '請先匯入紀錄器定義檔。';
+
+  @override
+  String ecuStudioLoggerEcuNotConnected(String reason) {
+    return '未建立 ECU 連線。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerEcuId(String id) {
+    return 'ECU 回傳的 ID（十六進位）：$id';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuIdUnknown =>
+      'ECU ID：未知。ECU 有回應，但不支援此定義檔中的任何項目；此情況下不會回報 ID。';
+
+  @override
+  String ecuStudioLoggerEcuSupported(int supported, int total) {
+    return '此 ECU 支援定義檔 $total 個項目中的 $supported 個。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuUnavailableHeading => '無法使用的項目（依原因）';
+
+  @override
+  String ecuStudioLoggerEcuUnavailableCount(int count) {
+    return '此原因的項目數：$count。點一下即可列出。';
+  }
+
+  @override
+  String get ecuStudioLoggerUnavailableSelectionError =>
+      '此項目的請求方式不符合定義檔（未知的 id、重複的 id 或不存在的轉換編號）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDerived => '衍生參數：由其他參數計算而得，此紀錄器不支援。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDefinitionDefect =>
+      '此項目在定義檔中有缺陷（位址、長度、位元、能力位元設定或標籤）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoGate =>
+      '定義檔未替此項目指定能力位元，因此無法證明 ECU 支援它。';
+
+  @override
+  String get ecuStudioLoggerUnavailableGateUnknown =>
+      '定義檔指定的能力位元組不在 ECU 的回應範圍內，因此是否支援未知。';
+
+  @override
+  String get ecuStudioLoggerUnavailableBitClear => 'ECU 的回應中，此項目的能力位元未設定。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdNotListed => '定義檔未替此項目列出這個 ECU ID。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous =>
+      '定義檔替此項目重複列出這個 ECU ID，或其位址被拒絕。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoConversion => '此項目沒有轉換式，無法將位元組換算成數值。';
+
+  @override
+  String get ecuStudioLoggerUnavailableConversionUnsupported =>
+      '不支援此項目的轉換式（運算式、數字格式、儲存型別或位元組順序）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableWidthMismatch => '轉換式的儲存型別與此項目的位元組數不符。';
+
+  @override
+  String get ecuStudioLoggerStartAlreadyActive => '已有另一項紀錄器作業正在執行。';
+
+  @override
+  String get ecuStudioLoggerStartCapabilityMissing =>
+      '已開啟的轉接器工作階段無法指定單一 ECU，而此紀錄器需要這項能力。';
+
+  @override
+  String get ecuStudioLoggerStartNoSelection => '尚未選取任何參數。';
+
+  @override
+  String get ecuStudioLoggerStartLinkBusy => '轉接器尚未釋放先前的請求。請稍候再試。';
+
+  @override
+  String get ecuStudioLoggerStartRetired => 'ECU 回應前，轉接器連線已變更。';
+
+  @override
+  String get ecuStudioLoggerStartStopped => 'ECU 回應前已停止。';
+
+  @override
+  String get ecuStudioLoggerStartInitNoAnswer => 'ECU 未回應初始化請求。';
+
+  @override
+  String get ecuStudioLoggerStartInitMalformed => '無法解讀 ECU 對初始化請求的回應。';
+
+  @override
+  String get ecuStudioLoggerStartInitNegative => 'ECU 拒絕了初始化請求。';
+
+  @override
+  String get ecuStudioLoggerStartLinkFailure => '轉接器在傳送請求時回報失敗。';
+
+  @override
+  String get ecuStudioLoggerStartNothingAvailable => '此 ECU 不支援任何已選取的參數。';
+
+  @override
+  String get ecuStudioLoggerStartExceedsCap => '有已選取的參數佔用的位址數超過單一請求的上限。';
+
+  @override
+  String get ecuStudioLoggerSelectionHeading => '要紀錄的參數';
+
+  @override
+  String ecuStudioLoggerSelectionCount(int count, int cap) {
+    return '已選取：$count，上限 $cap';
+  }
+
+  @override
+  String ecuStudioLoggerSelectionRequests(int count) {
+    return '此選取內容每個週期的讀取請求數：$count';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionChoose => '選擇參數';
+
+  @override
+  String get ecuStudioLoggerSelectionNeedsEcu => '請先連線至 ECU。只能選擇它支援的參數。';
+
+  @override
+  String get ecuStudioLoggerSelectionSearch => '依名稱或 id 搜尋';
+
+  @override
+  String get ecuStudioLoggerSelectionNoMatch => '沒有符合搜尋條件的支援參數。';
+
+  @override
+  String ecuStudioLoggerSelectionCapReached(int cap) {
+    return '已達 $cap 個參數的上限。請先移除一個再新增。';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionLocked => '紀錄期間無法變更選取內容。請先停止紀錄。';
+
+  @override
+  String get ecuStudioLoggerListClose => '關閉清單';
+
+  @override
+  String get ecuStudioLoggerRunHeading => '即時紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStart => '開始紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStop => '停止紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStarting => '正在開始：等待 ECU 回應…';
+
+  @override
+  String ecuStudioLoggerRunNotStarted(String reason) {
+    return '未開始紀錄。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerRunStopped(String reason) {
+    return '紀錄已停止。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerRunWaitingFirst => '正在等待第一筆取樣…';
+
+  @override
+  String get ecuStudioLoggerRunNoValue => '無數值';
+
+  @override
+  String ecuStudioLoggerRunAge(String seconds) {
+    return '上次成功讀取：$seconds 秒前';
+  }
+
+  @override
+  String get ecuStudioLoggerRunAgeNever => '本次紀錄尚未成功讀取';
+
+  @override
+  String get ecuStudioLoggerStopRequested => '由您手動停止。';
+
+  @override
+  String get ecuStudioLoggerStopAdapterClosed => '轉接器工作階段已關閉，或轉接器已中斷連線。';
+
+  @override
+  String get ecuStudioLoggerStopGenerationChanged =>
+      '轉接器連線已變更，後端的 ECU 可能不是同一個。';
+
+  @override
+  String get ecuStudioLoggerStopTooManyFailures => '連續失敗的讀取請求過多。';
+
+  @override
+  String get ecuStudioLoggerStopConsumerFailed => 'App 無法處理某筆取樣。';
+
+  @override
+  String get ecuStudioLoggerStopScreenLeft => '已離開此畫面。';
+
+  @override
+  String get ecuStudioLoggerStopBackgrounded => 'App 已進入背景。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChanged =>
+      '回應的 ECU 與選擇參數時的不同。未讀取任何資料。請重新連線至 ECU。';
+
+  @override
+  String get ecuStudioLoggerStopGateRefused => '轉接器工作階段未開放此次紀錄所需位址的讀取。未讀取任何資料。';
+
+  @override
+  String get ecuStudioLoggerValueOk => '讀取成功';
+
+  @override
+  String get ecuStudioLoggerValueStale => '過期：本週期未讀取';
+
+  @override
+  String get ecuStudioLoggerValueMalformed => '回應無法使用';
+
+  @override
+  String get ecuStudioLoggerValueNoAnswer => 'ECU 無回應';
+
+  @override
+  String get ecuStudioLoggerValueNegative => '遭 ECU 拒絕';
+
+  @override
+  String get ecuStudioLoggerStatsHeading => '本次工作階段的實測值';
+
+  @override
+  String ecuStudioLoggerStatsRate(String value) {
+    return '每秒取樣數（實測）：$value';
+  }
+
+  @override
+  String ecuStudioLoggerStatsLatency(String p50, String p95) {
+    return '請求延遲（實測）：p50 $p50 毫秒，p95 $p95 毫秒';
+  }
+
+  @override
+  String ecuStudioLoggerStatsErrors(int count) {
+    return '讀取失敗次數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsSkipped(int count) {
+    return '略過的週期數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsElapsed(String time) {
+    return '經過時間：$time';
+  }
+
+  @override
+  String get ecuStudioLoggerUnknown => '未知';
+
+  @override
+  String get ecuStudioLoggerExportHeading => '匯出本次紀錄';
+
+  @override
+  String get ecuStudioLoggerExportNotPersisted =>
+      '取樣資料只保留在記憶體中。除非您匯出，否則不會儲存任何內容。';
+
+  @override
+  String ecuStudioLoggerExportBuffered(int count) {
+    return '記憶體中的取樣筆數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerExportDropped(int count, int cap) {
+    return '已捨棄較舊的取樣：$count 筆。記憶體最多保留 $cap 筆，因此匯出檔不含這些資料。';
+  }
+
+  @override
+  String get ecuStudioLoggerExportIncludeEcuId => '在檔案中包含 ECU ID';
+
+  @override
+  String get ecuStudioLoggerExportButton => '匯出 CSV 檔案';
+
+  @override
+  String get ecuStudioLoggerExportWriting => '正在寫入檔案…';
+
+  @override
+  String ecuStudioLoggerExportDone(int count, String path) {
+    return '已匯出 $count 筆取樣至：$path';
+  }
+
+  @override
+  String get ecuStudioLoggerExportFailedNoSamples => '沒有可匯出的取樣。';
+
+  @override
+  String get ecuStudioLoggerExportFailedBusy => '另一項檔案作業正在進行中。請待其完成後再試。';
+
+  @override
+  String get ecuStudioLoggerExportFailedStorage => '無法寫入檔案。未匯出任何內容。';
+
+  @override
+  String get ecuStudioSimTitle => '燒錄流程模擬器';
+
+  @override
+  String get ecuStudioSimBanner => '模擬。不涉及任何轉接器或車輛。此處的任何操作都不會燒錄真實的 ECU。';
+
+  @override
+  String get ecuStudioSimNotAvailable =>
+      '本 App 不提供真實 ECU 的燒錄功能。在通過台架驗證與人工核准之前，此功能維持停用。';
+
+  @override
+  String get ecuStudioSimLoading => '正在載入模擬 ECU';
+
+  @override
+  String get ecuStudioSimLoadFailed => '無法載入合成參考設定檔，因此無法開始模擬。';
+
+  @override
+  String get ecuStudioSimSetupHeading => '模擬設定';
+
+  @override
+  String get ecuStudioSimInputsHeading => '模擬事前檢查輸入 (開啟即讓該項失敗)';
+
+  @override
+  String get ecuStudioSimFaultHeading => '下一次模擬燒錄要注入的故障';
+
+  @override
+  String get ecuStudioSimRunHeading => '模擬執行';
+
+  @override
+  String get ecuStudioSimChecksHeading => '模擬事前檢查項目';
+
+  @override
+  String get ecuStudioSimStepsHeading => '模擬步驟';
+
+  @override
+  String get ecuStudioSimResultHeading => '模擬結果';
+
+  @override
+  String get ecuStudioSimJournalHeading => '模擬紀錄 (唯讀)';
+
+  @override
+  String get ecuStudioSimOracleHeading => '模擬 ECU：模型中實際發生的事';
+
+  @override
+  String get ecuStudioSimProfile => '設定檔：合成參考 ECU (模擬，非真實車輛)';
+
+  @override
+  String ecuStudioSimImage(String hash) {
+    return '要寫入的模擬映像，SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupNone => '尚無模擬備份。請先執行模擬備份讀取。';
+
+  @override
+  String ecuStudioSimBackupVerified(String hash) {
+    return '模擬備份：由模擬讀取兩次，兩次結果一致。SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupUnverified => '模擬備份只完整讀取一次；第二次讀取未能確認。';
+
+  @override
+  String get ecuStudioSimBackupPartial => '模擬備份不完整：部分位元組從未讀取。';
+
+  @override
+  String get ecuStudioSimInputSupplyStale => '供電讀值過舊';
+
+  @override
+  String get ecuStudioSimInputSupplyOutOfRange => '供電超出模擬範圍';
+
+  @override
+  String get ecuStudioSimInputStorageLow => '手機儲存空間不足';
+
+  @override
+  String get ecuStudioSimInputVehicleMoving => '回報車輛移動中';
+
+  @override
+  String get ecuStudioSimInputLinkNotOwned => '未獨占連線';
+
+  @override
+  String get ecuStudioSimInputAdapterNotAllowed => '轉接器不在允許清單中';
+
+  @override
+  String get ecuStudioSimInputBackupMissing => '未提供備份';
+
+  @override
+  String get ecuStudioSimInputChecksumMismatch => '映像檢查碼錯誤';
+
+  @override
+  String get ecuStudioSimInputImageNotReviewed => '映像與審閱過的不同';
+
+  @override
+  String get ecuStudioSimFaultKindLabel => '要注入的故障 (模擬)';
+
+  @override
+  String get ecuStudioSimFaultStepLabel => '發生於步驟 (模擬)';
+
+  @override
+  String get ecuStudioSimFaultNone => '不注入故障';
+
+  @override
+  String get ecuStudioSimFaultLinkLossBeforeBytes => '送出任何位元組前連線中斷';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes => '送出部分請求後連線中斷';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterAcceptance => 'ECU 接受後，回覆前連線中斷';
+
+  @override
+  String get ecuStudioSimFaultNegativeResponse => '否定回應';
+
+  @override
+  String get ecuStudioSimFaultMissingResponse => '無回應 (請求遺失)';
+
+  @override
+  String get ecuStudioSimFaultTimeout => '逾時 (ECU 已執行，回覆太晚)';
+
+  @override
+  String get ecuStudioSimFaultWatchdogExpiry => '看門狗逾時 (ECU 離開燒錄模式)';
+
+  @override
+  String get ecuStudioSimFaultBusError => '匯流排錯誤';
+
+  @override
+  String get ecuStudioSimFaultIdentityChanged => '改由另一顆 ECU 回應';
+
+  @override
+  String get ecuStudioSimFaultCompetingRequest => '競爭請求使我方請求無法送出';
+
+  @override
+  String get ecuStudioSimFaultSupplyDrop => '供電下降';
+
+  @override
+  String get ecuStudioSimFaultCorruptedImageBlock => '寫入區塊在傳輸中損壞';
+
+  @override
+  String get ecuStudioSimFaultVerificationMismatch => '驗證不符';
+
+  @override
+  String get ecuStudioSimFaultCorruptedReadBlock => '讀取區塊在傳輸中損壞';
+
+  @override
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect => '已確認但未生效';
+
+  @override
+  String get ecuStudioSimFaultJournalStorageFailure => '紀錄儲存失敗';
+
+  @override
+  String get ecuStudioSimFaultProcessDeath => 'App 程序被終止';
+
+  @override
+  String get ecuStudioSimFaultDuplicateTaps => '重複點按同意與開始';
+
+  @override
+  String get ecuStudioSimStepIdentify => '識別 ECU (模擬)';
+
+  @override
+  String get ecuStudioSimStepMeasureSupply => '量測供電 (模擬)';
+
+  @override
+  String get ecuStudioSimStepEnterProgramming => '進入燒錄模式 (模擬)';
+
+  @override
+  String get ecuStudioSimStepRead => '讀取記憶體 (模擬)';
+
+  @override
+  String get ecuStudioSimStepErase => '清除 (模擬)';
+
+  @override
+  String get ecuStudioSimStepWrite => '寫入 (模擬)';
+
+  @override
+  String get ecuStudioSimStepVerify => '驗證 (模擬)';
+
+  @override
+  String get ecuStudioSimStepLeaveProgramming => '離開燒錄模式 (模擬)';
+
+  @override
+  String get ecuStudioSimStepObserve => '觀察 ECU (模擬)';
+
+  @override
+  String ecuStudioSimStepRequests(int count) {
+    return '模擬 ECU 收到的請求：$count';
+  }
+
+  @override
+  String get ecuStudioSimStateUnsupported => '不支援 (模擬)';
+
+  @override
+  String get ecuStudioSimStatePreflight => '事前檢查 (模擬)';
+
+  @override
+  String get ecuStudioSimStateAwaitingAuthorization => '等待同意 (模擬)';
+
+  @override
+  String get ecuStudioSimStatePrepared => '準備開始 (模擬)';
+
+  @override
+  String get ecuStudioSimStateBackingUp => '讀取 ECU 中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateBackupVerified => '備份已核對 (模擬)';
+
+  @override
+  String get ecuStudioSimStateErasing => '清除中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateWriting => '寫入中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateVerifying => '驗證中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateRefused => '已停止，未執行任何破壞性步驟 (模擬)';
+
+  @override
+  String get ecuStudioSimStateInterrupted => '已中斷，需要觀察 (模擬)';
+
+  @override
+  String get ecuStudioSimStateOutcomeUnknown => '結果未知 (模擬)';
+
+  @override
+  String get ecuStudioSimStateRecoveryRequired => '需要復原 (模擬)';
+
+  @override
+  String get ecuStudioSimStateVerified => '已在實體裝置上驗證 (模擬中不會出現)';
+
+  @override
+  String get ecuStudioSimStateCompletedSimulated => '模擬完成';
+
+  @override
+  String get ecuStudioSimNoSession => '尚無模擬工作階段';
+
+  @override
+  String get ecuStudioSimCertaintyNotSent => '未送出 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyAcknowledged => '已送出並獲確認 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyNoAnswer => '已送出，無回應 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyPartial => '部分送出或未知 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyRefused => 'ECU 拒絕 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyNone => '尚未送出此類請求 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckPassed => '通過 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckBlocked => '受阻 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckNotConfirmed => '未確認 (模擬)';
+
+  @override
+  String get ecuStudioSimChecksNote =>
+      '只有整個模擬事前檢查都通過時，項目才會顯示為通過。一旦有項目受阻，部分項目就不會再評估。';
+
+  @override
+  String get ecuStudioSimBlockerEligibility => '設定檔允許此操作';
+
+  @override
+  String get ecuStudioSimBlockerIdentityConnection => '身分是在本次連線讀取';
+
+  @override
+  String get ecuStudioSimBlockerOperation => '操作符合此工作';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsAbsent => '已宣告燒錄需求';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsBinding => '需求屬於此設定檔的確切版本';
+
+  @override
+  String get ecuStudioSimBlockerReadableRegions => '已在記憶體範圍內宣告可讀區域';
+
+  @override
+  String get ecuStudioSimBlockerProgrammableRegions => '可燒錄區域獲允許且互不重疊';
+
+  @override
+  String get ecuStudioSimBlockerRecovery => '此設定檔已示範過復原';
+
+  @override
+  String get ecuStudioSimBlockerImageHash => '映像即為已審閱的映像';
+
+  @override
+  String get ecuStudioSimBlockerImageLength => '映像長度符合設定檔';
+
+  @override
+  String get ecuStudioSimBlockerChecksumLayout => '已宣告檢查碼表';
+
+  @override
+  String get ecuStudioSimBlockerChecksum => '映像檢查碼正確';
+
+  @override
+  String get ecuStudioSimBlockerEditOutside => '修改僅在允許的區域內';
+
+  @override
+  String get ecuStudioSimBlockerBackupAbsent => '已有備份';
+
+  @override
+  String get ecuStudioSimBlockerBackupInvalid => '備份完整且屬於此設定檔';
+
+  @override
+  String get ecuStudioSimBlockerBackupNotVerified => '備份經兩次讀取且結果一致';
+
+  @override
+  String get ecuStudioSimBlockerSupplyRange => '已宣告供電範圍';
+
+  @override
+  String get ecuStudioSimBlockerSupplyMeasured => '已量測供電';
+
+  @override
+  String get ecuStudioSimBlockerSupplyFresh => '供電讀值夠新';
+
+  @override
+  String get ecuStudioSimBlockerSupplyInRange => '供電在宣告範圍內';
+
+  @override
+  String get ecuStudioSimBlockerStorage => '可用儲存空間足夠';
+
+  @override
+  String get ecuStudioSimBlockerStationary => '已量測車輛靜止';
+
+  @override
+  String get ecuStudioSimBlockerLinkOwnership => '已獨占連線';
+
+  @override
+  String get ecuStudioSimBlockerCompetingSession => '沒有其他工作階段進行中';
+
+  @override
+  String get ecuStudioSimBlockerCompetingActivity => '連線上沒有其他診斷活動';
+
+  @override
+  String get ecuStudioSimBlockerAdapter => '轉接器在允許清單中';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityObserved => 'ECU 已回報身分';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityMatch => 'ECU 與備份來源相同';
+
+  @override
+  String get ecuStudioSimBlockerPriorSession => '沒有尚未觀察的先前工作階段';
+
+  @override
+  String get ecuStudioSimBlockerJournal => '紀錄可寫入';
+
+  @override
+  String get ecuStudioSimInterruptionNotSent => '中斷類型：請求確定未送出 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionAccepted => '中斷類型：請求可能已被接受 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionInProgress => '中斷類型：燒錄進行中 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionUnknown => '中斷類型：結果未知 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionNotVerified => '中斷類型：已完成但未驗證 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionNonresponsive => '中斷類型：已驗證但無回應 (模擬)';
+
+  @override
+  String ecuStudioSimGuidanceRecipe(String recipes) {
+    return '復原 (模擬)：設定檔宣告了針對此類中斷示範過的程序：$recipes';
+  }
+
+  @override
+  String get ecuStudioSimGuidanceExternal =>
+      '復原 (模擬)：此類中斷沒有示範過的復原方式。請洽合格技師或製造商。';
+
+  @override
+  String get ecuStudioSimCancelStopped => '已取消：模擬工作階段已安全停止。';
+
+  @override
+  String get ecuStudioSimCancelRequested => '已要求取消：模擬執行會在下一個安全點停止。';
+
+  @override
+  String get ecuStudioSimCancelRefusedDestructive => '破壞性階段無法取消 (模擬)。未做任何變更。';
+
+  @override
+  String get ecuStudioSimCancelNothing => '沒有可取消的項目 (模擬)。';
+
+  @override
+  String get ecuStudioSimReentryNothing => '從紀錄重新啟動 (模擬)：沒有需要復原的項目。';
+
+  @override
+  String get ecuStudioSimReentryRebuilt => '從紀錄重新啟動 (模擬)：先前的工作階段已重建，僅供觀察，無法繼續。';
+
+  @override
+  String get ecuStudioSimReentryBusy => '從紀錄重新啟動 (模擬)：另一個工作階段占用中。';
+
+  @override
+  String get ecuStudioSimReentryOtherBackend => '從紀錄重新啟動 (模擬)：紀錄是由另一種後端寫入。';
+
+  @override
+  String get ecuStudioSimPreflightBackup => '事前檢查：模擬備份讀取';
+
+  @override
+  String get ecuStudioSimPreflightProgram => '事前檢查：模擬燒錄';
+
+  @override
+  String get ecuStudioSimConsent => '同意 (模擬)';
+
+  @override
+  String get ecuStudioSimDecline => '不同意';
+
+  @override
+  String get ecuStudioSimStart => '開始模擬執行';
+
+  @override
+  String get ecuStudioSimCancel => '取消模擬執行';
+
+  @override
+  String get ecuStudioSimObserve => '觀察模擬 ECU';
+
+  @override
+  String get ecuStudioSimRestart => '模擬程序終止並重新啟動';
+
+  @override
+  String get ecuStudioSimReset => '重設模擬';
+
+  @override
+  String get ecuStudioSimConsentTitle => '同意此模擬工作階段';
+
+  @override
+  String get ecuStudioSimConsentBackup =>
+      '模擬會讓模擬 ECU 進入燒錄模式，並讀取全部記憶體兩次。不會清除或寫入任何內容。不涉及任何轉接器或車輛。';
+
+  @override
+  String ecuStudioSimConsentProgram(String regions, String hash) {
+    return '模擬會先讀取模擬 ECU 並與模擬備份核對，再清除並寫入下列模擬區域：$regions，寫入模擬映像 (SHA-256 $hash)，然後驗證。不涉及任何轉接器或車輛。';
+  }
+
+  @override
+  String get ecuStudioSimRunning => '模擬執行中';
+
+  @override
+  String get ecuStudioSimProcessStopped =>
+      '模擬的 App 程序已終止。工作階段物件已不存在。只能從紀錄重新啟動，且重新啟動後只會觀察。';
+
+  @override
+  String get ecuStudioSimSecondTapRejected => '第二次同意與第二次開始在第一次進行中送達，已被拒絕 (模擬)。';
+
+  @override
+  String get ecuStudioSimJournalEmpty => '尚無模擬紀錄。';
+
+  @override
+  String get ecuStudioSimJournalDamaged => '損壞的一行 (無法讀取)';
+
+  @override
+  String ecuStudioSimJournalLine(String state, String time, String session) {
+    return '$state，時間 $time，工作階段 $session';
+  }
+
+  @override
+  String get ecuStudioSimJournalSimulatedFlag => '標示為模擬';
+
+  @override
+  String ecuStudioSimOracleErases(int count) {
+    return '模型實際執行的清除：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWrites(int count) {
+    return '模型實際執行的寫入：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBytesWritten(int count) {
+    return '模型寫入的位元組：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleRefusals(int count) {
+    return '模型拒絕的請求：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWatchdog(int count) {
+    return '模型中的看門狗重置：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBelief(int count) {
+    return '工作階段認為自己送出的：$count 個變更類請求';
+  }
+
+  @override
+  String ecuStudioSimOracleReceived(int count) {
+    return '模擬 ECU 實際收到的：$count 個變更類請求';
+  }
+
+  @override
+  String get ecuStudioSimOracleInProgramming => '模型處於燒錄模式';
+
+  @override
+  String get ecuStudioSimOracleNotInProgramming => '模型未處於燒錄模式';
+
+  @override
+  String get ecuStudioSimOracleMemoryImage => '模型記憶體目前存放的是模擬映像';
+
+  @override
+  String get ecuStudioSimOracleMemoryOriginal => '模型記憶體仍是原本的內容';
+
+  @override
+  String get ecuStudioSimOracleMemoryNeither => '模型記憶體既不是原本內容也不是模擬映像';
+
+  @override
+  String ecuStudioSimOracleMemoryHash(String hash) {
+    return '模型記憶體目前的 SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMatch =>
+      '檔案長度與設定檔的 ROM 大小相同，且資訊清單記載的正是此設定檔（ID、版本與雜湊值皆相同）。這只是文件中的記載，無法證明檔案來自哪一顆 ECU。';
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMismatch =>
+      '資訊清單記載的設定檔（ID、版本或雜湊值）與所選的不同，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomWhyProfileReference =>
+      '資訊清單記載的 ECU 設定檔（ID、版本或雜湊值）與所選的不同。';
+
+  @override
+  String get ecuStudioRomWhyOfflineEditDenied => '所選設定檔的規則不允許離線編輯。';
+
+  @override
+  String get ecuStudioRomEditRejectSharedBytes => '未寫入任何內容：這些位元組也屬於不可編輯的表格或軸。';
+
+  @override
+  String get ecuStudioRomChecksumLayoutUnconfirmed =>
+      '無法依此檔案、定義與設定檔確認檢查碼表。檢查碼不會被更新，也無法匯出任何內容。';
+
+  @override
+  String get ecuStudioRomChecksumDestinationConflict =>
+      '檢查碼值會被寫入不得變更的位元組，例如受保護、未讀取或填充的位元組、內部 ID 或其他表格。無法匯出任何內容。';
+
+  @override
+  String get ecuStudioRomBlockerReferenceMissing => '資訊清單沒有記載此檔案適用的 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomBlockerSyntheticProfile =>
+      '所選設定檔是測試用的合成設定檔，並未描述任何真實的 ECU。';
+
+  @override
+  String get ecuStudioRomBlockerAncestry =>
+      '此檔案是編輯後的匯出檔，本 App 無法將它追溯到附有相符資訊清單的原始檔案。只有在這次使用期間接續編輯的匯出檔才能追溯，且其原始檔案須與其資訊清單一起開啟。';
+
+  @override
+  String get ecuStudioRomBlockerNotReadHere =>
+      '本 App 不會從 ECU 讀取 ROM 檔案，因此沒有任何檔案經本 App 驗證為從 ECU 讀出的內容。資訊清單的記載不能代替這一點。';
+
+  @override
+  String get ecuStudioRomRefusedLayoutUnconfirmed =>
+      '未匯出任何內容：定義與設定檔無法確認檢查碼表的位置、項目數量或計算方式。';
+
+  @override
+  String get ecuStudioRomRefusedDestination => '未匯出任何內容：檢查碼值會被寫入不得變更的位元組。';
+
+  @override
+  String get ecuStudioRomRefusedIdentification =>
+      '未匯出任何內容：編輯後的檔案將不再符合其定義的內部 ID。';
+
+  @override
+  String get ecuStudioRomContinueExport => '接續編輯已儲存的匯出檔';
+
+  @override
+  String get ecuStudioRomContinuedExport =>
+      '接續自這次使用期間儲存的匯出檔。該次編輯的紀錄只會在此畫面開啟期間保留。';
+
+  @override
+  String get ecuStudioRomOriginRecordedReadback =>
+      '資訊清單記載此檔案是從 ECU 讀回的。本 App 無法確認這一點，因此將此檔案視為匯入的檔案。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8708,6 +11384,2678 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get connectActivityReconnectingAutomatically => '适配器停止回应，正在自动重新连接…';
+
+  @override
+  String get ecuStudioRomExportFilesHeading => '本应用中的导出文件';
+
+  @override
+  String get ecuStudioRomExportFilesNotice =>
+      '导出文件会一直保留在本应用的私有存储空间中，直到你将其删除。「保存副本」会把一个文件交给你在系统对话框中选择的位置。编辑后的 ROM 镜像是你的私人数据：如果保存到云端文件夹，该副本就会离开这部手机。';
+
+  @override
+  String get ecuStudioLoggerExportFilesHeading => '本应用中的导出记录';
+
+  @override
+  String get ecuStudioLoggerExportFilesNotice =>
+      '导出的记录会一直保留在本应用的私有存储空间中，直到你将其删除。「保存副本」会把一个 CSV 文件交给你在系统对话框中选择的位置，内容是记录的数值，以及你选择加入时的 ECU ID。如果保存到云端文件夹，该副本就会离开这部手机。';
+
+  @override
+  String get ecuStudioExportFilesLoading => '正在读取导出文件列表。';
+
+  @override
+  String get ecuStudioExportFilesListFailed => '无法读取导出文件列表。';
+
+  @override
+  String get ecuStudioExportFilesEmpty => '本应用中没有保存任何导出文件。';
+
+  @override
+  String ecuStudioExportFilesMore(int shown, int total) {
+    return '显示最新的 $shown 个文件，共 $total 个。';
+  }
+
+  @override
+  String ecuStudioExportFileSize(int count) {
+    return '大小（字节）：$count';
+  }
+
+  @override
+  String get ecuStudioExportFileSaveCopy => '保存副本';
+
+  @override
+  String ecuStudioExportFileSaveCopyOf(String name) {
+    return '保存 $name 的副本';
+  }
+
+  @override
+  String get ecuStudioExportFileDelete => '删除';
+
+  @override
+  String ecuStudioExportFileDeleteOf(String name) {
+    return '从本应用删除 $name';
+  }
+
+  @override
+  String get ecuStudioExportDeleteTitle => '要从本应用删除吗？';
+
+  @override
+  String ecuStudioExportDeleteBody(String name) {
+    return '$name 将从本应用的存储空间中移除。你另存到其他位置的副本不受影响。此操作无法撤销。';
+  }
+
+  @override
+  String get ecuStudioExportDeleteCancel => '取消';
+
+  @override
+  String get ecuStudioExportDeleteConfirm => '删除';
+
+  @override
+  String ecuStudioExportCopySaved(String name) {
+    return '已将 $name 的副本保存到你选择的位置。';
+  }
+
+  @override
+  String ecuStudioExportCopyCancelled(String name) {
+    return '未保存 $name 的副本：对话框在选择位置前就已关闭。';
+  }
+
+  @override
+  String ecuStudioExportCopyFailed(String name) {
+    return '无法保存 $name 的副本。如果对话框已创建文件，该文件可能为空或不完整。';
+  }
+
+  @override
+  String ecuStudioExportUnreadable(String name) {
+    return '无法读取 $name，因此没有交出任何内容。';
+  }
+
+  @override
+  String ecuStudioExportDeleted(String name) {
+    return '已从本应用删除 $name。';
+  }
+
+  @override
+  String ecuStudioExportDeleteFailed(String name) {
+    return '无法删除 $name，它仍在本应用的存储空间中。';
+  }
+
+  @override
+  String get ecuStudioExportBusy => '未执行任何操作：有其他录制、导出或分享正在进行。请等它完成后再试。';
+
+  @override
+  String ecuStudioExportMissing(String name) {
+    return '$name 已不在本应用的存储空间中。';
+  }
+
+  @override
+  String get ecuStudioRigAdapter => '模拟适配器 (测试版)';
+
+  @override
+  String get ecuStudioRigCandidate => '模拟 OpenPort (网络)';
+
+  @override
+  String get ecuStudioOfflineToolsNotice =>
+      '连接适配器需要支持 USB 主机模式的 Android 手机。您可以离线使用 ROM 工作区和模拟器。';
+
+  @override
+  String get ecuStudioReadCurrentIdentity => '请在 ECU 工作室读取当前连接的 ECU 标识信息。';
+
+  @override
+  String get ecuStudioSimApplyRecipe => '应用模拟恢复程序';
+
+  @override
+  String get ecuStudioSimRecipeApplied => '模拟恢复程序已还原模型的原始内容，并恢复正常模式。';
+
+  @override
+  String get ecuStudioSimModelUnavailable => '无法读取中断时保存的模型状态，结果仍未知。';
+
+  @override
+  String get ecuStudioSimRecipeFailed => '模拟恢复程序未能完成，仍需恢复。';
+
+  @override
+  String get ecuStudioLoggerRigFiles =>
+      '文件名以 ssm-log-simulated-rig-network- 开头的文件，包含测试版本中网络模拟器的数据。';
+
+  @override
+  String get ecuStudioSimOperationBackup => '模拟备份';
+
+  @override
+  String get ecuStudioSimOperationProgram => '模拟写入';
+
+  @override
+  String get ecuStudioSimRequirementsTrusted => '要求与已审核的摘要一致';
+
+  @override
+  String get ecuStudioSimStableContext => '预检期间连接和应用均保持活动状态';
+
+  @override
+  String get ecuStudioSimRecoverJournal => '恢复丢失的模拟日志';
+
+  @override
+  String get ecuStudioSimRecoveryResolved => '已记录模拟恢复结果';
+
+  @override
+  String get ecuStudioHubTemporarilyRefused =>
+      '标识信息读取暂时被拒绝，因为先前请求的响应可能仍会到达。请稍候再试。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChangedDuringRun =>
+      '记录期间，ECU 在确认时回报了不同的 ECU ID 或不同的支持参数。记录已停止，之后未再读取任何数据。请重新连接到 ECU。';
+
+  @override
+  String get ecuStudioHubSupportUnknown => '车辆没有回报它支持哪些标识字段，因此这份标识信息不完整。';
+
+  @override
+  String get ecuStudioHubFieldNotRequested => '未请求';
+
+  @override
+  String get ecuStudioHubFieldNotRead => '未读取：读取在此字段之前已停止';
+
+  @override
+  String get ecuStudioHubUncertainReply =>
+      '读取标识信息时，有些回复无法对应到触发它的请求，因此这份标识信息不完整，也无法确认 VIN。请等几秒再重新读取。';
+
+  @override
+  String get ecuStudioSimStopReasonPreflightBlocked => '模拟预检有项目未通过，因此无法开始。';
+
+  @override
+  String get ecuStudioSimStopReasonConsentDenied => '用户未同意运行本次模拟。';
+
+  @override
+  String get ecuStudioSimStopReasonCancelledByOperator => '本次模拟已取消。';
+
+  @override
+  String get ecuStudioSimStopReasonAuthorizationInvalid => '本次模拟的操作授权已失效。';
+
+  @override
+  String get ecuStudioSimStopReasonConnectionGenerationChanged =>
+      '模拟连接在预检后已更改。';
+
+  @override
+  String get ecuStudioSimStopReasonLifecycleEpochChanged => '模拟预检后，应用的运行状态已更改。';
+
+  @override
+  String get ecuStudioSimStopReasonLinkOwnershipLost => '模拟器已无法独占连接。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyStale => '模拟供电电压读数的时间不在有效范围内。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyOutOfRange => '模拟供电电压读数超出允许范围。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyNotMeasured => '模拟器没有可用的供电电压测量值。';
+
+  @override
+  String get ecuStudioSimStopReasonStationaryObservationStale =>
+      '目前无法确认模拟车辆是否静止。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityChanged => '模拟 ECU 的标识信息与预检时不符。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityNotObserved => '无法读取模拟 ECU 的标识信息。';
+
+  @override
+  String get ecuStudioSimStopReasonReadFailed => '模拟器无法读取指定的内存块。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupMismatch => '模拟内存的读取结果与备份不符。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupNotRepeatable => '模拟器无法确认两次备份读取的内容一致。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupIncomplete => '模拟器未能完整读取核对备份所需的数据。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchNotSent => '模拟器未发送最后一个请求。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchUncertain => '模拟器无法确认最后一个请求是否生效。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu => '模拟 ECU 拒绝了最后一个请求。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyMismatch => '验证结果显示数据与模拟映像不符。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyNotObserved => '模拟器未取得可用的验证结果。';
+
+  @override
+  String get ecuStudioSimStopReasonPostObservationFailed => '无法确认模拟 ECU 的最终状态。';
+
+  @override
+  String get ecuStudioSimStopReasonPostIdentityMismatch =>
+      '最终检查未能确认模拟 ECU 的身份、模式和标定数据均符合预期。';
+
+  @override
+  String get ecuStudioSimStopReasonJournalFailure => '模拟器无法保存会话记录。';
+
+  @override
+  String get ecuStudioSimStopReasonRestoredFromJournal => '重启后，模拟会话仅供观察。';
+
+  @override
+  String get ecuStudioSimStopReasonObservedAfterInterruption =>
+      '模拟器已在中断后尝试观察模型状态。';
+
+  @override
+  String ecuStudioSimStopNextPreflight(String reason) {
+    return '$reason请重新运行预检。';
+  }
+
+  @override
+  String ecuStudioSimStopNextObserve(String reason) {
+    return '$reason请观察模拟 ECU，查看当前状态。';
+  }
+
+  @override
+  String ecuStudioSimStopNextReview(String reason) {
+    return '$reason请查看模拟结果与日志，了解恢复详情。';
+  }
+
+  @override
+  String get ecuStudioSimVehicleStationarityUnconfirmed => '目前无法确认模拟车辆是否静止。';
+
+  @override
+  String get ecuStudioSimArchiveHistory => '归档模拟记录并重新开始';
+
+  @override
+  String get ecuStudioSimArchiveConfirmation =>
+      '要结束这个结果尚未确定的模拟工作阶段吗？模拟器会将记录和已有的检查点归档到此设备上以日期命名的文件夹中，然后创建新的记录。';
+
+  @override
+  String get ecuStudioSimArchiveFailed => '无法确认归档是否完成。请从记录重新启动模拟器，检查已保存的记录。';
+
+  @override
+  String get ecuStudioRomHashCopyFailed => '无法复制哈希值。';
+
+  @override
+  String ecuStudioExportCopyRefused(String name) {
+    return '未保存 $name 的副本：你选择的位置不接受这个文件。';
+  }
+
+  @override
+  String ecuStudioExportCopyExists(String name) {
+    return '未保存 $name 的副本：你选择的文档已有内容，本应用不会覆盖任何文档。请重新保存并使用新的名称。';
+  }
+
+  @override
+  String get ecuStudioExportSaveCopyUnavailable =>
+      '此版本在这台电脑上无法把副本保存到应用之外。文件会保留在应用的存储空间中，直到你将其删除。';
+
+  @override
+  String get ecuStudioRomPickIncomplete => '系统无法交出所有选择的文件，因此没有使用其中任何一个。';
+
+  @override
+  String get ecuStudioRomLengthMismatch => '读到的字节数与系统报告的文件大小不符，因此没有使用这个文件。';
+
+  @override
+  String get ecuStudioRomSaveFailedStale =>
+      '未写入任何内容：显示摘要后编辑内容已有变动。请查看更改后再导出一次。';
+
+  @override
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes) {
+    return '已更改的单元格：至少 $cells 个（列表只列到这里），分布于 $tables 个表格。与已打开文件不同的字节：$bytes 个。';
+  }
+
+  @override
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes) {
+    return '更改内容：至少 $cells 个表格单元格（列表只列到这里）；与已打开文件相比有 $bytes 个字节不同。';
+  }
+
+  @override
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  ) {
+    return '第 $rowFirst 至 $rowLast 行（共 $rows 行），第 $columnFirst 至 $columnLast 列（共 $columns 列）。';
+  }
+
+  @override
+  String get ecuStudioRomGridPreviousRows => '前面的行';
+
+  @override
+  String get ecuStudioRomGridNextRows => '后面的行';
+
+  @override
+  String get ecuStudioRomGridPreviousColumns => '前面的列';
+
+  @override
+  String get ecuStudioRomGridNextColumns => '后面的列';
+
+  @override
+  String ecuStudioExportCopyHandedOver(String name) {
+    return '已将 $name 交给你选择的位置。本应用无法在那里读回确认；如果是云端文件夹，可能仍在上传中。';
+  }
+
+  @override
+  String ecuStudioExportCopyReadBack(String name) {
+    return '已将 $name 写入你选择的位置，并读回确认内容相同。如果是云端文件夹，可能仍在上传中。';
+  }
+
+  @override
+  String ecuStudioExportCopyLeftBehind(String name) {
+    return '未保存 $name 的副本。你选择的文档可能仍留在该位置，内容是空的或只有不完整的副本。';
+  }
+
+  @override
+  String ecuStudioExportDamaged(String name) {
+    return '$name 已与导出时记录的内容不符，因此没有交出任何内容。';
+  }
+
+  @override
+  String ecuStudioExportPairDeleted(String name) {
+    return '已从本应用删除 $name 及同一导出的另一个文件。';
+  }
+
+  @override
+  String ecuStudioExportDeletePairBody(String name, String partner) {
+    return '此导出的两个文件 $name 与 $partner 将从本应用的存储空间中移除。你另存到其他位置的副本不受影响。此操作无法撤销。';
+  }
+
+  @override
+  String get ecuStudioExportFilesWithheld =>
+      '此文件夹中有些项目未列出：它们不属于本应用能确认的完整导出，已原样保留。';
+
+  @override
+  String get ecuStudioExportSaveCopyInDocuments =>
+      '这台电脑不提供「保存副本」：你的导出文件已在「文档」文件夹的 ecu_studio 中，请直接从那里复制。';
+
+  @override
+  String get ecuStudioRomSaveFailedWithdrawn => '未保留任何内容：写入导出文件时，ECU 工作室已被关闭。';
+
+  @override
+  String get ecuStudioSimJournalFolderMissing => '模拟日志文件夹丢失。请还原文件夹，再从日志重新启动。';
+
+  @override
+  String get ecuStudioSimJournalFileMissing => '模拟日志文件丢失。请先恢复日志。';
+
+  @override
+  String get ecuStudioSimJournalReadFailed => '无法读取模拟日志。请检查存储空间，再从日志重新启动。';
+
+  @override
+  String get ecuStudioSimCounterScope => '模拟器启动或重置后的模型计数';
+
+  @override
+  String ecuStudioSimBackendAttempts(int count) {
+    return '模拟后端尝试次数：$count';
+  }
+
+  @override
+  String ecuStudioSimBackendMutatingAttempts(int count) {
+    return '模拟后端尝试更改状态的次数：$count';
+  }
+
+  @override
+  String ecuStudioSimSessionMutatingCalls(int count) {
+    return '模拟会话发出的状态更改调用次数：$count';
+  }
+
+  @override
+  String get ecuStudioAccessTitle => 'ECU 工作室 (实验功能)';
+
+  @override
+  String get ecuStudioAccessConsent =>
+      'ECU 工作室是实验功能，尚未使用实体适配器或 ECU 验证。车辆连接仅供读取，本应用不提供 ECU 编程。';
+
+  @override
+  String get ecuStudioAccessEnable => '启用只读访问';
+
+  @override
+  String get ecuStudioAccessSaveFailed => '无法保存设置。请在重启应用后再次确认。';
+
+  @override
+  String get ecuStudioAccessOpen => '打开 ECU 工作室';
+
+  @override
+  String get ecuStudioAccessDisabled => 'ECU 工作室已关闭。可在设置的实验功能中启用。';
+
+  @override
+  String get ecuStudioHubNotice =>
+      '请停车后再操作。本实验功能仅用于读取车辆数据，不支持 ECU 编程。工作室没有车速读数，不会按车速锁定操作。';
+
+  @override
+  String get ecuStudioHubAdapter => 'USB 适配器';
+
+  @override
+  String get ecuStudioHubConfig => '仅支持 ISO 15765，11 位 CAN，500 kbit/s。';
+
+  @override
+  String get ecuStudioHubBackground => 'Android 可能结束后台会话。关闭 ECU 工作室会释放适配器。';
+
+  @override
+  String get ecuStudioHubIdle => '尚无适配器会话';
+
+  @override
+  String get ecuStudioHubListing => '正在查找 USB 适配器';
+
+  @override
+  String get ecuStudioHubCandidates => '选择已接入的设备';
+
+  @override
+  String get ecuStudioHubEmpty => '未找到 OpenPort 设备。请检查 USB 线缆。';
+
+  @override
+  String get ecuStudioHubRequesting => '正在等待 USB 授权';
+
+  @override
+  String get ecuStudioHubOpening => '正在连接并识别适配器';
+
+  @override
+  String get ecuStudioHubIdentified => '已识别适配器';
+
+  @override
+  String get ecuStudioHubOpeningChannel => '正在打开 CAN 通道';
+
+  @override
+  String get ecuStudioHubChannelOpen => 'CAN 通道已打开';
+
+  @override
+  String get ecuStudioHubClosed => '适配器会话已关闭';
+
+  @override
+  String get ecuStudioHubList => '查找 USB 设备';
+
+  @override
+  String ecuStudioHubSelect(String device) {
+    return '请求访问 $device';
+  }
+
+  @override
+  String get ecuStudioHubOpenChannel => '打开 CAN 通道';
+
+  @override
+  String get ecuStudioHubClose => '关闭会话';
+
+  @override
+  String ecuStudioHubFirmware(String version) {
+    return '适配器固件 $version';
+  }
+
+  @override
+  String get ecuStudioHubMeasure => '读取适配器 16 号引脚';
+
+  @override
+  String get ecuStudioHubPinUnknown => '暂无适配器 16 号引脚读数。';
+
+  @override
+  String get ecuStudioHubNoHost => 'USB 主机模式不可用。请使用支持此模式的安卓手机或平板。';
+
+  @override
+  String get ecuStudioHubDetached => '适配器已断开。请重新插入后再次查找设备。';
+
+  @override
+  String get ecuStudioHubChanged => 'USB 设备已变更。请重新查找并选择设备。';
+
+  @override
+  String get ecuStudioHubWrongDevice => '不支持此设备。请选择 OpenPort 2.0。';
+
+  @override
+  String get ecuStudioHubBootloader => '适配器处于引导加载模式。请在正常模式下重新连接。';
+
+  @override
+  String get ecuStudioHubStorage => '适配器处于存储模式。请取出 microSD 卡后重新连接。';
+
+  @override
+  String get ecuStudioHubInterface => '缺少 USB 数据接口。请选择正常模式的 OpenPort。';
+
+  @override
+  String get ecuStudioHubEndpoints => 'USB 端点不符。请选择兼容的 OpenPort。';
+
+  @override
+  String get ecuStudioHubDenied => 'USB 权限被拒绝。请重新选择设备以请求授权。';
+
+  @override
+  String get ecuStudioHubRevoked => 'USB 权限已撤销。请重新申请授权。';
+
+  @override
+  String get ecuStudioHubGrant => '尚未取得 USB 授权。请选择设备以申请权限。';
+
+  @override
+  String get ecuStudioHubBusy => '适配器正忙。请等待当前 USB 操作完成。';
+
+  @override
+  String get ecuStudioHubTimeout => 'USB 请求超时。请检查适配器连接。';
+
+  @override
+  String get ecuStudioHubIo => 'USB 通信失败。请先检查线缆再建立新会话。';
+
+  @override
+  String get ecuStudioHubAdapterFault => '适配器未能完成命令。请检查连接和工作模式。';
+
+  @override
+  String get ecuStudioHubUnknownWrite => '命令可能已发出。请先检查适配器再建立新会话。';
+
+  @override
+  String get ecuStudioHubElm => 'ELM 已连接。请先断开 ELM 连接再使用 OpenPort。';
+
+  @override
+  String get ecuStudioHubOwner => '会话已在本机关闭。';
+
+  @override
+  String get ecuStudioHubIdentity => 'ECU 标识信息';
+
+  @override
+  String get ecuStudioHubReadIdentity => '读取 ECU 标识信息';
+
+  @override
+  String get ecuStudioHubNotRead => '尚未读取标识信息。';
+
+  @override
+  String get ecuStudioHubReadingIdentity => '正在读取 ECU 标识信息';
+
+  @override
+  String get ecuStudioHubInterrupted => '标识信息读取中断。请检查适配器连接。';
+
+  @override
+  String get ecuStudioHubProfilesFailed => '无法加载内置配置文件。请重新打开 ECU 工作室后再次检查。';
+
+  @override
+  String ecuStudioHubResponder(String address) {
+    return '响应 ECU 地址 $address';
+  }
+
+  @override
+  String get ecuStudioHubVin => '车辆识别代号 (VIN)';
+
+  @override
+  String get ecuStudioHubCal => '标定 ID';
+
+  @override
+  String get ecuStudioHubCvns => '标定验证码 (CVN)';
+
+  @override
+  String get ecuStudioHubName => 'ECU 名称';
+
+  @override
+  String get ecuStudioHubShowVin => '显示完整车辆识别代号';
+
+  @override
+  String get ecuStudioHubHideVin => '隐藏车辆识别代号';
+
+  @override
+  String ecuStudioHubRaw(String field) {
+    return '显示$field的原始字节';
+  }
+
+  @override
+  String get ecuStudioHubOk => '已收到数据';
+
+  @override
+  String get ecuStudioHubAbsent => '未返回数据';
+
+  @override
+  String get ecuStudioHubUnsupported => '此 ECU 不支持';
+
+  @override
+  String get ecuStudioHubMalformed => '响应格式错误';
+
+  @override
+  String get ecuStudioHubNegative => 'ECU 返回否定响应';
+
+  @override
+  String get ecuStudioHubSingle => '仅报告一个车辆识别代号';
+
+  @override
+  String get ecuStudioHubConflict => '各 ECU 返回的车辆识别代号不一致';
+
+  @override
+  String get ecuStudioHubProfile => 'ECU 配置文件';
+
+  @override
+  String get ecuStudioHubProfileUnknown => '配置文件未知';
+
+  @override
+  String get ecuStudioHubCandidate => '候选配置文件。以下信息仍待确认：';
+
+  @override
+  String get ecuStudioHubAmbiguous => '匹配多个配置文件';
+
+  @override
+  String get ecuStudioHubExact => '配置文件完全匹配';
+
+  @override
+  String get ecuStudioHubHardware => '硬件零件号';
+
+  @override
+  String get ecuStudioHubMarket => '车辆销售市场';
+
+  @override
+  String get ecuStudioHubYear => '车辆年款';
+
+  @override
+  String get ecuStudioHubTransmission => '变速箱类型';
+
+  @override
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified) {
+    return '证据条目：已确认 $confirmed 项，推断 $inferred 项，未验证 $unverified 项。';
+  }
+
+  @override
+  String get ecuStudioHubSynthetic => '模拟 ECU 配置文件';
+
+  @override
+  String get ecuStudioHubOperations => '操作资格';
+
+  @override
+  String get ecuStudioHubAllowed => '配置规则允许';
+
+  @override
+  String get ecuStudioHubBlocked => '配置规则禁止';
+
+  @override
+  String get ecuStudioHubGenericRead => '通用 OBD 读取';
+
+  @override
+  String get ecuStudioHubEnhanced => '增强数据记录';
+
+  @override
+  String get ecuStudioHubBackup => 'ECU 闪存备份';
+
+  @override
+  String get ecuStudioHubEdit => '离线 ROM 编辑';
+
+  @override
+  String get ecuStudioHubBench => '台架 ECU 编程';
+
+  @override
+  String get ecuStudioHubLive => '实车 ECU 编程';
+
+  @override
+  String get ecuStudioHubNeedIdentity => '需要实车标识信息。';
+
+  @override
+  String get ecuStudioHubNotLive => '标识信息不是来自实车。';
+
+  @override
+  String get ecuStudioHubNeedProfile => '尚未识别出 ECU 配置文件。';
+
+  @override
+  String get ecuStudioHubNeedExact => '目前仅有候选配置文件。';
+
+  @override
+  String get ecuStudioHubRevokedProfile => '此配置文件已撤销。';
+
+  @override
+  String get ecuStudioHubNotGranted => '此配置文件未授权这项操作。';
+
+  @override
+  String get ecuStudioHubLowTier => '证据未达到所需的验证级别。';
+
+  @override
+  String get ecuStudioHubFixtureOnly => '模拟配置文件不能授权实车操作。';
+
+  @override
+  String get ecuStudioHubTools => '工作室工具';
+
+  @override
+  String get ecuStudioHubRomTool => '离线 ROM 工作区';
+
+  @override
+  String get ecuStudioHubLoggerTool => '诊断记录器';
+
+  @override
+  String get ecuStudioHubSimTool => '模拟 ECU，不通过适配器通信';
+
+  @override
+  String get ecuStudioHubIdentifyFailed => '无法识别适配器。请在正常模式下重新连接。';
+
+  @override
+  String get ecuStudioHubDemo => '演示标识信息 (模拟)';
+
+  @override
+  String get ecuStudioHubReplay => '来自回放的标识信息';
+
+  @override
+  String get ecuStudioHubImported => '导入的标识信息';
+
+  @override
+  String get ecuStudioHubOtherIdentity => '此配置匹配结果属于其他标识信息。';
+
+  @override
+  String get ecuStudioHubOldProfile => '此配置文件版本已不是当前版本。';
+
+  @override
+  String get ecuStudioHubMissingCal => '预期的 ECU 未返回匹配的标定 ID。';
+
+  @override
+  String get ecuStudioHubNone => '没有已知地址的 ECU 返回有效车辆识别代号';
+
+  @override
+  String ecuStudioHubReading(int mv, String date, String time) {
+    return '适配器 16 号引脚在 $date $time 测得 $mv mV。';
+  }
+
+  @override
+  String ecuStudioHubObservedAge(int seconds) {
+    return '$seconds 秒前测得';
+  }
+
+  @override
+  String get ecuStudioHubNoRaw => '未保留原始字节。';
+
+  @override
+  String get ecuStudioHubPermissionPrompt => '已有 USB 授权请求。请处理安卓的权限提示。';
+
+  @override
+  String get ecuStudioHubPermissionFailed => '安卓无法申请 USB 访问权限。请重新选择设备。';
+
+  @override
+  String get ecuStudioHubAlreadyOpen => '适配器已有连接。请先关闭当前会话。';
+
+  @override
+  String get ecuStudioHubReleasing => '上一会话正在释放 USB 接口。请等待操作完成。';
+
+  @override
+  String get ecuStudioHubEvents => '无法接收 USB 事件。请重新打开 ECU 工作室。';
+
+  @override
+  String get ecuStudioHubOpenFailed => '无法打开 USB 设备。请重新连接设备。';
+
+  @override
+  String get ecuStudioHubClaimFailed => '无法占用 USB 接口。请关闭正在使用适配器的应用。';
+
+  @override
+  String get ecuStudioHubCancelled => '打开 USB 设备的操作已取消。请重新选择设备。';
+
+  @override
+  String get ecuStudioHubPlatform => '安卓 USB 服务出错。请重启应用。';
+
+  @override
+  String get ecuStudioHubUsbReply => 'USB 服务返回了无法识别的响应。请重启应用。';
+
+  @override
+  String get ecuStudioHubNotSent => 'USB 命令未发出。请检查适配器连接。';
+
+  @override
+  String get ecuStudioHubRejected => '适配器拒绝了命令。请检查工作模式。';
+
+  @override
+  String get ecuStudioHubAdapterReply => '适配器响应与预期不符。请检查工作模式。';
+
+  @override
+  String get ecuStudioHubSyncLost => '适配器数据流失去同步。请重新连接适配器。';
+
+  @override
+  String get ecuStudioHubStageChanged => '当前会话阶段无法使用此命令。请建立新会话。';
+
+  @override
+  String get ecuStudioHubProfileNotTrusted => '此配置文件版本尚未获准用于实车。';
+
+  @override
+  String get ecuStudioRomTitle => 'ROM 工作区';
+
+  @override
+  String get ecuStudioRomIntro => '此页面的所有功能都只处理本机上的文件，不会向车辆、适配器或网络发送任何数据。';
+
+  @override
+  String get ecuStudioRomFileSection => 'ROM 文件';
+
+  @override
+  String get ecuStudioRomFileEmptyTitle => '尚未打开 ROM 文件';
+
+  @override
+  String get ecuStudioRomFileEmptyBody =>
+      '打开你自己拥有的 ROM 文件即可查看其中的表格。文件会读入内存，不会上传。在 Android 上，选择文件时会在本应用的缓存中生成一份临时副本；应用用完该文件后会立即删除这份副本。';
+
+  @override
+  String get ecuStudioRomOpenFile => '打开 ROM 文件';
+
+  @override
+  String get ecuStudioRomOpenAnotherFile => '打开其他 ROM 文件';
+
+  @override
+  String get ecuStudioRomFileNameLabel => '文件名';
+
+  @override
+  String get ecuStudioRomFileLengthLabel => '长度（字节）';
+
+  @override
+  String get ecuStudioRomHashLabel => '内容哈希值（SHA-256）';
+
+  @override
+  String get ecuStudioRomCopyHash => '复制完整哈希值';
+
+  @override
+  String get ecuStudioRomHashCopied => '已复制哈希值。';
+
+  @override
+  String get ecuStudioRomProvenanceImported =>
+      '导入的文件。其中哪些字节确实是从 ECU 读出的，目前无从得知。';
+
+  @override
+  String ecuStudioRomProvenanceManifest(int read, int total) {
+    return '清单记载 $total 个字节中有 $read 个是从 ECU 读出的。本应用无法核实这项记载。';
+  }
+
+  @override
+  String get ecuStudioRomOriginDesktopImport => '清单记载的来源：由桌面工具导入。';
+
+  @override
+  String get ecuStudioRomOriginEcuReadback => '清单记载的来源：从 ECU 读回。';
+
+  @override
+  String get ecuStudioRomOriginSynthetic => '清单记载的来源：合成的测试数据，并非来自车辆。';
+
+  @override
+  String get ecuStudioRomOriginEditedExport => '清单记载的来源：由另一个镜像编辑后导出。';
+
+  @override
+  String get ecuStudioRomOpenManifest => '打开备份清单';
+
+  @override
+  String get ecuStudioRomRemoveManifest => '移除清单';
+
+  @override
+  String get ecuStudioRomManifestFileLabel => '清单文件';
+
+  @override
+  String get ecuStudioRomManifestNone => '尚未为此文件打开清单。';
+
+  @override
+  String get ecuStudioRomManifestValidated =>
+      '清单与此文件相符：长度相同、哈希值相同，且其声明的填充字节确实存在。';
+
+  @override
+  String get ecuStudioRomManifestLengthMismatch => '清单描述的文件长度与此文件不同。';
+
+  @override
+  String get ecuStudioRomManifestShaMismatch => '清单描述的是不同的内容：其哈希值与此文件不同。';
+
+  @override
+  String get ecuStudioRomManifestFillMismatch => '清单声明了一段填充区域，但此文件中并没有。';
+
+  @override
+  String get ecuStudioRomImageEmpty => '文件是空的。';
+
+  @override
+  String get ecuStudioRomImageOversize => '文件超过此工作区可接受的 8 MiB。';
+
+  @override
+  String get ecuStudioRomImageNonByte => '文件内容不是字节序列。';
+
+  @override
+  String get ecuStudioRomPickerFailed => '无法打开文件选择窗口。';
+
+  @override
+  String get ecuStudioRomReadFailed => '无法读取文件。';
+
+  @override
+  String get ecuStudioRomDuplicateFileName => '有两个文件的名称相同。请将其中一个改名后再导入。';
+
+  @override
+  String get ecuStudioRomManifestTooLarge => '清单超过本应用可接受的大小。';
+
+  @override
+  String get ecuStudioRomManifestNotJson => '这不是本应用写出的清单：文件不是 JSON 对象。';
+
+  @override
+  String get ecuStudioRomManifestUnknownKey => '清单含有本应用不认识的字段。';
+
+  @override
+  String get ecuStudioRomManifestMissingKey => '清单缺少必要字段。';
+
+  @override
+  String get ecuStudioRomManifestWrongType => '清单的某个字段类型不正确。';
+
+  @override
+  String get ecuStudioRomManifestSchemaVersion => '清单使用了本应用不支持的结构版本。';
+
+  @override
+  String get ecuStudioRomManifestUnknownValue => '清单的某个字段含有本应用不认识的值。';
+
+  @override
+  String get ecuStudioRomManifestInvalidValue => '清单的某个字段含有无效的值。';
+
+  @override
+  String get ecuStudioRomManifestCoverage => '清单的覆盖范围列表没有把文件的每个字节恰好描述一次。';
+
+  @override
+  String get ecuStudioRomManifestContradiction => '清单的字段彼此矛盾。';
+
+  @override
+  String ecuStudioRomDetailCode(String code) {
+    return '原因代码：$code';
+  }
+
+  @override
+  String ecuStudioRomDetailField(String field) {
+    return '有问题的字段：$field';
+  }
+
+  @override
+  String ecuStudioRomDetailFile(String file) {
+    return '有问题的文件：$file';
+  }
+
+  @override
+  String ecuStudioRomDetailSubject(String subject) {
+    return '此拒绝原因指出的项目：$subject';
+  }
+
+  @override
+  String get ecuStudioRomProfileSection => 'ECU 配置文件';
+
+  @override
+  String get ecuStudioRomProfileIntro =>
+      '请选择此文件所对应的 ECU。这项选择是你的声明；应用不会根据文件或文件名自动判断。';
+
+  @override
+  String get ecuStudioRomChooseProfile => '选择 ECU 配置文件';
+
+  @override
+  String get ecuStudioRomProfilePickerTitle => '此文件对应哪一个 ECU？';
+
+  @override
+  String get ecuStudioRomProfileNoneOption => '不选择配置文件';
+
+  @override
+  String ecuStudioRomProfileStatement(String id, int revision) {
+    return '你的声明：此文件对应配置文件 $id，修订版 $revision。';
+  }
+
+  @override
+  String ecuStudioRomProfileRowDetail(String mcu, int size) {
+    return '微控制器 $mcu，ROM 大小 $size 字节';
+  }
+
+  @override
+  String get ecuStudioRomProfilesLoading => '正在加载内置的 ECU 配置文件';
+
+  @override
+  String get ecuStudioRomProfilesEmpty => '此版本没有内置任何 ECU 配置文件，因此表格仅可查看。';
+
+  @override
+  String get ecuStudioRomProfilesError => '无法加载内置的 ECU 配置文件，因此无法选择。';
+
+  @override
+  String get ecuStudioRomProfileSynthetic => '测试用的合成配置文件，并未描述任何真实的 ECU。';
+
+  @override
+  String ecuStudioRomProfileSizes(int expected, int actual) {
+    return '配置文件中的 ROM 大小：$expected 字节。此文件长度：$actual 字节。';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatNone => '尚未选择配置文件，因此表格仅可查看。';
+
+  @override
+  String get ecuStudioRomProfileCompatMatch =>
+      '文件长度与配置文件的 ROM 大小相同。除此之外，并未用配置文件核对文件的其他内容。';
+
+  @override
+  String get ecuStudioRomProfileCompatMismatch =>
+      '文件长度与配置文件的 ROM 大小不同，因此表格仅可查看。';
+
+  @override
+  String get ecuStudioRomTierSynthetic => '此配置文件的依据：合成的测试数据，背后没有真实的 ECU。';
+
+  @override
+  String get ecuStudioRomTierNeedsSource => '此配置文件的依据：尚无经过审阅的来源。';
+
+  @override
+  String get ecuStudioRomTierNeedsBench => '此配置文件的依据：来源已经审阅，但尚未在测试台上验证。';
+
+  @override
+  String get ecuStudioRomTierBench => '此配置文件的依据：已在测试台上验证，尚未在车辆上验证。';
+
+  @override
+  String get ecuStudioRomTierVehicle => '此配置文件的依据：已在车辆上验证。';
+
+  @override
+  String get ecuStudioRomEditBlockRevoked => '此配置文件已被撤销，因此无法编辑。';
+
+  @override
+  String get ecuStudioRomEditBlockNotCurrent => '此配置文件不是内置配置文件中的当前版本，因此无法编辑。';
+
+  @override
+  String get ecuStudioRomEditBlockNotGranted => '此配置文件未授予离线编辑，因此无法编辑。';
+
+  @override
+  String get ecuStudioRomEditBlockOther => '此配置文件的某项规则因本页面未列出的原因而禁止编辑，因此无法编辑。';
+
+  @override
+  String get ecuStudioRomDefinitionSection => '定义文件';
+
+  @override
+  String get ecuStudioRomDefinitionIntro =>
+      '请导入此 ROM 的 XML 定义文件（RomRaider 或 EcuFlash 格式）。一份定义可能需要多个文件。';
+
+  @override
+  String get ecuStudioRomImportDefinitions => '导入定义文件';
+
+  @override
+  String get ecuStudioRomClearDefinitions => '移除所有定义文件';
+
+  @override
+  String get ecuStudioRomDefinitionNone => '尚未导入定义文件。';
+
+  @override
+  String ecuStudioRomDefinitionIdsFound(int count) {
+    return '在文件中找到的定义数：$count';
+  }
+
+  @override
+  String get ecuStudioRomDefinitionChoose => '找到多份定义。请选择适用于此文件的那一份；应用不会替你选。';
+
+  @override
+  String get ecuStudioRomChooseDefinition => '选择定义';
+
+  @override
+  String get ecuStudioRomSearchDefinitions => '按 ID 搜索定义';
+
+  @override
+  String get ecuStudioRomNoDefinitionMatches => '没有符合搜索的定义 ID。';
+
+  @override
+  String ecuStudioRomDefinitionChosen(String id) {
+    return '已选择的定义：$id';
+  }
+
+  @override
+  String ecuStudioRomDefinitionChain(String chain) {
+    return '继承顺序（由基础开始）：$chain';
+  }
+
+  @override
+  String get ecuStudioRomWorking => '正在处理文件';
+
+  @override
+  String get ecuStudioRomDefCompatNone => '尚未选择定义，因此无法列出表格。';
+
+  @override
+  String get ecuStudioRomDefCompatMatch => '定义与此文件相符：大小与内部 ID 都一致。';
+
+  @override
+  String get ecuStudioRomDefCompatSize => '大小不符：此定义适用于不同大小的文件。表格仅可查看。';
+
+  @override
+  String get ecuStudioRomDefCompatId => 'ID 不符：此文件的内部 ID 与定义不同。表格仅可查看。';
+
+  @override
+  String get ecuStudioRomDefCompatNotCheckable =>
+      '无法核对：此定义没有提供可用来确认它属于此文件的信息。表格仅可查看。';
+
+  @override
+  String get ecuStudioRomDefFailEmptySet => '没有提供任何定义文件。';
+
+  @override
+  String ecuStudioRomDefFailTooManyFiles(int limit) {
+    return '文件过多：一组最多 $limit 个。';
+  }
+
+  @override
+  String ecuStudioRomDefFailSetTooLarge(int limit) {
+    return '所有文件合计超过 $limit MiB 的上限。';
+  }
+
+  @override
+  String ecuStudioRomDefFailFileTooLarge(int limit) {
+    return '文件过大：有文件超过 $limit MiB 的上限。';
+  }
+
+  @override
+  String get ecuStudioRomDefFailFileEmpty => '有定义文件是空的。';
+
+  @override
+  String get ecuStudioRomDefFailFileName => '有文件名不能作为定义名称使用。';
+
+  @override
+  String get ecuStudioRomDefFailEncoding => '无法读取某个文件的文本编码。';
+
+  @override
+  String get ecuStudioRomDefFailDoctype =>
+      '有文件含有本应用不接受的 DOCTYPE 声明：格式错误，或声明了元素和属性列表以外的内容。单纯的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioRomDefFailEntity => '有文件声明或使用了标准以外的 XML 实体。这类文件一律拒绝。';
+
+  @override
+  String get ecuStudioRomDefFailMalformedXml => '有文件不是格式正确的 XML。';
+
+  @override
+  String get ecuStudioRomDefFailXmlLimit => '有文件超过 XML 读取器的限制。';
+
+  @override
+  String get ecuStudioRomDefFailUnexpectedRoot =>
+      '有文件既不是 RomRaider 定义，也不是 EcuFlash 定义。';
+
+  @override
+  String get ecuStudioRomDefFailMixedFormat =>
+      '同一条继承链混用了 RomRaider 与 EcuFlash 定义。';
+
+  @override
+  String get ecuStudioRomDefFailMissingId => '有定义缺少 ID。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateId => '有两份定义使用相同的 ID。';
+
+  @override
+  String get ecuStudioRomDefFailBadValue => '有定义含有无法读取的数值或字节顺序。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateName => '有定义重复指定了相同的换算或相同的基础定义。';
+
+  @override
+  String get ecuStudioRomDefFailPathReference => '有定义以路径引用其他文件。只接受单纯的名称。';
+
+  @override
+  String get ecuStudioRomDefFailMissingBase =>
+      '缺少基础定义：有定义继承自不在已导入文件中的定义。请导入包含该定义的文件。';
+
+  @override
+  String get ecuStudioRomDefFailCycle => '继承循环：这些定义互相继承，形成循环。';
+
+  @override
+  String get ecuStudioRomDefFailTooDeep => '继承链超过 8 层。';
+
+  @override
+  String get ecuStudioRomDefFailUnknownDefinition => '所选的定义不在已导入的文件中。';
+
+  @override
+  String get ecuStudioRomTablesSection => '标定表格';
+
+  @override
+  String get ecuStudioRomTablesNeedDefinition => '请先选择定义，才能列出此文件的表格。';
+
+  @override
+  String ecuStudioRomCountEditable(int count) {
+    return '可编辑：$count';
+  }
+
+  @override
+  String ecuStudioRomCountViewOnly(int count) {
+    return '仅可查看：$count';
+  }
+
+  @override
+  String ecuStudioRomCountUnavailable(int count) {
+    return '无法显示：$count';
+  }
+
+  @override
+  String get ecuStudioRomSearchTables => '按名称搜索表格';
+
+  @override
+  String get ecuStudioRomNoTableMatches => '没有符合搜索的表格。';
+
+  @override
+  String get ecuStudioRomUncategorized => '未分类';
+
+  @override
+  String get ecuStudioRomOpenTable => '打开表格';
+
+  @override
+  String get ecuStudioRomTierEditable => '可编辑';
+
+  @override
+  String get ecuStudioRomTierViewOnly => '仅可查看';
+
+  @override
+  String get ecuStudioRomTierUnavailable => '无法显示';
+
+  @override
+  String get ecuStudioRomWhyUnresolved => '定义缺少读取此表格所需的信息（地址、存储类型、大小或字节顺序）。';
+
+  @override
+  String get ecuStudioRomWhyUnsupported => '定义在此表格使用了本应用无法解码的功能。';
+
+  @override
+  String get ecuStudioRomWhyInvalid => '此表格的定义自相矛盾或无法读取。';
+
+  @override
+  String get ecuStudioRomWhyOutsideImage => '此表格或其某个轴位于文件范围之外。';
+
+  @override
+  String get ecuStudioRomWhyDefSize => '此定义适用于不同大小的文件。';
+
+  @override
+  String get ecuStudioRomWhyDefId => '此文件的内部 ID 与定义不同。';
+
+  @override
+  String get ecuStudioRomWhyDefNotCheckable => '无法确认此定义是否属于此文件。';
+
+  @override
+  String get ecuStudioRomWhyNoInverse => '定义没有提供将数值换回存储数据的公式。';
+
+  @override
+  String get ecuStudioRomWhyInverseInvalid => '定义的反向公式无法读取。';
+
+  @override
+  String get ecuStudioRomWhyInverseInconsistent => '定义的反向公式无法还原其正向公式的结果。';
+
+  @override
+  String get ecuStudioRomWhyNothingToEdit => '此项目是固定的标签，而不是存储在文件中的数值。';
+
+  @override
+  String get ecuStudioRomWhyNoProfile => '尚未选择 ECU 配置文件。';
+
+  @override
+  String get ecuStudioRomWhyProfileGeometry => '文件长度与所选配置文件的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomWhyProtected => '此表格触及配置文件标记为受保护的区域。';
+
+  @override
+  String get ecuStudioRomWhyUnreadable => '此表格触及配置文件标记为无法通过 OBD 读取的区域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumRegion => '此表格触及配置文件保留给校验和表的区域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumTable => '此表格与校验和表本身重叠。';
+
+  @override
+  String get ecuStudioRomWhyInternalId => '此表格覆盖了定义用来识别此文件的字节。';
+
+  @override
+  String get ecuStudioRomWhyManifestMismatch =>
+      '已打开的清单描述的不是此文件。请打开正确的清单，或移除当前这份。';
+
+  @override
+  String get ecuStudioRomWhyCoverageFill => '清单记载这些字节是填充数据，而不是从 ECU 读出的内容。';
+
+  @override
+  String get ecuStudioRomWhyCoverageNotRead => '清单记载这些字节并未从 ECU 读出。';
+
+  @override
+  String ecuStudioRomTableSize(int columns, int rows) {
+    return '$columns 列 × $rows 行';
+  }
+
+  @override
+  String ecuStudioRomTableUnits(String units) {
+    return '数值单位：$units';
+  }
+
+  @override
+  String get ecuStudioRomUnitNotStated => '未标明单位';
+
+  @override
+  String ecuStudioRomAxisColumns(String name, String units) {
+    return '列轴：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomAxisRows(String name, String units) {
+    return '行轴：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomCellLabel(int row, int column) {
+    return '第 $row 行，第 $column 列';
+  }
+
+  @override
+  String ecuStudioRomCellLabelChanged(int row, int column) {
+    return '第 $row 行，第 $column 列，已更改';
+  }
+
+  @override
+  String get ecuStudioRomChangedMark => '已改';
+
+  @override
+  String get ecuStudioRomNoScaledValue => '无数值';
+
+  @override
+  String get ecuStudioRomSelectCellHint => '选择单元格即可查看其数值。';
+
+  @override
+  String ecuStudioRomSelectedCell(int row, int column) {
+    return '已选择的单元格：第 $row 行，第 $column 列';
+  }
+
+  @override
+  String ecuStudioRomScaledValue(String value) {
+    return '换算后数值：$value';
+  }
+
+  @override
+  String get ecuStudioRomScaledValueUnavailable => '换算后数值：无法依定义计算';
+
+  @override
+  String ecuStudioRomRawValue(String value) {
+    return '存储的原始值：$value';
+  }
+
+  @override
+  String get ecuStudioRomAdvancedToggle => '显示地址与原始字节';
+
+  @override
+  String ecuStudioRomCellAddress(String address) {
+    return '在文件中的偏移：$address';
+  }
+
+  @override
+  String ecuStudioRomCellOriginalBytes(String bytes) {
+    return '已打开文件中的字节（编辑前）：$bytes';
+  }
+
+  @override
+  String get ecuStudioRomViewStatusOk => '显示的是工作副本中的数值，包含你的编辑。';
+
+  @override
+  String get ecuStudioRomViewStatusUnknown => '所选的定义中没有此表格。';
+
+  @override
+  String get ecuStudioRomViewStatusUnavailable => '此表格无法显示，原因如下。';
+
+  @override
+  String ecuStudioRomEditFieldLabel(String units) {
+    return '新数值（$units）';
+  }
+
+  @override
+  String get ecuStudioRomEditApply => '写入工作副本';
+
+  @override
+  String get ecuStudioRomEditNotANumber => '请输入数字。';
+
+  @override
+  String ecuStudioRomEditStored(String stored, String requested) {
+    return '舍入后实际存储：$stored。你输入的是 $requested。';
+  }
+
+  @override
+  String get ecuStudioRomEditRejectNotEditable => '未写入任何内容：此表格仅可查看。';
+
+  @override
+  String get ecuStudioRomEditRejectCellRange => '未写入任何内容：该单元格不在表格范围内。';
+
+  @override
+  String get ecuStudioRomEditRejectNonFinite => '未写入任何内容：该数值不是有限的数字。';
+
+  @override
+  String get ecuStudioRomEditRejectDeclaredRange => '未写入任何内容：该数值超出定义为此表格声明的范围。';
+
+  @override
+  String get ecuStudioRomEditRejectStorageRange =>
+      '未写入任何内容：该数值超出此表格存储类型可容纳的范围。';
+
+  @override
+  String get ecuStudioRomEditRejectInverse => '未写入任何内容：定义的反向公式无法换算此数值。';
+
+  @override
+  String get ecuStudioRomEditRejectNoChange => '没有变更：该单元格已经存储这个数值。';
+
+  @override
+  String get ecuStudioRomEditRejectInconsistent => '已丢弃这次编辑：它会改动此表格以外的字节。';
+
+  @override
+  String get ecuStudioRomHistoryApplied => '编辑记录已移动一步。';
+
+  @override
+  String get ecuStudioRomHistoryNothing => '编辑记录中没有可移动的步骤。';
+
+  @override
+  String get ecuStudioRomHistoryInconsistent => '已丢弃这个步骤：它会改动所属表格以外的字节。';
+
+  @override
+  String get ecuStudioRomUndo => '撤销上一次编辑';
+
+  @override
+  String get ecuStudioRomRedo => '重做已撤销的编辑';
+
+  @override
+  String get ecuStudioRomChangesSection => '你的编辑';
+
+  @override
+  String get ecuStudioRomChangesTitle => '查看更改';
+
+  @override
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes) {
+    return '已更改的单元格：$cells 个，分布于 $tables 个表格。与已打开文件不同的字节：$bytes 个。';
+  }
+
+  @override
+  String get ecuStudioRomNoChanges => '没有更改。工作副本与已打开的文件相同。';
+
+  @override
+  String get ecuStudioRomReviewChanges => '查看更改并导出';
+
+  @override
+  String get ecuStudioRomChangedCellsHeading => '已更改的单元格（更改前与更改后）';
+
+  @override
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  ) {
+    return '第 $row 行，第 $column 列：$before 变为 $after';
+  }
+
+  @override
+  String get ecuStudioRomChangedRangesHeading => '与已打开文件不同的字节范围';
+
+  @override
+  String ecuStudioRomByteRange(String start, String end, int count) {
+    return '从 $start 到 $end（不含）：$count 个字节';
+  }
+
+  @override
+  String ecuStudioRomListFirstOf(int shown, int total) {
+    return '仅显示 $total 条中的前 $shown 条。';
+  }
+
+  @override
+  String get ecuStudioRomListCut => '列表已被截短；实际条目比显示的多。';
+
+  @override
+  String get ecuStudioRomChecksumHeading => '校验和状态';
+
+  @override
+  String get ecuStudioRomChecksumUnknownLayout =>
+      '本应用不知道此 ROM 的校验和表位于何处。校验和不会被检查，也不会被更新。';
+
+  @override
+  String get ecuStudioRomChecksumOutOfBounds => '所指定的校验和表位置在此文件范围之外。';
+
+  @override
+  String get ecuStudioRomChecksumReported => '已读取工作副本的校验和表。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictOk =>
+      '每个启用中的校验和条目都与其覆盖的字节相符。这并不代表 ECU 会接受此文件。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictDisabled => '所有校验和条目都标记为停用。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictMismatch => '至少有一个校验和条目与其覆盖的字节不符。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictUncomputable => '至少有一个校验和条目无法计算。';
+
+  @override
+  String get ecuStudioRomExport => '导出为新文件';
+
+  @override
+  String get ecuStudioRomExportTitle => '导出前请确认';
+
+  @override
+  String ecuStudioRomExportChanged(int cells, int bytes) {
+    return '更改内容：$cells 个表格单元格；与已打开文件相比有 $bytes 个字节不同。';
+  }
+
+  @override
+  String get ecuStudioRomExportChecksumsNotUpdated =>
+      '校验和未更新：本应用不知道此 ROM 的校验和表位于何处。';
+
+  @override
+  String ecuStudioRomExportChecksumsUpdated(int count) {
+    return '导出文件中重新写入的校验和条目数：$count。';
+  }
+
+  @override
+  String ecuStudioRomExportHashOriginal(String hash) {
+    return '已打开文件的哈希值：$hash';
+  }
+
+  @override
+  String ecuStudioRomExportHashNew(String hash) {
+    return '导出文件的哈希值：$hash';
+  }
+
+  @override
+  String get ecuStudioRomReviewNotEligible => '此导出文件不符合刷写审查的资格。';
+
+  @override
+  String get ecuStudioRomReviewEligible =>
+      '本应用没有发现会让此导出文件被排除在刷写审查之外的项目。本应用本身无法刷写 ECU。';
+
+  @override
+  String get ecuStudioRomReviewReasonsHeading => '不符合资格的原因';
+
+  @override
+  String get ecuStudioRomBlockerNoProfile => '未选择 ECU 配置文件。';
+
+  @override
+  String get ecuStudioRomBlockerProfileGeometry => '文件长度与配置文件的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomBlockerNoDefinition => '未选择定义。';
+
+  @override
+  String get ecuStudioRomBlockerNoManifest => '此文件没有附带备份清单，因此没有任何资料说明其字节的来源。';
+
+  @override
+  String get ecuStudioRomBlockerManifestNotValidated => '清单描述的不是此文件。';
+
+  @override
+  String get ecuStudioRomBlockerNoChecksumLayout => '本应用不知道校验和表位于何处，因此校验和未更新。';
+
+  @override
+  String get ecuStudioRomBlockerChecksumEntries => '重新计算后，并非每个校验和条目都一致。';
+
+  @override
+  String get ecuStudioRomBlockerUnattributed => '部分已更改的字节不属于任何表格。';
+
+  @override
+  String get ecuStudioRomBlockerChangedNotEditable =>
+      '某次编辑同时改动了与其共用字节、且不可编辑的表格。';
+
+  @override
+  String get ecuStudioRomExportNewFileNote =>
+      '导出内容会写成一个新文件并附上自己的清单。已打开的文件不会被改动。';
+
+  @override
+  String get ecuStudioRomExportConfirm => '写入新文件';
+
+  @override
+  String get ecuStudioRomCancel => '取消';
+
+  @override
+  String get ecuStudioRomClose => '关闭';
+
+  @override
+  String get ecuStudioRomRefusedUnattributed =>
+      '未导出任何内容：工作副本在所有表格以外的位置与已打开的文件不同。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumBounds => '未导出任何内容：校验和表的位置在文件范围之外。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumEntry => '未导出任何内容：有校验和条目无法重新计算。';
+
+  @override
+  String get ecuStudioRomRefusedManifest => '未导出任何内容：无法建立导出文件的清单。';
+
+  @override
+  String get ecuStudioRomRefusedCoverage => '未导出任何内容：重新计算的校验和会被写入清单声明为填充的字节。';
+
+  @override
+  String get ecuStudioRomSaving => '正在写入导出文件';
+
+  @override
+  String ecuStudioRomSaved(String image, String manifest) {
+    return '已写入应用的文档文件夹：$image 与 $manifest。';
+  }
+
+  @override
+  String get ecuStudioRomSaveFailedTargetIsSource => '未写入任何内容：目标位置就是已打开的文件本身。';
+
+  @override
+  String get ecuStudioRomSaveFailedBusy => '未写入任何内容：有其他录制、导出或分享正在进行。请等它完成后再试。';
+
+  @override
+  String get ecuStudioRomSaveFailedStorage => '无法写入导出文件，未保留任何内容。';
+
+  @override
+  String get ecuStudioRomDiscardTitle => '要丢弃你的编辑吗？';
+
+  @override
+  String get ecuStudioRomDiscardBody => '此步骤会重新打开工作区。尚未导出的编辑将会丢失；已导出的文件则保持原状。';
+
+  @override
+  String get ecuStudioRomDiscardConfirm => '丢弃编辑';
+
+  @override
+  String get ecuStudioRomCompare => '与其他文件比较';
+
+  @override
+  String get ecuStudioRomCompareTitle => '比较 ROM 文件';
+
+  @override
+  String get ecuStudioRomCompareNote => '比较时使用的是文件打开当时的内容，不包含你的编辑。';
+
+  @override
+  String get ecuStudioRomComparePick => '选择第二个文件';
+
+  @override
+  String get ecuStudioRomCompareSecondFile => '第二个文件';
+
+  @override
+  String get ecuStudioRomCompareIdentical => '完全相同：两个文件的字节一致。';
+
+  @override
+  String get ecuStudioRomCompareDifferent => '不同：两个文件的字节不一致。';
+
+  @override
+  String get ecuStudioRomCompareNotComparable => '无法比较：这两个文件无法逐字节比较。';
+
+  @override
+  String get ecuStudioRomCompareReasonLength => '两个文件的长度不同。';
+
+  @override
+  String get ecuStudioRomCompareReasonNothing => '没有可比较的字节。';
+
+  @override
+  String ecuStudioRomCompareCounts(int differing, int compared) {
+    return '不同的字节：在已比较的 $compared 个中有 $differing 个。';
+  }
+
+  @override
+  String get ecuStudioRomCompareRangesHeading => '最前面的差异范围';
+
+  @override
+  String ecuStudioRomCompareTables(String tables) {
+    return '涉及此范围的表格：$tables';
+  }
+
+  @override
+  String get ecuStudioRomCompareNoTable => '所选定义中没有任何表格覆盖此范围。';
+
+  @override
+  String get ecuStudioRomCompareNoDefinition => '尚未选择定义，因此不会将范围对应到表格。';
+
+  @override
+  String get ecuStudioLoggerTitle => 'SSM 记录器（只读）';
+
+  @override
+  String get ecuStudioLoggerNoticeStationary => '仅限车辆静止时使用。行驶中请勿操作此界面。';
+
+  @override
+  String get ecuStudioLoggerNoticeScreenOnly => '只有此界面打开时才会记录。离开界面或应用进入后台时即停止。';
+
+  @override
+  String get ecuStudioLoggerNoLinkTitle => '尚未打开适配器会话';
+
+  @override
+  String get ecuStudioLoggerNoLinkBody => '请先在 ECU 工作室打开适配器会话。此界面不提供演示数据。';
+
+  @override
+  String get ecuStudioLoggerBackToHub => '返回 ECU 工作室';
+
+  @override
+  String get ecuStudioLoggerOriginNotVehicle => '当前会话不是实车。数值来自演示或回放数据。';
+
+  @override
+  String get ecuStudioLoggerDefinitionHeading => '记录器定义文件';
+
+  @override
+  String get ecuStudioLoggerDefinitionEmpty =>
+      '尚未导入记录器定义文件。应用未内置任何定义文件：请导入您自备的 RomRaider 格式 logger.xml。';
+
+  @override
+  String get ecuStudioLoggerDefinitionImport => '导入记录器定义文件';
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerTitle => '选择记录器定义文件';
+
+  @override
+  String get ecuStudioLoggerDefinitionLoading => '正在读取文件…';
+
+  @override
+  String ecuStudioLoggerDefinitionFile(String name) {
+    return '已导入文件：$name';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionSha(String hash) {
+    return 'SHA-256（前 12 位）：$hash';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  ) {
+    return '已解析条目。参数：$parameters。开关：$switches。ECU 专属参数：$extended。';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason) {
+    return '未导入 $name。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerFailed => '无法打开或读取文件。未导入任何内容。';
+
+  @override
+  String get ecuStudioLoggerRejectTooLarge => '文件超过定义文件的大小上限。';
+
+  @override
+  String get ecuStudioLoggerRejectEmpty => '文件为空。';
+
+  @override
+  String get ecuStudioLoggerRejectMalformedEncoding => '文件内容不符合其声明的文本编码。';
+
+  @override
+  String get ecuStudioLoggerRejectUnsupportedEncoding => '文件使用了不支持的文本编码。';
+
+  @override
+  String get ecuStudioLoggerRejectDoctype =>
+      '文件含有被拒绝的 DOCTYPE 声明：格式错误，或声明了元素和属性列表以外的内容。单纯的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioLoggerRejectEntity => '文件声明了 XML 实体，因此被拒绝。';
+
+  @override
+  String get ecuStudioLoggerRejectXmlSyntax => '文件不是格式正确的 XML。';
+
+  @override
+  String get ecuStudioLoggerRejectStructureLimit =>
+      '文件超过 XML 读取器的限制（元素数量、嵌套深度、每个元素的属性数、属性长度或文本长度）。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateAttribute => '文件中有元素重复了相同的属性。';
+
+  @override
+  String get ecuStudioLoggerRejectWrongRoot =>
+      '根元素不是 <logger>，因此不是 RomRaider 格式的记录器定义文件。';
+
+  @override
+  String get ecuStudioLoggerRejectNoSsm => '文件中没有 id 为 SSM 的协议。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateSsm => '文件中有多个 id 为 SSM 的协议。';
+
+  @override
+  String get ecuStudioLoggerRejectTooManyEntries => '文件列出的条目超过上限。';
+
+  @override
+  String get ecuStudioLoggerRejectInvalidEntryId => '文件中有条目缺少 id 或 id 过长。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateEntryId => '文件中有两个条目使用相同的 id。';
+
+  @override
+  String get ecuStudioLoggerEcuHeading => '记录用的 ECU 连接';
+
+  @override
+  String ecuStudioLoggerEcuAddress(String request, String response) {
+    return '此配置假定的发动机 ECU 地址：请求 $request，响应 $response。此处无法更改。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuConnect => '连接到 ECU 以进行记录';
+
+  @override
+  String get ecuStudioLoggerEcuConnectHint =>
+      '通过已打开的适配器会话发送一次 SSM 初始化请求。记录器只读取，不会向 ECU 写入任何内容。';
+
+  @override
+  String get ecuStudioLoggerEcuConnecting => '正在等待 ECU 响应…';
+
+  @override
+  String get ecuStudioLoggerEcuNeedsDefinition => '请先导入记录器定义文件。';
+
+  @override
+  String ecuStudioLoggerEcuNotConnected(String reason) {
+    return '未建立 ECU 连接。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerEcuId(String id) {
+    return 'ECU 返回的 ID（十六进制）：$id';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuIdUnknown =>
+      'ECU ID：未知。ECU 有响应，但不支持此定义文件中的任何条目；这种情况下不会报告 ID。';
+
+  @override
+  String ecuStudioLoggerEcuSupported(int supported, int total) {
+    return '此 ECU 支持定义文件 $total 个条目中的 $supported 个。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuUnavailableHeading => '不可用的条目（按原因）';
+
+  @override
+  String ecuStudioLoggerEcuUnavailableCount(int count) {
+    return '此原因的条目数：$count。点按即可列出。';
+  }
+
+  @override
+  String get ecuStudioLoggerUnavailableSelectionError =>
+      '此条目的请求方式不符合定义文件（未知的 id、重复的 id 或不存在的转换编号）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDerived => '派生参数：由其他参数计算得出，此记录器不支持。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDefinitionDefect =>
+      '此条目在定义文件中有缺陷（地址、长度、位、能力位设置或标签）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoGate =>
+      '定义文件未为此条目指定能力位，因此无法证明 ECU 支持它。';
+
+  @override
+  String get ecuStudioLoggerUnavailableGateUnknown =>
+      '定义文件指定的能力字节不在 ECU 的响应范围内，因此是否支持未知。';
+
+  @override
+  String get ecuStudioLoggerUnavailableBitClear => 'ECU 的响应中，此条目的能力位未置位。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdNotListed =>
+      '定义文件未为此条目列出这个 ECU ID。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous =>
+      '定义文件为此条目重复列出这个 ECU ID，或其地址被拒绝。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoConversion => '此条目没有转换式，无法将字节换算成数值。';
+
+  @override
+  String get ecuStudioLoggerUnavailableConversionUnsupported =>
+      '不支持此条目的转换式（表达式、数字格式、存储类型或字节顺序）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableWidthMismatch => '转换式的存储类型与此条目的字节数不符。';
+
+  @override
+  String get ecuStudioLoggerStartAlreadyActive => '已有另一项记录器操作正在执行。';
+
+  @override
+  String get ecuStudioLoggerStartCapabilityMissing =>
+      '已打开的适配器会话无法指定单个 ECU，而此记录器需要这项能力。';
+
+  @override
+  String get ecuStudioLoggerStartNoSelection => '尚未选择任何参数。';
+
+  @override
+  String get ecuStudioLoggerStartLinkBusy => '适配器尚未释放先前的请求。请稍候再试。';
+
+  @override
+  String get ecuStudioLoggerStartRetired => 'ECU 响应前，适配器连接已更改。';
+
+  @override
+  String get ecuStudioLoggerStartStopped => 'ECU 响应前已停止。';
+
+  @override
+  String get ecuStudioLoggerStartInitNoAnswer => 'ECU 未响应初始化请求。';
+
+  @override
+  String get ecuStudioLoggerStartInitMalformed => '无法解读 ECU 对初始化请求的响应。';
+
+  @override
+  String get ecuStudioLoggerStartInitNegative => 'ECU 拒绝了初始化请求。';
+
+  @override
+  String get ecuStudioLoggerStartLinkFailure => '适配器在发送请求时报告失败。';
+
+  @override
+  String get ecuStudioLoggerStartNothingAvailable => '此 ECU 不支持任何已选择的参数。';
+
+  @override
+  String get ecuStudioLoggerStartExceedsCap => '有已选择的参数占用的地址数超过单个请求的上限。';
+
+  @override
+  String get ecuStudioLoggerSelectionHeading => '要记录的参数';
+
+  @override
+  String ecuStudioLoggerSelectionCount(int count, int cap) {
+    return '已选择：$count，上限 $cap';
+  }
+
+  @override
+  String ecuStudioLoggerSelectionRequests(int count) {
+    return '此选择每个周期的读取请求数：$count';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionChoose => '选择参数';
+
+  @override
+  String get ecuStudioLoggerSelectionNeedsEcu => '请先连接到 ECU。只能选择它支持的参数。';
+
+  @override
+  String get ecuStudioLoggerSelectionSearch => '按名称或 id 搜索';
+
+  @override
+  String get ecuStudioLoggerSelectionNoMatch => '没有符合搜索条件的受支持参数。';
+
+  @override
+  String ecuStudioLoggerSelectionCapReached(int cap) {
+    return '已达 $cap 个参数的上限。请先移除一个再添加。';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionLocked => '记录期间无法更改选择。请先停止记录。';
+
+  @override
+  String get ecuStudioLoggerListClose => '关闭列表';
+
+  @override
+  String get ecuStudioLoggerRunHeading => '实时记录';
+
+  @override
+  String get ecuStudioLoggerRunStart => '开始记录';
+
+  @override
+  String get ecuStudioLoggerRunStop => '停止记录';
+
+  @override
+  String get ecuStudioLoggerRunStarting => '正在开始：等待 ECU 响应…';
+
+  @override
+  String ecuStudioLoggerRunNotStarted(String reason) {
+    return '未开始记录。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerRunStopped(String reason) {
+    return '记录已停止。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerRunWaitingFirst => '正在等待第一个采样…';
+
+  @override
+  String get ecuStudioLoggerRunNoValue => '无数值';
+
+  @override
+  String ecuStudioLoggerRunAge(String seconds) {
+    return '上次成功读取：$seconds 秒前';
+  }
+
+  @override
+  String get ecuStudioLoggerRunAgeNever => '本次记录尚未成功读取';
+
+  @override
+  String get ecuStudioLoggerStopRequested => '由您手动停止。';
+
+  @override
+  String get ecuStudioLoggerStopAdapterClosed => '适配器会话已关闭，或适配器已断开连接。';
+
+  @override
+  String get ecuStudioLoggerStopGenerationChanged =>
+      '适配器连接已更改，后端的 ECU 可能不是同一个。';
+
+  @override
+  String get ecuStudioLoggerStopTooManyFailures => '连续失败的读取请求过多。';
+
+  @override
+  String get ecuStudioLoggerStopConsumerFailed => '应用无法处理某个采样。';
+
+  @override
+  String get ecuStudioLoggerStopScreenLeft => '已离开此界面。';
+
+  @override
+  String get ecuStudioLoggerStopBackgrounded => '应用已进入后台。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChanged =>
+      '响应的 ECU 与选择参数时的不同。未读取任何数据。请重新连接到 ECU。';
+
+  @override
+  String get ecuStudioLoggerStopGateRefused => '适配器会话未开放本次记录所需地址的读取。未读取任何数据。';
+
+  @override
+  String get ecuStudioLoggerValueOk => '读取成功';
+
+  @override
+  String get ecuStudioLoggerValueStale => '过期：本周期未读取';
+
+  @override
+  String get ecuStudioLoggerValueMalformed => '响应无法使用';
+
+  @override
+  String get ecuStudioLoggerValueNoAnswer => 'ECU 无响应';
+
+  @override
+  String get ecuStudioLoggerValueNegative => '被 ECU 拒绝';
+
+  @override
+  String get ecuStudioLoggerStatsHeading => '本次会话的实测值';
+
+  @override
+  String ecuStudioLoggerStatsRate(String value) {
+    return '每秒采样数（实测）：$value';
+  }
+
+  @override
+  String ecuStudioLoggerStatsLatency(String p50, String p95) {
+    return '请求延迟（实测）：p50 $p50 毫秒，p95 $p95 毫秒';
+  }
+
+  @override
+  String ecuStudioLoggerStatsErrors(int count) {
+    return '读取失败次数：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsSkipped(int count) {
+    return '跳过的周期数：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsElapsed(String time) {
+    return '已用时间：$time';
+  }
+
+  @override
+  String get ecuStudioLoggerUnknown => '未知';
+
+  @override
+  String get ecuStudioLoggerExportHeading => '导出本次记录';
+
+  @override
+  String get ecuStudioLoggerExportNotPersisted =>
+      '采样数据只保留在内存中。除非您导出，否则不会保存任何内容。';
+
+  @override
+  String ecuStudioLoggerExportBuffered(int count) {
+    return '内存中的采样数：$count';
+  }
+
+  @override
+  String ecuStudioLoggerExportDropped(int count, int cap) {
+    return '已丢弃较早的采样：$count 个。内存最多保留 $cap 个，因此导出文件不含这些数据。';
+  }
+
+  @override
+  String get ecuStudioLoggerExportIncludeEcuId => '在文件中包含 ECU ID';
+
+  @override
+  String get ecuStudioLoggerExportButton => '导出 CSV 文件';
+
+  @override
+  String get ecuStudioLoggerExportWriting => '正在写入文件…';
+
+  @override
+  String ecuStudioLoggerExportDone(int count, String path) {
+    return '已导出 $count 个采样至：$path';
+  }
+
+  @override
+  String get ecuStudioLoggerExportFailedNoSamples => '没有可导出的采样。';
+
+  @override
+  String get ecuStudioLoggerExportFailedBusy => '另一项文件操作正在进行。请待其完成后再试。';
+
+  @override
+  String get ecuStudioLoggerExportFailedStorage => '无法写入文件。未导出任何内容。';
+
+  @override
+  String get ecuStudioSimTitle => '编程流程模拟器';
+
+  @override
+  String get ecuStudioSimBanner => '模拟。不涉及任何适配器或车辆。此处的任何操作都不会对真实 ECU 编程。';
+
+  @override
+  String get ecuStudioSimNotAvailable =>
+      '本应用不提供真实 ECU 的编程功能。在通过台架验证和人工批准之前，该功能保持禁用。';
+
+  @override
+  String get ecuStudioSimLoading => '正在加载模拟 ECU';
+
+  @override
+  String get ecuStudioSimLoadFailed => '无法加载合成参考配置文件，因此无法开始模拟。';
+
+  @override
+  String get ecuStudioSimSetupHeading => '模拟设置';
+
+  @override
+  String get ecuStudioSimInputsHeading => '模拟预检输入 (开启即让该项失败)';
+
+  @override
+  String get ecuStudioSimFaultHeading => '下一次模拟编程要注入的故障';
+
+  @override
+  String get ecuStudioSimRunHeading => '模拟运行';
+
+  @override
+  String get ecuStudioSimChecksHeading => '模拟预检项目';
+
+  @override
+  String get ecuStudioSimStepsHeading => '模拟步骤';
+
+  @override
+  String get ecuStudioSimResultHeading => '模拟结果';
+
+  @override
+  String get ecuStudioSimJournalHeading => '模拟日志 (只读)';
+
+  @override
+  String get ecuStudioSimOracleHeading => '模拟 ECU：模型中实际发生的事';
+
+  @override
+  String get ecuStudioSimProfile => '配置文件：合成参考 ECU (模拟，非真实车辆)';
+
+  @override
+  String ecuStudioSimImage(String hash) {
+    return '要写入的模拟映像，SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupNone => '尚无模拟备份。请先执行模拟备份读取。';
+
+  @override
+  String ecuStudioSimBackupVerified(String hash) {
+    return '模拟备份：由模拟读取两次，两次结果一致。SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupUnverified => '模拟备份只完整读取一次；第二次读取未能确认。';
+
+  @override
+  String get ecuStudioSimBackupPartial => '模拟备份不完整：部分字节从未读取。';
+
+  @override
+  String get ecuStudioSimInputSupplyStale => '供电读数过旧';
+
+  @override
+  String get ecuStudioSimInputSupplyOutOfRange => '供电超出模拟范围';
+
+  @override
+  String get ecuStudioSimInputStorageLow => '手机存储空间不足';
+
+  @override
+  String get ecuStudioSimInputVehicleMoving => '报告车辆正在移动';
+
+  @override
+  String get ecuStudioSimInputLinkNotOwned => '未独占连接';
+
+  @override
+  String get ecuStudioSimInputAdapterNotAllowed => '适配器不在允许列表中';
+
+  @override
+  String get ecuStudioSimInputBackupMissing => '未提供备份';
+
+  @override
+  String get ecuStudioSimInputChecksumMismatch => '映像校验和错误';
+
+  @override
+  String get ecuStudioSimInputImageNotReviewed => '映像与审阅过的不同';
+
+  @override
+  String get ecuStudioSimFaultKindLabel => '要注入的故障 (模拟)';
+
+  @override
+  String get ecuStudioSimFaultStepLabel => '发生于步骤 (模拟)';
+
+  @override
+  String get ecuStudioSimFaultNone => '不注入故障';
+
+  @override
+  String get ecuStudioSimFaultLinkLossBeforeBytes => '发送任何字节前连接中断';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes => '发送部分请求后连接中断';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterAcceptance => 'ECU 接受后，回复前连接中断';
+
+  @override
+  String get ecuStudioSimFaultNegativeResponse => '否定响应';
+
+  @override
+  String get ecuStudioSimFaultMissingResponse => '无响应 (请求丢失)';
+
+  @override
+  String get ecuStudioSimFaultTimeout => '超时 (ECU 已执行，回复太晚)';
+
+  @override
+  String get ecuStudioSimFaultWatchdogExpiry => '看门狗超时 (ECU 退出编程模式)';
+
+  @override
+  String get ecuStudioSimFaultBusError => '总线错误';
+
+  @override
+  String get ecuStudioSimFaultIdentityChanged => '改由另一个 ECU 响应';
+
+  @override
+  String get ecuStudioSimFaultCompetingRequest => '竞争请求使我方请求无法发送';
+
+  @override
+  String get ecuStudioSimFaultSupplyDrop => '供电下降';
+
+  @override
+  String get ecuStudioSimFaultCorruptedImageBlock => '写入块在传输中损坏';
+
+  @override
+  String get ecuStudioSimFaultVerificationMismatch => '验证不符';
+
+  @override
+  String get ecuStudioSimFaultCorruptedReadBlock => '读取块在传输中损坏';
+
+  @override
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect => '已确认但未生效';
+
+  @override
+  String get ecuStudioSimFaultJournalStorageFailure => '日志存储失败';
+
+  @override
+  String get ecuStudioSimFaultProcessDeath => '应用进程被终止';
+
+  @override
+  String get ecuStudioSimFaultDuplicateTaps => '重复点按同意与开始';
+
+  @override
+  String get ecuStudioSimStepIdentify => '识别 ECU (模拟)';
+
+  @override
+  String get ecuStudioSimStepMeasureSupply => '测量供电 (模拟)';
+
+  @override
+  String get ecuStudioSimStepEnterProgramming => '进入编程模式 (模拟)';
+
+  @override
+  String get ecuStudioSimStepRead => '读取存储器 (模拟)';
+
+  @override
+  String get ecuStudioSimStepErase => '擦除 (模拟)';
+
+  @override
+  String get ecuStudioSimStepWrite => '写入 (模拟)';
+
+  @override
+  String get ecuStudioSimStepVerify => '验证 (模拟)';
+
+  @override
+  String get ecuStudioSimStepLeaveProgramming => '退出编程模式 (模拟)';
+
+  @override
+  String get ecuStudioSimStepObserve => '观察 ECU (模拟)';
+
+  @override
+  String ecuStudioSimStepRequests(int count) {
+    return '模拟 ECU 收到的请求：$count';
+  }
+
+  @override
+  String get ecuStudioSimStateUnsupported => '不支持 (模拟)';
+
+  @override
+  String get ecuStudioSimStatePreflight => '预检 (模拟)';
+
+  @override
+  String get ecuStudioSimStateAwaitingAuthorization => '等待同意 (模拟)';
+
+  @override
+  String get ecuStudioSimStatePrepared => '准备开始 (模拟)';
+
+  @override
+  String get ecuStudioSimStateBackingUp => '读取 ECU 中 (模拟)';
+
+  @override
+  String get ecuStudioSimStateBackupVerified => '备份已核对 (模拟)';
+
+  @override
+  String get ecuStudioSimStateErasing => '擦除中 (模拟)';
+
+  @override
+  String get ecuStudioSimStateWriting => '写入中 (模拟)';
+
+  @override
+  String get ecuStudioSimStateVerifying => '验证中 (模拟)';
+
+  @override
+  String get ecuStudioSimStateRefused => '已停止，未执行任何破坏性步骤 (模拟)';
+
+  @override
+  String get ecuStudioSimStateInterrupted => '已中断，需要观察 (模拟)';
+
+  @override
+  String get ecuStudioSimStateOutcomeUnknown => '结果未知 (模拟)';
+
+  @override
+  String get ecuStudioSimStateRecoveryRequired => '需要恢复 (模拟)';
+
+  @override
+  String get ecuStudioSimStateVerified => '已在实体设备上验证 (模拟中不会出现)';
+
+  @override
+  String get ecuStudioSimStateCompletedSimulated => '模拟完成';
+
+  @override
+  String get ecuStudioSimNoSession => '尚无模拟会话';
+
+  @override
+  String get ecuStudioSimCertaintyNotSent => '未发送 (模拟)';
+
+  @override
+  String get ecuStudioSimCertaintyAcknowledged => '已发送并获确认 (模拟)';
+
+  @override
+  String get ecuStudioSimCertaintyNoAnswer => '已发送，无响应 (模拟)';
+
+  @override
+  String get ecuStudioSimCertaintyPartial => '部分发送或未知 (模拟)';
+
+  @override
+  String get ecuStudioSimCertaintyRefused => 'ECU 拒绝 (模拟)';
+
+  @override
+  String get ecuStudioSimCertaintyNone => '尚未发送此类请求 (模拟)';
+
+  @override
+  String get ecuStudioSimCheckPassed => '通过 (模拟)';
+
+  @override
+  String get ecuStudioSimCheckBlocked => '受阻 (模拟)';
+
+  @override
+  String get ecuStudioSimCheckNotConfirmed => '未确认 (模拟)';
+
+  @override
+  String get ecuStudioSimChecksNote =>
+      '只有整个模拟预检都通过时，项目才会显示为通过。一旦有项目受阻，部分项目就不会再评估。';
+
+  @override
+  String get ecuStudioSimBlockerEligibility => '配置文件允许此操作';
+
+  @override
+  String get ecuStudioSimBlockerIdentityConnection => '身份是在本次连接中读取';
+
+  @override
+  String get ecuStudioSimBlockerOperation => '操作符合此任务';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsAbsent => '已声明编程要求';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsBinding => '要求属于此配置文件的确切版本';
+
+  @override
+  String get ecuStudioSimBlockerReadableRegions => '已在存储器范围内声明可读区域';
+
+  @override
+  String get ecuStudioSimBlockerProgrammableRegions => '可编程区域获允许且互不重叠';
+
+  @override
+  String get ecuStudioSimBlockerRecovery => '此配置文件已演示过恢复';
+
+  @override
+  String get ecuStudioSimBlockerImageHash => '映像即为已审阅的映像';
+
+  @override
+  String get ecuStudioSimBlockerImageLength => '映像长度符合配置文件';
+
+  @override
+  String get ecuStudioSimBlockerChecksumLayout => '已声明校验和表';
+
+  @override
+  String get ecuStudioSimBlockerChecksum => '映像校验和正确';
+
+  @override
+  String get ecuStudioSimBlockerEditOutside => '修改仅在允许的区域内';
+
+  @override
+  String get ecuStudioSimBlockerBackupAbsent => '已有备份';
+
+  @override
+  String get ecuStudioSimBlockerBackupInvalid => '备份完整且属于此配置文件';
+
+  @override
+  String get ecuStudioSimBlockerBackupNotVerified => '备份经两次读取且结果一致';
+
+  @override
+  String get ecuStudioSimBlockerSupplyRange => '已声明供电范围';
+
+  @override
+  String get ecuStudioSimBlockerSupplyMeasured => '已测量供电';
+
+  @override
+  String get ecuStudioSimBlockerSupplyFresh => '供电读数足够新';
+
+  @override
+  String get ecuStudioSimBlockerSupplyInRange => '供电在声明范围内';
+
+  @override
+  String get ecuStudioSimBlockerStorage => '可用存储空间足够';
+
+  @override
+  String get ecuStudioSimBlockerStationary => '已测量车辆静止';
+
+  @override
+  String get ecuStudioSimBlockerLinkOwnership => '已独占连接';
+
+  @override
+  String get ecuStudioSimBlockerCompetingSession => '没有其他会话在进行';
+
+  @override
+  String get ecuStudioSimBlockerCompetingActivity => '连接上没有其他诊断活动';
+
+  @override
+  String get ecuStudioSimBlockerAdapter => '适配器在允许列表中';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityObserved => 'ECU 已报告身份';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityMatch => 'ECU 与备份来源相同';
+
+  @override
+  String get ecuStudioSimBlockerPriorSession => '没有尚未观察的先前会话';
+
+  @override
+  String get ecuStudioSimBlockerJournal => '日志可写入';
+
+  @override
+  String get ecuStudioSimInterruptionNotSent => '中断类型：请求确定未发送 (模拟)';
+
+  @override
+  String get ecuStudioSimInterruptionAccepted => '中断类型：请求可能已被接受 (模拟)';
+
+  @override
+  String get ecuStudioSimInterruptionInProgress => '中断类型：编程进行中 (模拟)';
+
+  @override
+  String get ecuStudioSimInterruptionUnknown => '中断类型：结果未知 (模拟)';
+
+  @override
+  String get ecuStudioSimInterruptionNotVerified => '中断类型：已完成但未验证 (模拟)';
+
+  @override
+  String get ecuStudioSimInterruptionNonresponsive => '中断类型：已验证但无响应 (模拟)';
+
+  @override
+  String ecuStudioSimGuidanceRecipe(String recipes) {
+    return '恢复 (模拟)：配置文件声明了针对此类中断演示过的流程：$recipes';
+  }
+
+  @override
+  String get ecuStudioSimGuidanceExternal =>
+      '恢复 (模拟)：此类中断没有演示过的恢复方式。请联系合格技师或制造商。';
+
+  @override
+  String get ecuStudioSimCancelStopped => '已取消：模拟会话已安全停止。';
+
+  @override
+  String get ecuStudioSimCancelRequested => '已请求取消：模拟运行会在下一个安全点停止。';
+
+  @override
+  String get ecuStudioSimCancelRefusedDestructive => '破坏性阶段无法取消 (模拟)。未做任何更改。';
+
+  @override
+  String get ecuStudioSimCancelNothing => '没有可取消的项目 (模拟)。';
+
+  @override
+  String get ecuStudioSimReentryNothing => '从日志重新启动 (模拟)：没有需要恢复的项目。';
+
+  @override
+  String get ecuStudioSimReentryRebuilt => '从日志重新启动 (模拟)：先前的会话已重建，仅供观察，无法继续。';
+
+  @override
+  String get ecuStudioSimReentryBusy => '从日志重新启动 (模拟)：另一个会话正在占用。';
+
+  @override
+  String get ecuStudioSimReentryOtherBackend => '从日志重新启动 (模拟)：日志是由另一种后端写入的。';
+
+  @override
+  String get ecuStudioSimPreflightBackup => '预检：模拟备份读取';
+
+  @override
+  String get ecuStudioSimPreflightProgram => '预检：模拟编程';
+
+  @override
+  String get ecuStudioSimConsent => '同意 (模拟)';
+
+  @override
+  String get ecuStudioSimDecline => '不同意';
+
+  @override
+  String get ecuStudioSimStart => '开始模拟运行';
+
+  @override
+  String get ecuStudioSimCancel => '取消模拟运行';
+
+  @override
+  String get ecuStudioSimObserve => '观察模拟 ECU';
+
+  @override
+  String get ecuStudioSimRestart => '模拟进程终止并重新启动';
+
+  @override
+  String get ecuStudioSimReset => '重置模拟';
+
+  @override
+  String get ecuStudioSimConsentTitle => '同意此模拟会话';
+
+  @override
+  String get ecuStudioSimConsentBackup =>
+      '模拟会让模拟 ECU 进入编程模式，并读取全部存储器两次。不会擦除或写入任何内容。不涉及任何适配器或车辆。';
+
+  @override
+  String ecuStudioSimConsentProgram(String regions, String hash) {
+    return '模拟会先读取模拟 ECU 并与模拟备份核对，再擦除并写入下列模拟区域：$regions，写入模拟映像 (SHA-256 $hash)，然后验证。不涉及任何适配器或车辆。';
+  }
+
+  @override
+  String get ecuStudioSimRunning => '模拟运行中';
+
+  @override
+  String get ecuStudioSimProcessStopped =>
+      '模拟的应用进程已终止。会话对象已不存在。只能从日志重新启动，且重新启动后只会观察。';
+
+  @override
+  String get ecuStudioSimSecondTapRejected => '第二次同意和第二次开始在第一次进行中到达，已被拒绝 (模拟)。';
+
+  @override
+  String get ecuStudioSimJournalEmpty => '尚无模拟日志。';
+
+  @override
+  String get ecuStudioSimJournalDamaged => '损坏的一行 (无法读取)';
+
+  @override
+  String ecuStudioSimJournalLine(String state, String time, String session) {
+    return '$state，时间 $time，会话 $session';
+  }
+
+  @override
+  String get ecuStudioSimJournalSimulatedFlag => '标记为模拟';
+
+  @override
+  String ecuStudioSimOracleErases(int count) {
+    return '模型实际执行的擦除：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWrites(int count) {
+    return '模型实际执行的写入：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBytesWritten(int count) {
+    return '模型写入的字节：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleRefusals(int count) {
+    return '模型拒绝的请求：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWatchdog(int count) {
+    return '模型中的看门狗复位：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBelief(int count) {
+    return '会话认为自己发送的：$count 个更改类请求';
+  }
+
+  @override
+  String ecuStudioSimOracleReceived(int count) {
+    return '模拟 ECU 实际收到的：$count 个更改类请求';
+  }
+
+  @override
+  String get ecuStudioSimOracleInProgramming => '模型处于编程模式';
+
+  @override
+  String get ecuStudioSimOracleNotInProgramming => '模型未处于编程模式';
+
+  @override
+  String get ecuStudioSimOracleMemoryImage => '模型存储器目前存放的是模拟映像';
+
+  @override
+  String get ecuStudioSimOracleMemoryOriginal => '模型存储器仍是原来的内容';
+
+  @override
+  String get ecuStudioSimOracleMemoryNeither => '模型存储器既不是原来内容也不是模拟映像';
+
+  @override
+  String ecuStudioSimOracleMemoryHash(String hash) {
+    return '模型存储器当前的 SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMatch =>
+      '文件长度与配置文件的 ROM 大小相同，且清单记载的正是此配置文件（ID、版本和哈希值均相同）。这只是文件中的记载，无法证明文件来自哪个 ECU。';
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMismatch =>
+      '清单记载的配置文件（ID、版本或哈希值）与所选的不同，因此表格仅可查看。';
+
+  @override
+  String get ecuStudioRomWhyProfileReference =>
+      '清单记载的 ECU 配置文件（ID、版本或哈希值）与所选的不同。';
+
+  @override
+  String get ecuStudioRomWhyOfflineEditDenied => '所选配置文件的规则不允许离线编辑。';
+
+  @override
+  String get ecuStudioRomEditRejectSharedBytes => '未写入任何内容：这些字节也属于不可编辑的表格或轴。';
+
+  @override
+  String get ecuStudioRomChecksumLayoutUnconfirmed =>
+      '无法根据此文件、定义和配置文件确认校验和表。校验和不会被更新，也无法导出任何内容。';
+
+  @override
+  String get ecuStudioRomChecksumDestinationConflict =>
+      '校验和值会被写入不得更改的字节，例如受保护、未读取或填充的字节、内部 ID 或其他表格。无法导出任何内容。';
+
+  @override
+  String get ecuStudioRomBlockerReferenceMissing => '清单没有记载此文件适用的 ECU 配置文件。';
+
+  @override
+  String get ecuStudioRomBlockerSyntheticProfile =>
+      '所选配置文件是测试用的合成配置文件，并未描述任何真实的 ECU。';
+
+  @override
+  String get ecuStudioRomBlockerAncestry =>
+      '此文件是编辑后的导出文件，本应用无法将它追溯到附有相符清单的原始文件。只有在本次使用期间继续编辑的导出文件才能追溯，且其原始文件须与其清单一起打开。';
+
+  @override
+  String get ecuStudioRomBlockerNotReadHere =>
+      '本应用不会从 ECU 读取 ROM 文件，因此没有任何文件经本应用验证为从 ECU 读出的内容。清单的记载不能代替这一点。';
+
+  @override
+  String get ecuStudioRomRefusedLayoutUnconfirmed =>
+      '未导出任何内容：定义和配置文件无法确认校验和表的位置、条目数量或计算方式。';
+
+  @override
+  String get ecuStudioRomRefusedDestination => '未导出任何内容：校验和值会被写入不得更改的字节。';
+
+  @override
+  String get ecuStudioRomRefusedIdentification =>
+      '未导出任何内容：编辑后的文件将不再符合其定义的内部 ID。';
+
+  @override
+  String get ecuStudioRomContinueExport => '继续编辑已保存的导出文件';
+
+  @override
+  String get ecuStudioRomContinuedExport =>
+      '继续自本次使用期间保存的导出文件。该次编辑的记录只会在此页面打开期间保留。';
+
+  @override
+  String get ecuStudioRomOriginRecordedReadback =>
+      '清单记载此文件是从 ECU 读回的。本应用无法确认这一点，因此将此文件视为导入的文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -12993,4 +18341,2680 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get connectActivityReconnectingAutomatically => '轉接器停止回應，正在自動重新連線…';
+
+  @override
+  String get ecuStudioRomExportFilesHeading => '本 App 內的匯出檔';
+
+  @override
+  String get ecuStudioRomExportFilesNotice =>
+      '匯出檔會一直留在本 App 的私人儲存空間，直到你將它刪除。「儲存副本」會把一個檔案交給你在系統對話框中選擇的位置。編輯後的 ROM 映像檔是你的私人資料：若存到雲端資料夾，該副本就會離開這支手機。';
+
+  @override
+  String get ecuStudioLoggerExportFilesHeading => '本 App 內的匯出紀錄';
+
+  @override
+  String get ecuStudioLoggerExportFilesNotice =>
+      '匯出的紀錄會一直留在本 App 的私人儲存空間，直到你將它刪除。「儲存副本」會把一個 CSV 檔交給你在系統對話框中選擇的位置，內容是紀錄的數值，以及你選擇加入時的 ECU ID。若存到雲端資料夾，該副本就會離開這支手機。';
+
+  @override
+  String get ecuStudioExportFilesLoading => '正在讀取匯出檔清單。';
+
+  @override
+  String get ecuStudioExportFilesListFailed => '無法讀取匯出檔清單。';
+
+  @override
+  String get ecuStudioExportFilesEmpty => '本 App 內沒有儲存任何匯出檔。';
+
+  @override
+  String ecuStudioExportFilesMore(int shown, int total) {
+    return '顯示最新的 $shown 個檔案，共 $total 個。';
+  }
+
+  @override
+  String ecuStudioExportFileSize(int count) {
+    return '大小（位元組）：$count';
+  }
+
+  @override
+  String get ecuStudioExportFileSaveCopy => '儲存副本';
+
+  @override
+  String ecuStudioExportFileSaveCopyOf(String name) {
+    return '儲存 $name 的副本';
+  }
+
+  @override
+  String get ecuStudioExportFileDelete => '刪除';
+
+  @override
+  String ecuStudioExportFileDeleteOf(String name) {
+    return '從本 App 刪除 $name';
+  }
+
+  @override
+  String get ecuStudioExportDeleteTitle => '要從本 App 刪除嗎？';
+
+  @override
+  String ecuStudioExportDeleteBody(String name) {
+    return '$name 將從本 App 的儲存空間移除。你另存到其他位置的副本不受影響。此動作無法復原。';
+  }
+
+  @override
+  String get ecuStudioExportDeleteCancel => '取消';
+
+  @override
+  String get ecuStudioExportDeleteConfirm => '刪除';
+
+  @override
+  String ecuStudioExportCopySaved(String name) {
+    return '已將 $name 的副本儲存到你選擇的位置。';
+  }
+
+  @override
+  String ecuStudioExportCopyCancelled(String name) {
+    return '未儲存 $name 的副本：對話框在選擇位置前就已關閉。';
+  }
+
+  @override
+  String ecuStudioExportCopyFailed(String name) {
+    return '無法儲存 $name 的副本。若對話框已建立檔案，該檔案可能是空的或不完整。';
+  }
+
+  @override
+  String ecuStudioExportUnreadable(String name) {
+    return '無法讀取 $name，因此沒有交出任何內容。';
+  }
+
+  @override
+  String ecuStudioExportDeleted(String name) {
+    return '已從本 App 刪除 $name。';
+  }
+
+  @override
+  String ecuStudioExportDeleteFailed(String name) {
+    return '無法刪除 $name，它仍在本 App 的儲存空間中。';
+  }
+
+  @override
+  String get ecuStudioExportBusy => '未執行任何動作：有其他錄製、匯出或分享正在進行。請等它完成後再試。';
+
+  @override
+  String ecuStudioExportMissing(String name) {
+    return '$name 已不在本 App 的儲存空間中。';
+  }
+
+  @override
+  String get ecuStudioRigAdapter => '模擬轉接器 (測試版)';
+
+  @override
+  String get ecuStudioRigCandidate => '模擬 OpenPort (網路)';
+
+  @override
+  String get ecuStudioOfflineToolsNotice =>
+      '連接轉接器需要支援 USB 主機模式的 Android 手機。您可以離線使用 ROM 工作區和模擬器。';
+
+  @override
+  String get ecuStudioReadCurrentIdentity => '請在 ECU 工作室讀取目前連線的 ECU 識別資料。';
+
+  @override
+  String get ecuStudioSimApplyRecipe => '套用模擬復原程序';
+
+  @override
+  String get ecuStudioSimRecipeApplied => '模擬復原程序已還原模型的原始內容，並恢復正常模式。';
+
+  @override
+  String get ecuStudioSimModelUnavailable => '無法讀取中斷時儲存的模型狀態，結果仍不明。';
+
+  @override
+  String get ecuStudioSimRecipeFailed => '模擬復原程序未能完成，仍需復原。';
+
+  @override
+  String get ecuStudioLoggerRigFiles =>
+      '檔名以 ssm-log-simulated-rig-network- 開頭的檔案，內含測試版本中網路模擬器的資料。';
+
+  @override
+  String get ecuStudioSimOperationBackup => '模擬備份';
+
+  @override
+  String get ecuStudioSimOperationProgram => '模擬寫入';
+
+  @override
+  String get ecuStudioSimRequirementsTrusted => '需求符合已審閱的雜湊值';
+
+  @override
+  String get ecuStudioSimStableContext => '預檢期間連線與應用程式皆維持作用中';
+
+  @override
+  String get ecuStudioSimRecoverJournal => '復原遺失的模擬紀錄';
+
+  @override
+  String get ecuStudioSimRecoveryResolved => '已記錄模擬復原結果';
+
+  @override
+  String get ecuStudioHubTemporarilyRefused =>
+      '識別資料讀取暫時被拒絕，因為先前請求的回應可能仍會到達。請稍候再試。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChangedDuringRun =>
+      '紀錄期間，ECU 在確認時回報了不同的 ECU ID 或不同的支援參數。紀錄已停止，之後未再讀取任何資料。請重新連線至 ECU。';
+
+  @override
+  String get ecuStudioHubSupportUnknown => '車輛沒有回報它支援哪些識別欄位，因此這份識別資料不完整。';
+
+  @override
+  String get ecuStudioHubFieldNotRequested => '未請求';
+
+  @override
+  String get ecuStudioHubFieldNotRead => '未讀取：讀取在此欄位之前已停止';
+
+  @override
+  String get ecuStudioHubUncertainReply =>
+      '讀取識別資料時，有些回覆無法對應到觸發它的請求，因此這份識別資料不完整，也無法確認 VIN。請等幾秒再重新讀取。';
+
+  @override
+  String get ecuStudioSimStopReasonPreflightBlocked => '模擬事前檢查有項目未通過，因此無法開始。';
+
+  @override
+  String get ecuStudioSimStopReasonConsentDenied => '使用者未同意執行這次模擬。';
+
+  @override
+  String get ecuStudioSimStopReasonCancelledByOperator => '這次模擬已取消。';
+
+  @override
+  String get ecuStudioSimStopReasonAuthorizationInvalid => '這次模擬的操作授權已失效。';
+
+  @override
+  String get ecuStudioSimStopReasonConnectionGenerationChanged =>
+      '模擬連線在事前檢查後已變更。';
+
+  @override
+  String get ecuStudioSimStopReasonLifecycleEpochChanged =>
+      '模擬事前檢查後，應用程式的執行狀態已變更。';
+
+  @override
+  String get ecuStudioSimStopReasonLinkOwnershipLost => '模擬器已無法獨占連線。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyStale => '模擬供電電壓讀值的時間不在有效範圍內。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyOutOfRange => '模擬供電電壓讀值超出允許範圍。';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyNotMeasured => '模擬器沒有可用的供電電壓量測值。';
+
+  @override
+  String get ecuStudioSimStopReasonStationaryObservationStale =>
+      '目前無法確認模擬車輛是否靜止。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityChanged => '模擬 ECU 的識別資料與事前檢查時不符。';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityNotObserved => '無法讀取模擬 ECU 的識別資料。';
+
+  @override
+  String get ecuStudioSimStopReasonReadFailed => '模擬器無法讀取指定的記憶體區塊。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupMismatch => '模擬記憶體的讀取結果與備份不符。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupNotRepeatable => '模擬器無法確認兩次備份讀取的內容一致。';
+
+  @override
+  String get ecuStudioSimStopReasonBackupIncomplete => '模擬器未能完整讀取核對備份所需的資料。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchNotSent => '模擬器未送出最後一個請求。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchUncertain => '模擬器無法確認最後一個請求是否生效。';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu => '模擬 ECU 拒絕了最後一個請求。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyMismatch => '驗證結果顯示資料與模擬映像檔不符。';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyNotObserved => '模擬器未取得可用的驗證結果。';
+
+  @override
+  String get ecuStudioSimStopReasonPostObservationFailed => '無法確認模擬 ECU 的最終狀態。';
+
+  @override
+  String get ecuStudioSimStopReasonPostIdentityMismatch =>
+      '最後檢查未能確認模擬 ECU 的身分、模式與校正資料皆符合預期。';
+
+  @override
+  String get ecuStudioSimStopReasonJournalFailure => '模擬器無法儲存工作階段紀錄。';
+
+  @override
+  String get ecuStudioSimStopReasonRestoredFromJournal => '重新啟動後，模擬工作階段僅能用於觀察。';
+
+  @override
+  String get ecuStudioSimStopReasonObservedAfterInterruption =>
+      '模擬器已在中斷後嘗試觀察模型狀態。';
+
+  @override
+  String ecuStudioSimStopNextPreflight(String reason) {
+    return '$reason請重新執行事前檢查。';
+  }
+
+  @override
+  String ecuStudioSimStopNextObserve(String reason) {
+    return '$reason請觀察模擬 ECU，查看目前狀態。';
+  }
+
+  @override
+  String ecuStudioSimStopNextReview(String reason) {
+    return '$reason請查看模擬結果與紀錄，瞭解復原詳情。';
+  }
+
+  @override
+  String get ecuStudioSimVehicleStationarityUnconfirmed => '目前無法確認模擬車輛是否靜止。';
+
+  @override
+  String get ecuStudioSimArchiveHistory => '封存模擬紀錄並重新開始';
+
+  @override
+  String get ecuStudioSimArchiveConfirmation =>
+      '要結束這個結果尚未確定的模擬工作階段嗎？模擬器會將紀錄與現有檢查點封存在此裝置上以日期命名的資料夾中，然後建立新的紀錄。';
+
+  @override
+  String get ecuStudioSimArchiveFailed => '無法確認封存是否完成。請從紀錄重新啟動模擬器，檢查已儲存的紀錄。';
+
+  @override
+  String get ecuStudioRomHashCopyFailed => '無法複製雜湊值。';
+
+  @override
+  String ecuStudioExportCopyRefused(String name) {
+    return '未儲存 $name 的副本：你選擇的位置不接受這個檔案。';
+  }
+
+  @override
+  String ecuStudioExportCopyExists(String name) {
+    return '未儲存 $name 的副本：你選擇的文件已有內容，本 App 不會覆寫任何文件。請重新儲存並使用新的名稱。';
+  }
+
+  @override
+  String get ecuStudioExportSaveCopyUnavailable =>
+      '這個版本在這台電腦上無法把副本儲存到 App 之外。檔案會留在 App 的儲存空間，直到你將它刪除。';
+
+  @override
+  String get ecuStudioRomPickIncomplete => '系統無法交出所有選擇的檔案，因此沒有使用其中任何一個。';
+
+  @override
+  String get ecuStudioRomLengthMismatch => '讀到的位元組數與系統回報的檔案大小不符，因此沒有使用這個檔案。';
+
+  @override
+  String get ecuStudioRomSaveFailedStale =>
+      '未寫入任何內容：顯示摘要後編輯內容已有變動。請檢視變更後再匯出一次。';
+
+  @override
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes) {
+    return '已變更的儲存格：至少 $cells 個（清單只列到這裡），分布於 $tables 個表格。與已開啟檔案不同的位元組：$bytes 個。';
+  }
+
+  @override
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes) {
+    return '變更內容：至少 $cells 個表格儲存格（清單只列到這裡）；與已開啟檔案相比有 $bytes 個位元組不同。';
+  }
+
+  @override
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  ) {
+    return '第 $rowFirst 至 $rowLast 列（共 $rows 列），第 $columnFirst 至 $columnLast 欄（共 $columns 欄）。';
+  }
+
+  @override
+  String get ecuStudioRomGridPreviousRows => '前面的列';
+
+  @override
+  String get ecuStudioRomGridNextRows => '後面的列';
+
+  @override
+  String get ecuStudioRomGridPreviousColumns => '前面的欄';
+
+  @override
+  String get ecuStudioRomGridNextColumns => '後面的欄';
+
+  @override
+  String ecuStudioExportCopyHandedOver(String name) {
+    return '已將 $name 交給你選擇的位置。本 App 無法在那裡讀回確認；若是雲端資料夾，可能仍在上傳中。';
+  }
+
+  @override
+  String ecuStudioExportCopyReadBack(String name) {
+    return '已將 $name 寫入你選擇的位置，並讀回確認內容相同。若是雲端資料夾，可能仍在上傳中。';
+  }
+
+  @override
+  String ecuStudioExportCopyLeftBehind(String name) {
+    return '未儲存 $name 的副本。你選擇的文件可能仍留在該位置，內容是空的或只有不完整的副本。';
+  }
+
+  @override
+  String ecuStudioExportDamaged(String name) {
+    return '$name 已與匯出時記錄的內容不符，因此沒有交出任何內容。';
+  }
+
+  @override
+  String ecuStudioExportPairDeleted(String name) {
+    return '已從本 App 刪除 $name 及同一匯出的另一個檔案。';
+  }
+
+  @override
+  String ecuStudioExportDeletePairBody(String name, String partner) {
+    return '此匯出的兩個檔案 $name 與 $partner 將從本 App 的儲存空間移除。你另存到其他位置的副本不受影響。此動作無法復原。';
+  }
+
+  @override
+  String get ecuStudioExportFilesWithheld =>
+      '此資料夾中有些項目未列出：它們不屬於本 App 能確認的完整匯出，已原樣保留。';
+
+  @override
+  String get ecuStudioExportSaveCopyInDocuments =>
+      '這台電腦不提供「儲存副本」：你的匯出檔案已在「文件」資料夾的 ecu_studio 中，請直接從那裡複製。';
+
+  @override
+  String get ecuStudioRomSaveFailedWithdrawn => '未保留任何內容：寫入匯出檔案時，ECU 工作室已被關閉。';
+
+  @override
+  String get ecuStudioSimJournalFolderMissing => '模擬紀錄資料夾遺失。請還原資料夾，再從紀錄重新啟動。';
+
+  @override
+  String get ecuStudioSimJournalFileMissing => '模擬紀錄檔遺失。請先復原紀錄。';
+
+  @override
+  String get ecuStudioSimJournalReadFailed => '無法讀取模擬紀錄。請檢查儲存空間，再從紀錄重新啟動。';
+
+  @override
+  String get ecuStudioSimCounterScope => '模擬器啟動或重設後的模型計數';
+
+  @override
+  String ecuStudioSimBackendAttempts(int count) {
+    return '模擬後端嘗試次數：$count';
+  }
+
+  @override
+  String ecuStudioSimBackendMutatingAttempts(int count) {
+    return '模擬後端嘗試變更狀態的次數：$count';
+  }
+
+  @override
+  String ecuStudioSimSessionMutatingCalls(int count) {
+    return '模擬工作階段發出的狀態變更呼叫次數：$count';
+  }
+
+  @override
+  String get ecuStudioAccessTitle => 'ECU 工作室 (實驗功能)';
+
+  @override
+  String get ecuStudioAccessConsent =>
+      'ECU 工作室是實驗功能，尚未以實體轉接器或 ECU 驗證。車輛連線僅供讀取，本 App 未提供 ECU 程式寫入功能。';
+
+  @override
+  String get ecuStudioAccessEnable => '啟用唯讀存取';
+
+  @override
+  String get ecuStudioAccessSaveFailed => '無法儲存設定。重新開啟 App 後請再次確認。';
+
+  @override
+  String get ecuStudioAccessOpen => '開啟 ECU 工作室';
+
+  @override
+  String get ecuStudioAccessDisabled => 'ECU 工作室已關閉。可在設定的實驗功能中啟用。';
+
+  @override
+  String get ecuStudioHubNotice =>
+      '請停妥車輛後再操作。本實驗功能僅供讀取車輛資料，無法寫入 ECU。工作室沒有車速讀值，不會依車速鎖定操作。';
+
+  @override
+  String get ecuStudioHubAdapter => 'USB 轉接器';
+
+  @override
+  String get ecuStudioHubConfig => '僅支援 ISO 15765，11 位元 CAN，500 kbit/s。';
+
+  @override
+  String get ecuStudioHubBackground => 'Android 可能會終止背景工作階段。關閉 ECU 工作室即會釋放轉接器。';
+
+  @override
+  String get ecuStudioHubIdle => '尚無轉接器工作階段';
+
+  @override
+  String get ecuStudioHubListing => '正在尋找 USB 轉接器';
+
+  @override
+  String get ecuStudioHubCandidates => '選擇已接上的裝置';
+
+  @override
+  String get ecuStudioHubEmpty => '找不到 OpenPort 裝置。請檢查 USB 線。';
+
+  @override
+  String get ecuStudioHubRequesting => '等候 USB 存取權限';
+
+  @override
+  String get ecuStudioHubOpening => '正在連線並辨識轉接器';
+
+  @override
+  String get ecuStudioHubIdentified => '已辨識轉接器';
+
+  @override
+  String get ecuStudioHubOpeningChannel => '正在開啟 CAN 通道';
+
+  @override
+  String get ecuStudioHubChannelOpen => 'CAN 通道已開啟';
+
+  @override
+  String get ecuStudioHubClosed => '轉接器工作階段已關閉';
+
+  @override
+  String get ecuStudioHubList => '尋找 USB 裝置';
+
+  @override
+  String ecuStudioHubSelect(String device) {
+    return '要求存取 $device';
+  }
+
+  @override
+  String get ecuStudioHubOpenChannel => '開啟 CAN 通道';
+
+  @override
+  String get ecuStudioHubClose => '關閉工作階段';
+
+  @override
+  String ecuStudioHubFirmware(String version) {
+    return '轉接器韌體 $version';
+  }
+
+  @override
+  String get ecuStudioHubMeasure => '讀取轉接器第 16 腳位';
+
+  @override
+  String get ecuStudioHubPinUnknown => '尚無轉接器第 16 腳位讀值。';
+
+  @override
+  String get ecuStudioHubNoHost => '無法使用 USB 主機模式。請使用支援此模式的 Android 手機或平板。';
+
+  @override
+  String get ecuStudioHubDetached => '轉接器已拔除。請重新接上後再尋找裝置。';
+
+  @override
+  String get ecuStudioHubChanged => 'USB 裝置已變更。請重新尋找並選取裝置。';
+
+  @override
+  String get ecuStudioHubWrongDevice => '不支援此裝置。請選擇 OpenPort 2.0。';
+
+  @override
+  String get ecuStudioHubBootloader => '轉接器處於開機載入模式。請以一般模式重新連接。';
+
+  @override
+  String get ecuStudioHubStorage => '轉接器處於儲存模式。請取出 microSD 卡後重新連接。';
+
+  @override
+  String get ecuStudioHubInterface => '缺少 USB 資料介面。請選擇一般模式的 OpenPort。';
+
+  @override
+  String get ecuStudioHubEndpoints => 'USB 端點不符。請選擇相容的 OpenPort。';
+
+  @override
+  String get ecuStudioHubDenied => 'USB 權限未獲准。請重新選取裝置以要求存取。';
+
+  @override
+  String get ecuStudioHubRevoked => 'USB 權限已撤銷。請重新要求存取。';
+
+  @override
+  String get ecuStudioHubGrant => '尚未取得 USB 權限。請選取裝置以要求存取。';
+
+  @override
+  String get ecuStudioHubBusy => '轉接器忙碌中。請等候目前的 USB 操作完成。';
+
+  @override
+  String get ecuStudioHubTimeout => 'USB 要求逾時。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubIo => 'USB 通訊失敗。請先檢查線材再建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubAdapterFault => '轉接器未能完成指令。請檢查連接狀態與模式。';
+
+  @override
+  String get ecuStudioHubUnknownWrite => '指令可能已送出。請先檢查轉接器再建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubElm => 'ELM 已連線。請先中斷 ELM 連線再使用 OpenPort。';
+
+  @override
+  String get ecuStudioHubOwner => '已在本機關閉工作階段。';
+
+  @override
+  String get ecuStudioHubIdentity => 'ECU 識別資料';
+
+  @override
+  String get ecuStudioHubReadIdentity => '讀取 ECU 識別資料';
+
+  @override
+  String get ecuStudioHubNotRead => '尚未讀取識別資料。';
+
+  @override
+  String get ecuStudioHubReadingIdentity => '正在讀取 ECU 識別資料';
+
+  @override
+  String get ecuStudioHubInterrupted => '識別資料讀取中斷。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubProfilesFailed => '無法載入內建設定檔。請重新開啟 ECU 工作室後再檢查。';
+
+  @override
+  String ecuStudioHubResponder(String address) {
+    return '回應的 ECU 位址 $address';
+  }
+
+  @override
+  String get ecuStudioHubVin => '車身號碼 (VIN)';
+
+  @override
+  String get ecuStudioHubCal => '校正 ID';
+
+  @override
+  String get ecuStudioHubCvns => '校正驗證碼 (CVN)';
+
+  @override
+  String get ecuStudioHubName => 'ECU 名稱';
+
+  @override
+  String get ecuStudioHubShowVin => '顯示完整車身號碼';
+
+  @override
+  String get ecuStudioHubHideVin => '隱藏車身號碼';
+
+  @override
+  String ecuStudioHubRaw(String field) {
+    return '顯示$field的原始位元組';
+  }
+
+  @override
+  String get ecuStudioHubOk => '已收到數值';
+
+  @override
+  String get ecuStudioHubAbsent => '未回報數值';
+
+  @override
+  String get ecuStudioHubUnsupported => '此 ECU 不支援';
+
+  @override
+  String get ecuStudioHubMalformed => '回應格式異常';
+
+  @override
+  String get ecuStudioHubNegative => 'ECU 回覆否定回應';
+
+  @override
+  String get ecuStudioHubSingle => '僅回報一組車身號碼';
+
+  @override
+  String get ecuStudioHubConflict => '各 ECU 回報的車身號碼不一致';
+
+  @override
+  String get ecuStudioHubProfile => 'ECU 設定檔';
+
+  @override
+  String get ecuStudioHubProfileUnknown => '設定檔未知';
+
+  @override
+  String get ecuStudioHubCandidate => '候選設定檔。下列項目仍待確認：';
+
+  @override
+  String get ecuStudioHubAmbiguous => '符合多個設定檔';
+
+  @override
+  String get ecuStudioHubExact => '設定檔完全相符';
+
+  @override
+  String get ecuStudioHubHardware => '硬體零件編號';
+
+  @override
+  String get ecuStudioHubMarket => '車輛銷售市場';
+
+  @override
+  String get ecuStudioHubYear => '車輛年式';
+
+  @override
+  String get ecuStudioHubTransmission => '變速箱型式';
+
+  @override
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified) {
+    return '證據項目：已確認 $confirmed 項，推論 $inferred 項，未驗證 $unverified 項。';
+  }
+
+  @override
+  String get ecuStudioHubSynthetic => '模擬 ECU 設定檔';
+
+  @override
+  String get ecuStudioHubOperations => '操作資格';
+
+  @override
+  String get ecuStudioHubAllowed => '設定檔規則允許';
+
+  @override
+  String get ecuStudioHubBlocked => '設定檔規則封鎖';
+
+  @override
+  String get ecuStudioHubGenericRead => '通用 OBD 讀取';
+
+  @override
+  String get ecuStudioHubEnhanced => '進階資料紀錄';
+
+  @override
+  String get ecuStudioHubBackup => 'ECU 韌體備份';
+
+  @override
+  String get ecuStudioHubEdit => '離線 ROM 編輯';
+
+  @override
+  String get ecuStudioHubBench => '測試台 ECU 程式寫入';
+
+  @override
+  String get ecuStudioHubLive => '實車 ECU 程式寫入';
+
+  @override
+  String get ecuStudioHubNeedIdentity => '需要實車識別資料。';
+
+  @override
+  String get ecuStudioHubNotLive => '識別資料並非來自實車。';
+
+  @override
+  String get ecuStudioHubNeedProfile => '尚未辨識出 ECU 設定檔。';
+
+  @override
+  String get ecuStudioHubNeedExact => '目前僅有候選設定檔。';
+
+  @override
+  String get ecuStudioHubRevokedProfile => '此設定檔已撤銷。';
+
+  @override
+  String get ecuStudioHubNotGranted => '此設定檔未授權這項操作。';
+
+  @override
+  String get ecuStudioHubLowTier => '證據未達所需的驗證等級。';
+
+  @override
+  String get ecuStudioHubFixtureOnly => '模擬設定檔無法授權實車操作。';
+
+  @override
+  String get ecuStudioHubTools => '工作室工具';
+
+  @override
+  String get ecuStudioHubRomTool => '離線 ROM 工作區';
+
+  @override
+  String get ecuStudioHubLoggerTool => '診斷紀錄器';
+
+  @override
+  String get ecuStudioHubSimTool => '模擬 ECU，不會透過轉接器傳輸';
+
+  @override
+  String get ecuStudioHubIdentifyFailed => '無法辨識轉接器。請以一般模式重新連接。';
+
+  @override
+  String get ecuStudioHubDemo => '示範識別資料 (模擬)';
+
+  @override
+  String get ecuStudioHubReplay => '來自回放的識別資料';
+
+  @override
+  String get ecuStudioHubImported => '匯入的識別資料';
+
+  @override
+  String get ecuStudioHubOtherIdentity => '此設定檔比對結果屬於另一組識別資料。';
+
+  @override
+  String get ecuStudioHubOldProfile => '此設定檔版本已非現行版本。';
+
+  @override
+  String get ecuStudioHubMissingCal => '預期的 ECU 未回報相符的校正 ID。';
+
+  @override
+  String get ecuStudioHubNone => '沒有已知位址的 ECU 回報有效車身號碼';
+
+  @override
+  String ecuStudioHubReading(int mv, String date, String time) {
+    return '轉接器第 16 腳位於 $date $time 測得 $mv mV。';
+  }
+
+  @override
+  String ecuStudioHubObservedAge(int seconds) {
+    return '$seconds 秒前測得';
+  }
+
+  @override
+  String get ecuStudioHubNoRaw => '未保留原始位元組。';
+
+  @override
+  String get ecuStudioHubPermissionPrompt => '已有 USB 權限要求。請回應 Android 的權限提示。';
+
+  @override
+  String get ecuStudioHubPermissionFailed => 'Android 無法要求 USB 存取權限。請重新選取裝置。';
+
+  @override
+  String get ecuStudioHubAlreadyOpen => '轉接器已有連線。請先關閉目前的工作階段。';
+
+  @override
+  String get ecuStudioHubReleasing => '上一個工作階段正在釋放 USB 介面。請等候作業完成。';
+
+  @override
+  String get ecuStudioHubEvents => '無法接收 USB 事件。請重新開啟 ECU 工作室。';
+
+  @override
+  String get ecuStudioHubOpenFailed => '無法開啟 USB 裝置。請重新連接裝置。';
+
+  @override
+  String get ecuStudioHubClaimFailed => '無法取得 USB 介面。請關閉正在使用轉接器的 App。';
+
+  @override
+  String get ecuStudioHubCancelled => '開啟 USB 裝置的作業已取消。請重新選取裝置。';
+
+  @override
+  String get ecuStudioHubPlatform => 'Android USB 服務發生錯誤。請重新啟動 App。';
+
+  @override
+  String get ecuStudioHubUsbReply => 'USB 服務傳回無法辨識的回覆。請重新啟動 App。';
+
+  @override
+  String get ecuStudioHubNotSent => 'USB 指令未送出。請檢查轉接器連接狀態。';
+
+  @override
+  String get ecuStudioHubRejected => '轉接器拒絕指令。請檢查運作模式。';
+
+  @override
+  String get ecuStudioHubAdapterReply => '轉接器回覆與預期不符。請檢查運作模式。';
+
+  @override
+  String get ecuStudioHubSyncLost => '轉接器資料串流失去同步。請重新連接轉接器。';
+
+  @override
+  String get ecuStudioHubStageChanged => '此指令不適用於工作階段目前的階段。請建立新的工作階段。';
+
+  @override
+  String get ecuStudioHubProfileNotTrusted => '此設定檔版本尚未獲准用於實車。';
+
+  @override
+  String get ecuStudioRomTitle => 'ROM 工作區';
+
+  @override
+  String get ecuStudioRomIntro => '此畫面的所有功能都只處理本機上的檔案，不會傳送任何資料到車輛、轉接器或網路。';
+
+  @override
+  String get ecuStudioRomFileSection => 'ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileEmptyTitle => '尚未開啟 ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileEmptyBody =>
+      '開啟你自己擁有的 ROM 檔案即可檢視其中的表格。檔案會讀入記憶體，不會上傳。在 Android 上，選擇檔案時會在本 App 的快取中產生一份暫存副本；App 用完該檔案後會立即刪除這份副本。';
+
+  @override
+  String get ecuStudioRomOpenFile => '開啟 ROM 檔案';
+
+  @override
+  String get ecuStudioRomOpenAnotherFile => '開啟其他 ROM 檔案';
+
+  @override
+  String get ecuStudioRomFileNameLabel => '檔案名稱';
+
+  @override
+  String get ecuStudioRomFileLengthLabel => '長度（位元組）';
+
+  @override
+  String get ecuStudioRomHashLabel => '內容雜湊值（SHA-256）';
+
+  @override
+  String get ecuStudioRomCopyHash => '複製完整雜湊值';
+
+  @override
+  String get ecuStudioRomHashCopied => '已複製雜湊值。';
+
+  @override
+  String get ecuStudioRomProvenanceImported =>
+      '匯入的檔案。其中哪些位元組確實是從 ECU 讀出的，目前無從得知。';
+
+  @override
+  String ecuStudioRomProvenanceManifest(int read, int total) {
+    return '資訊清單記載 $total 個位元組中有 $read 個是從 ECU 讀出的。本 App 無法查證這項記載。';
+  }
+
+  @override
+  String get ecuStudioRomOriginDesktopImport => '資訊清單記載的來源：由桌面工具匯入。';
+
+  @override
+  String get ecuStudioRomOriginEcuReadback => '資訊清單記載的來源：從 ECU 讀回。';
+
+  @override
+  String get ecuStudioRomOriginSynthetic => '資訊清單記載的來源：合成的測試資料，並非來自車輛。';
+
+  @override
+  String get ecuStudioRomOriginEditedExport => '資訊清單記載的來源：由另一個映像檔編輯後匯出。';
+
+  @override
+  String get ecuStudioRomOpenManifest => '開啟備份資訊清單';
+
+  @override
+  String get ecuStudioRomRemoveManifest => '移除資訊清單';
+
+  @override
+  String get ecuStudioRomManifestFileLabel => '資訊清單檔案';
+
+  @override
+  String get ecuStudioRomManifestNone => '尚未為此檔案開啟資訊清單。';
+
+  @override
+  String get ecuStudioRomManifestValidated =>
+      '資訊清單與此檔案相符：長度相同、雜湊值相同，且其宣告的填充位元組確實存在。';
+
+  @override
+  String get ecuStudioRomManifestLengthMismatch => '資訊清單描述的檔案長度與此檔案不同。';
+
+  @override
+  String get ecuStudioRomManifestShaMismatch => '資訊清單描述的是不同的內容：其雜湊值與此檔案不同。';
+
+  @override
+  String get ecuStudioRomManifestFillMismatch => '資訊清單宣告了一段填充區域，但此檔案中並沒有。';
+
+  @override
+  String get ecuStudioRomImageEmpty => '檔案是空的。';
+
+  @override
+  String get ecuStudioRomImageOversize => '檔案超過此工作區可接受的 8 MiB。';
+
+  @override
+  String get ecuStudioRomImageNonByte => '檔案內容不是位元組序列。';
+
+  @override
+  String get ecuStudioRomPickerFailed => '無法開啟檔案選擇視窗。';
+
+  @override
+  String get ecuStudioRomReadFailed => '無法讀取檔案。';
+
+  @override
+  String get ecuStudioRomDuplicateFileName => '有兩個檔案的名稱相同。請將其中一個改名後再匯入。';
+
+  @override
+  String get ecuStudioRomManifestTooLarge => '資訊清單超過本 App 可接受的大小。';
+
+  @override
+  String get ecuStudioRomManifestNotJson => '這不是本 App 寫出的資訊清單：檔案不是 JSON 物件。';
+
+  @override
+  String get ecuStudioRomManifestUnknownKey => '資訊清單含有本 App 不認得的欄位。';
+
+  @override
+  String get ecuStudioRomManifestMissingKey => '資訊清單缺少必要欄位。';
+
+  @override
+  String get ecuStudioRomManifestWrongType => '資訊清單的某個欄位型別不正確。';
+
+  @override
+  String get ecuStudioRomManifestSchemaVersion => '資訊清單使用本 App 不支援的結構版本。';
+
+  @override
+  String get ecuStudioRomManifestUnknownValue => '資訊清單的某個欄位含有本 App 不認得的值。';
+
+  @override
+  String get ecuStudioRomManifestInvalidValue => '資訊清單的某個欄位含有無效的值。';
+
+  @override
+  String get ecuStudioRomManifestCoverage => '資訊清單的涵蓋範圍清單沒有把檔案的每個位元組恰好描述一次。';
+
+  @override
+  String get ecuStudioRomManifestContradiction => '資訊清單的欄位彼此矛盾。';
+
+  @override
+  String ecuStudioRomDetailCode(String code) {
+    return '原因代碼：$code';
+  }
+
+  @override
+  String ecuStudioRomDetailField(String field) {
+    return '有問題的欄位：$field';
+  }
+
+  @override
+  String ecuStudioRomDetailFile(String file) {
+    return '有問題的檔案：$file';
+  }
+
+  @override
+  String ecuStudioRomDetailSubject(String subject) {
+    return '此拒絕原因指出的項目：$subject';
+  }
+
+  @override
+  String get ecuStudioRomProfileSection => 'ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfileIntro =>
+      '請選擇此檔案所對應的 ECU。這項選擇是你的聲明；App 不會從檔案或檔名自動判斷。';
+
+  @override
+  String get ecuStudioRomChooseProfile => '選擇 ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfilePickerTitle => '此檔案對應哪一個 ECU？';
+
+  @override
+  String get ecuStudioRomProfileNoneOption => '不選擇設定檔';
+
+  @override
+  String ecuStudioRomProfileStatement(String id, int revision) {
+    return '你的聲明：此檔案對應設定檔 $id，修訂版 $revision。';
+  }
+
+  @override
+  String ecuStudioRomProfileRowDetail(String mcu, int size) {
+    return '微控制器 $mcu，ROM 大小 $size 位元組';
+  }
+
+  @override
+  String get ecuStudioRomProfilesLoading => '正在載入內建的 ECU 設定檔';
+
+  @override
+  String get ecuStudioRomProfilesEmpty => '此版本沒有內建任何 ECU 設定檔，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomProfilesError => '無法載入內建的 ECU 設定檔，因此無法選擇。';
+
+  @override
+  String get ecuStudioRomProfileSynthetic => '測試用的合成設定檔，並未描述任何真實的 ECU。';
+
+  @override
+  String ecuStudioRomProfileSizes(int expected, int actual) {
+    return '設定檔中的 ROM 大小：$expected 位元組。此檔案長度：$actual 位元組。';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatNone => '尚未選擇設定檔，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomProfileCompatMatch =>
+      '檔案長度與設定檔的 ROM 大小相同。除此之外，並未以設定檔核對檔案的其他內容。';
+
+  @override
+  String get ecuStudioRomProfileCompatMismatch =>
+      '檔案長度與設定檔的 ROM 大小不同，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomTierSynthetic => '此設定檔的依據：合成的測試資料，背後沒有真實的 ECU。';
+
+  @override
+  String get ecuStudioRomTierNeedsSource => '此設定檔的依據：尚無經審閱的來源。';
+
+  @override
+  String get ecuStudioRomTierNeedsBench => '此設定檔的依據：來源已經審閱，但尚未在測試台上驗證。';
+
+  @override
+  String get ecuStudioRomTierBench => '此設定檔的依據：已在測試台上驗證，尚未在車輛上驗證。';
+
+  @override
+  String get ecuStudioRomTierVehicle => '此設定檔的依據：已在車輛上驗證。';
+
+  @override
+  String get ecuStudioRomEditBlockRevoked => '此設定檔已被撤銷，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockNotCurrent => '此設定檔不是內建設定檔中的現行版本，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockNotGranted => '此設定檔未授予離線編輯，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomEditBlockOther => '此設定檔的某項規則因本畫面未列出的原因而禁止編輯，因此無法編輯。';
+
+  @override
+  String get ecuStudioRomDefinitionSection => '定義檔';
+
+  @override
+  String get ecuStudioRomDefinitionIntro =>
+      '請匯入此 ROM 的 XML 定義檔（RomRaider 或 EcuFlash 格式）。一份定義可能需要多個檔案。';
+
+  @override
+  String get ecuStudioRomImportDefinitions => '匯入定義檔';
+
+  @override
+  String get ecuStudioRomClearDefinitions => '移除所有定義檔';
+
+  @override
+  String get ecuStudioRomDefinitionNone => '尚未匯入定義檔。';
+
+  @override
+  String ecuStudioRomDefinitionIdsFound(int count) {
+    return '在檔案中找到的定義數：$count';
+  }
+
+  @override
+  String get ecuStudioRomDefinitionChoose => '找到多份定義。請選擇適用於此檔案的那一份；App 不會替你選。';
+
+  @override
+  String get ecuStudioRomChooseDefinition => '選擇定義';
+
+  @override
+  String get ecuStudioRomSearchDefinitions => '依 ID 搜尋定義';
+
+  @override
+  String get ecuStudioRomNoDefinitionMatches => '沒有符合搜尋的定義 ID。';
+
+  @override
+  String ecuStudioRomDefinitionChosen(String id) {
+    return '已選擇的定義：$id';
+  }
+
+  @override
+  String ecuStudioRomDefinitionChain(String chain) {
+    return '繼承順序（由基底開始）：$chain';
+  }
+
+  @override
+  String get ecuStudioRomWorking => '正在處理檔案';
+
+  @override
+  String get ecuStudioRomDefCompatNone => '尚未選擇定義，因此無法列出表格。';
+
+  @override
+  String get ecuStudioRomDefCompatMatch => '定義與此檔案相符：大小與內部 ID 都一致。';
+
+  @override
+  String get ecuStudioRomDefCompatSize => '大小不符：此定義適用於不同大小的檔案。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefCompatId => 'ID 不符：此檔案的內部 ID 與定義不同。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefCompatNotCheckable =>
+      '無法核對：此定義沒有提供可用來確認它屬於此檔案的資訊。表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomDefFailEmptySet => '沒有提供任何定義檔。';
+
+  @override
+  String ecuStudioRomDefFailTooManyFiles(int limit) {
+    return '檔案過多：一組最多 $limit 個。';
+  }
+
+  @override
+  String ecuStudioRomDefFailSetTooLarge(int limit) {
+    return '所有檔案合計超過 $limit MiB 的上限。';
+  }
+
+  @override
+  String ecuStudioRomDefFailFileTooLarge(int limit) {
+    return '檔案過大：有檔案超過 $limit MiB 的上限。';
+  }
+
+  @override
+  String get ecuStudioRomDefFailFileEmpty => '有定義檔是空的。';
+
+  @override
+  String get ecuStudioRomDefFailFileName => '有檔案名稱不能作為定義名稱使用。';
+
+  @override
+  String get ecuStudioRomDefFailEncoding => '無法讀取某個檔案的文字編碼。';
+
+  @override
+  String get ecuStudioRomDefFailDoctype =>
+      '有檔案含有本 App 不接受的 DOCTYPE 宣告：格式錯誤，或宣告了元素與屬性清單以外的內容。單純的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioRomDefFailEntity => '有檔案宣告或使用了標準以外的 XML 實體。這類檔案一律拒絕。';
+
+  @override
+  String get ecuStudioRomDefFailMalformedXml => '有檔案不是格式正確的 XML。';
+
+  @override
+  String get ecuStudioRomDefFailXmlLimit => '有檔案超過 XML 讀取器的限制。';
+
+  @override
+  String get ecuStudioRomDefFailUnexpectedRoot =>
+      '有檔案既不是 RomRaider 定義，也不是 EcuFlash 定義。';
+
+  @override
+  String get ecuStudioRomDefFailMixedFormat =>
+      '同一條繼承鏈混用了 RomRaider 與 EcuFlash 定義。';
+
+  @override
+  String get ecuStudioRomDefFailMissingId => '有定義缺少 ID。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateId => '有兩份定義使用相同的 ID。';
+
+  @override
+  String get ecuStudioRomDefFailBadValue => '有定義含有無法讀取的數值或位元組順序。';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateName => '有定義重複指定了相同的換算或相同的基底。';
+
+  @override
+  String get ecuStudioRomDefFailPathReference => '有定義以路徑參照其他檔案。只接受單純的名稱。';
+
+  @override
+  String get ecuStudioRomDefFailMissingBase =>
+      '缺少基底：有定義繼承自不在已匯入檔案中的定義。請匯入包含該定義的檔案。';
+
+  @override
+  String get ecuStudioRomDefFailCycle => '繼承循環：這些定義互相繼承，形成循環。';
+
+  @override
+  String get ecuStudioRomDefFailTooDeep => '繼承鏈超過 8 層。';
+
+  @override
+  String get ecuStudioRomDefFailUnknownDefinition => '所選的定義不在已匯入的檔案中。';
+
+  @override
+  String get ecuStudioRomTablesSection => '校正表格';
+
+  @override
+  String get ecuStudioRomTablesNeedDefinition => '請先選擇定義，才能列出此檔案的表格。';
+
+  @override
+  String ecuStudioRomCountEditable(int count) {
+    return '可編輯：$count';
+  }
+
+  @override
+  String ecuStudioRomCountViewOnly(int count) {
+    return '僅供檢視：$count';
+  }
+
+  @override
+  String ecuStudioRomCountUnavailable(int count) {
+    return '無法顯示：$count';
+  }
+
+  @override
+  String get ecuStudioRomSearchTables => '依名稱搜尋表格';
+
+  @override
+  String get ecuStudioRomNoTableMatches => '沒有符合搜尋的表格。';
+
+  @override
+  String get ecuStudioRomUncategorized => '未分類';
+
+  @override
+  String get ecuStudioRomOpenTable => '開啟表格';
+
+  @override
+  String get ecuStudioRomTierEditable => '可編輯';
+
+  @override
+  String get ecuStudioRomTierViewOnly => '僅供檢視';
+
+  @override
+  String get ecuStudioRomTierUnavailable => '無法顯示';
+
+  @override
+  String get ecuStudioRomWhyUnresolved => '定義缺少讀取此表格所需的資訊（位址、儲存型別、大小或位元組順序）。';
+
+  @override
+  String get ecuStudioRomWhyUnsupported => '定義在此表格使用了本 App 無法解碼的功能。';
+
+  @override
+  String get ecuStudioRomWhyInvalid => '此表格的定義自相矛盾或無法讀取。';
+
+  @override
+  String get ecuStudioRomWhyOutsideImage => '此表格或其某個軸位於檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomWhyDefSize => '此定義適用於不同大小的檔案。';
+
+  @override
+  String get ecuStudioRomWhyDefId => '此檔案的內部 ID 與定義不同。';
+
+  @override
+  String get ecuStudioRomWhyDefNotCheckable => '無法確認此定義是否屬於此檔案。';
+
+  @override
+  String get ecuStudioRomWhyNoInverse => '定義沒有提供將數值換回儲存資料的公式。';
+
+  @override
+  String get ecuStudioRomWhyInverseInvalid => '定義的反向公式無法讀取。';
+
+  @override
+  String get ecuStudioRomWhyInverseInconsistent => '定義的反向公式無法還原其正向公式的結果。';
+
+  @override
+  String get ecuStudioRomWhyNothingToEdit => '此項目是固定的標籤，而不是儲存在檔案中的數值。';
+
+  @override
+  String get ecuStudioRomWhyNoProfile => '尚未選擇 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomWhyProfileGeometry => '檔案長度與所選設定檔的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomWhyProtected => '此表格碰到設定檔標示為受保護的區域。';
+
+  @override
+  String get ecuStudioRomWhyUnreadable => '此表格碰到設定檔標示為無法經由 OBD 讀取的區域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumRegion => '此表格碰到設定檔保留給檢查碼表的區域。';
+
+  @override
+  String get ecuStudioRomWhyChecksumTable => '此表格與檢查碼表本身重疊。';
+
+  @override
+  String get ecuStudioRomWhyInternalId => '此表格涵蓋了定義用來辨識此檔案的位元組。';
+
+  @override
+  String get ecuStudioRomWhyManifestMismatch =>
+      '已開啟的資訊清單描述的不是此檔案。請開啟正確的資訊清單，或移除目前這份。';
+
+  @override
+  String get ecuStudioRomWhyCoverageFill => '資訊清單記載這些位元組是填充資料，而不是從 ECU 讀出的內容。';
+
+  @override
+  String get ecuStudioRomWhyCoverageNotRead => '資訊清單記載這些位元組並未從 ECU 讀出。';
+
+  @override
+  String ecuStudioRomTableSize(int columns, int rows) {
+    return '$columns 欄 × $rows 列';
+  }
+
+  @override
+  String ecuStudioRomTableUnits(String units) {
+    return '數值單位：$units';
+  }
+
+  @override
+  String get ecuStudioRomUnitNotStated => '未標示單位';
+
+  @override
+  String ecuStudioRomAxisColumns(String name, String units) {
+    return '欄軸：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomAxisRows(String name, String units) {
+    return '列軸：$name（$units）';
+  }
+
+  @override
+  String ecuStudioRomCellLabel(int row, int column) {
+    return '第 $row 列，第 $column 欄';
+  }
+
+  @override
+  String ecuStudioRomCellLabelChanged(int row, int column) {
+    return '第 $row 列，第 $column 欄，已變更';
+  }
+
+  @override
+  String get ecuStudioRomChangedMark => '已改';
+
+  @override
+  String get ecuStudioRomNoScaledValue => '無數值';
+
+  @override
+  String get ecuStudioRomSelectCellHint => '選取儲存格即可查看其數值。';
+
+  @override
+  String ecuStudioRomSelectedCell(int row, int column) {
+    return '已選取的儲存格：第 $row 列，第 $column 欄';
+  }
+
+  @override
+  String ecuStudioRomScaledValue(String value) {
+    return '換算後數值：$value';
+  }
+
+  @override
+  String get ecuStudioRomScaledValueUnavailable => '換算後數值：無法依定義計算';
+
+  @override
+  String ecuStudioRomRawValue(String value) {
+    return '儲存的原始值：$value';
+  }
+
+  @override
+  String get ecuStudioRomAdvancedToggle => '顯示位址與原始位元組';
+
+  @override
+  String ecuStudioRomCellAddress(String address) {
+    return '在檔案中的位移：$address';
+  }
+
+  @override
+  String ecuStudioRomCellOriginalBytes(String bytes) {
+    return '已開啟檔案中的位元組（編輯前）：$bytes';
+  }
+
+  @override
+  String get ecuStudioRomViewStatusOk => '顯示的是工作副本中的數值，包含你的編輯。';
+
+  @override
+  String get ecuStudioRomViewStatusUnknown => '所選的定義中沒有此表格。';
+
+  @override
+  String get ecuStudioRomViewStatusUnavailable => '此表格無法顯示，原因如下。';
+
+  @override
+  String ecuStudioRomEditFieldLabel(String units) {
+    return '新數值（$units）';
+  }
+
+  @override
+  String get ecuStudioRomEditApply => '寫入工作副本';
+
+  @override
+  String get ecuStudioRomEditNotANumber => '請輸入數字。';
+
+  @override
+  String ecuStudioRomEditStored(String stored, String requested) {
+    return '四捨五入後實際儲存：$stored。你輸入的是 $requested。';
+  }
+
+  @override
+  String get ecuStudioRomEditRejectNotEditable => '未寫入任何內容：此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomEditRejectCellRange => '未寫入任何內容：該儲存格不在表格範圍內。';
+
+  @override
+  String get ecuStudioRomEditRejectNonFinite => '未寫入任何內容：該數值不是有限的數字。';
+
+  @override
+  String get ecuStudioRomEditRejectDeclaredRange => '未寫入任何內容：該數值超出定義為此表格宣告的範圍。';
+
+  @override
+  String get ecuStudioRomEditRejectStorageRange =>
+      '未寫入任何內容：該數值超出此表格儲存型別可容納的範圍。';
+
+  @override
+  String get ecuStudioRomEditRejectInverse => '未寫入任何內容：定義的反向公式無法換算此數值。';
+
+  @override
+  String get ecuStudioRomEditRejectNoChange => '沒有變更：該儲存格已經儲存這個數值。';
+
+  @override
+  String get ecuStudioRomEditRejectInconsistent => '已捨棄這次編輯：它會改動此表格以外的位元組。';
+
+  @override
+  String get ecuStudioRomHistoryApplied => '編輯紀錄已移動一步。';
+
+  @override
+  String get ecuStudioRomHistoryNothing => '編輯紀錄中沒有可移動的步驟。';
+
+  @override
+  String get ecuStudioRomHistoryInconsistent => '已捨棄這個步驟：它會改動所屬表格以外的位元組。';
+
+  @override
+  String get ecuStudioRomUndo => '復原上一次編輯';
+
+  @override
+  String get ecuStudioRomRedo => '重做已復原的編輯';
+
+  @override
+  String get ecuStudioRomChangesSection => '你的編輯';
+
+  @override
+  String get ecuStudioRomChangesTitle => '檢視變更';
+
+  @override
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes) {
+    return '已變更的儲存格：$cells 個，分布於 $tables 個表格。與已開啟檔案不同的位元組：$bytes 個。';
+  }
+
+  @override
+  String get ecuStudioRomNoChanges => '沒有變更。工作副本與已開啟的檔案相同。';
+
+  @override
+  String get ecuStudioRomReviewChanges => '檢視變更並匯出';
+
+  @override
+  String get ecuStudioRomChangedCellsHeading => '已變更的儲存格（變更前與變更後）';
+
+  @override
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  ) {
+    return '第 $row 列，第 $column 欄：$before 變為 $after';
+  }
+
+  @override
+  String get ecuStudioRomChangedRangesHeading => '與已開啟檔案不同的位元組範圍';
+
+  @override
+  String ecuStudioRomByteRange(String start, String end, int count) {
+    return '從 $start 到 $end（不含）：$count 個位元組';
+  }
+
+  @override
+  String ecuStudioRomListFirstOf(int shown, int total) {
+    return '僅顯示 $total 筆中的前 $shown 筆。';
+  }
+
+  @override
+  String get ecuStudioRomListCut => '清單已被截短；實際項目比顯示的多。';
+
+  @override
+  String get ecuStudioRomChecksumHeading => '檢查碼狀態';
+
+  @override
+  String get ecuStudioRomChecksumUnknownLayout =>
+      '本 App 不知道此 ROM 的檢查碼表位於何處。檢查碼不會被檢查，也不會被更新。';
+
+  @override
+  String get ecuStudioRomChecksumOutOfBounds => '所指定的檢查碼表位置在此檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomChecksumReported => '已讀取工作副本的檢查碼表。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictOk =>
+      '每個啟用中的檢查碼項目都與其涵蓋的位元組相符。這並不代表 ECU 會接受此檔案。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictDisabled => '所有檢查碼項目都標示為停用。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictMismatch => '至少有一個檢查碼項目與其涵蓋的位元組不符。';
+
+  @override
+  String get ecuStudioRomChecksumVerdictUncomputable => '至少有一個檢查碼項目無法計算。';
+
+  @override
+  String get ecuStudioRomExport => '匯出為新檔案';
+
+  @override
+  String get ecuStudioRomExportTitle => '匯出前請確認';
+
+  @override
+  String ecuStudioRomExportChanged(int cells, int bytes) {
+    return '變更內容：$cells 個表格儲存格；與已開啟檔案相比有 $bytes 個位元組不同。';
+  }
+
+  @override
+  String get ecuStudioRomExportChecksumsNotUpdated =>
+      '檢查碼未更新：本 App 不知道此 ROM 的檢查碼表位於何處。';
+
+  @override
+  String ecuStudioRomExportChecksumsUpdated(int count) {
+    return '匯出檔中重新寫入的檢查碼項目數：$count。';
+  }
+
+  @override
+  String ecuStudioRomExportHashOriginal(String hash) {
+    return '已開啟檔案的雜湊值：$hash';
+  }
+
+  @override
+  String ecuStudioRomExportHashNew(String hash) {
+    return '匯出檔的雜湊值：$hash';
+  }
+
+  @override
+  String get ecuStudioRomReviewNotEligible => '此匯出檔不符合燒錄審查的資格。';
+
+  @override
+  String get ecuStudioRomReviewEligible =>
+      '本 App 沒有發現會讓此匯出檔被排除在燒錄審查之外的項目。本 App 本身無法燒錄 ECU。';
+
+  @override
+  String get ecuStudioRomReviewReasonsHeading => '不符合資格的原因';
+
+  @override
+  String get ecuStudioRomBlockerNoProfile => '未選擇 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomBlockerProfileGeometry => '檔案長度與設定檔的 ROM 大小不同。';
+
+  @override
+  String get ecuStudioRomBlockerNoDefinition => '未選擇定義。';
+
+  @override
+  String get ecuStudioRomBlockerNoManifest =>
+      '此檔案沒有附帶備份資訊清單，因此沒有任何資料說明其位元組的來源。';
+
+  @override
+  String get ecuStudioRomBlockerManifestNotValidated => '資訊清單描述的不是此檔案。';
+
+  @override
+  String get ecuStudioRomBlockerNoChecksumLayout =>
+      '本 App 不知道檢查碼表位於何處，因此檢查碼未更新。';
+
+  @override
+  String get ecuStudioRomBlockerChecksumEntries => '重新計算後，並非每個檢查碼項目都一致。';
+
+  @override
+  String get ecuStudioRomBlockerUnattributed => '部分已變更的位元組不屬於任何表格。';
+
+  @override
+  String get ecuStudioRomBlockerChangedNotEditable =>
+      '某次編輯同時改動了與其共用位元組、且不可編輯的表格。';
+
+  @override
+  String get ecuStudioRomExportNewFileNote =>
+      '匯出內容會寫成一個新檔案並附上自己的資訊清單。已開啟的檔案不會被更動。';
+
+  @override
+  String get ecuStudioRomExportConfirm => '寫入新檔案';
+
+  @override
+  String get ecuStudioRomCancel => '取消';
+
+  @override
+  String get ecuStudioRomClose => '關閉';
+
+  @override
+  String get ecuStudioRomRefusedUnattributed =>
+      '未匯出任何內容：工作副本在所有表格以外的位置與已開啟的檔案不同。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumBounds => '未匯出任何內容：檢查碼表的位置在檔案範圍之外。';
+
+  @override
+  String get ecuStudioRomRefusedChecksumEntry => '未匯出任何內容：有檢查碼項目無法重新計算。';
+
+  @override
+  String get ecuStudioRomRefusedManifest => '未匯出任何內容：無法建立匯出檔的資訊清單。';
+
+  @override
+  String get ecuStudioRomRefusedCoverage =>
+      '未匯出任何內容：重新計算的檢查碼會被寫入資訊清單宣告為填充的位元組。';
+
+  @override
+  String get ecuStudioRomSaving => '正在寫入匯出檔';
+
+  @override
+  String ecuStudioRomSaved(String image, String manifest) {
+    return '已寫入 App 的文件資料夾：$image 與 $manifest。';
+  }
+
+  @override
+  String get ecuStudioRomSaveFailedTargetIsSource => '未寫入任何內容：目標位置就是已開啟的檔案本身。';
+
+  @override
+  String get ecuStudioRomSaveFailedBusy => '未寫入任何內容：有其他錄製、匯出或分享正在進行。請等它完成後再試。';
+
+  @override
+  String get ecuStudioRomSaveFailedStorage => '無法寫入匯出檔，未保留任何內容。';
+
+  @override
+  String get ecuStudioRomDiscardTitle => '要捨棄你的編輯嗎？';
+
+  @override
+  String get ecuStudioRomDiscardBody => '此步驟會重新開啟工作區。尚未匯出的編輯將會遺失；已匯出的檔案則維持原狀。';
+
+  @override
+  String get ecuStudioRomDiscardConfirm => '捨棄編輯';
+
+  @override
+  String get ecuStudioRomCompare => '與其他檔案比較';
+
+  @override
+  String get ecuStudioRomCompareTitle => '比較 ROM 檔案';
+
+  @override
+  String get ecuStudioRomCompareNote => '比較時使用的是檔案開啟當時的內容，不包含你的編輯。';
+
+  @override
+  String get ecuStudioRomComparePick => '選擇第二個檔案';
+
+  @override
+  String get ecuStudioRomCompareSecondFile => '第二個檔案';
+
+  @override
+  String get ecuStudioRomCompareIdentical => '完全相同：兩個檔案的位元組一致。';
+
+  @override
+  String get ecuStudioRomCompareDifferent => '不同：兩個檔案的位元組不一致。';
+
+  @override
+  String get ecuStudioRomCompareNotComparable => '無法比較：這兩個檔案無法逐位元組比較。';
+
+  @override
+  String get ecuStudioRomCompareReasonLength => '兩個檔案的長度不同。';
+
+  @override
+  String get ecuStudioRomCompareReasonNothing => '沒有可比較的位元組。';
+
+  @override
+  String ecuStudioRomCompareCounts(int differing, int compared) {
+    return '不同的位元組：在已比較的 $compared 個中有 $differing 個。';
+  }
+
+  @override
+  String get ecuStudioRomCompareRangesHeading => '最前面的差異範圍';
+
+  @override
+  String ecuStudioRomCompareTables(String tables) {
+    return '涉及此範圍的表格：$tables';
+  }
+
+  @override
+  String get ecuStudioRomCompareNoTable => '所選定義中沒有任何表格涵蓋此範圍。';
+
+  @override
+  String get ecuStudioRomCompareNoDefinition => '尚未選擇定義，因此不會將範圍對應到表格。';
+
+  @override
+  String get ecuStudioLoggerTitle => 'SSM 紀錄器（唯讀）';
+
+  @override
+  String get ecuStudioLoggerNoticeStationary => '僅限車輛靜止時使用。行駛中請勿操作此畫面。';
+
+  @override
+  String get ecuStudioLoggerNoticeScreenOnly =>
+      '只有此畫面開啟時才會紀錄。離開畫面或 App 進入背景時即停止。';
+
+  @override
+  String get ecuStudioLoggerNoLinkTitle => '尚未開啟轉接器工作階段';
+
+  @override
+  String get ecuStudioLoggerNoLinkBody => '請先在 ECU 工作室開啟轉接器工作階段。此畫面不提供示範資料。';
+
+  @override
+  String get ecuStudioLoggerBackToHub => '返回 ECU 工作室';
+
+  @override
+  String get ecuStudioLoggerOriginNotVehicle => '目前的工作階段不是實車。數值來自示範或重播資料。';
+
+  @override
+  String get ecuStudioLoggerDefinitionHeading => '紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionEmpty =>
+      '尚未匯入紀錄器定義檔。App 未內建任何定義檔：請匯入您自備的 RomRaider 格式 logger.xml。';
+
+  @override
+  String get ecuStudioLoggerDefinitionImport => '匯入紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerTitle => '選擇紀錄器定義檔';
+
+  @override
+  String get ecuStudioLoggerDefinitionLoading => '正在讀取檔案…';
+
+  @override
+  String ecuStudioLoggerDefinitionFile(String name) {
+    return '已匯入檔案：$name';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionSha(String hash) {
+    return 'SHA-256（前 12 碼）：$hash';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  ) {
+    return '已解析項目。參數：$parameters。開關：$switches。ECU 專屬參數：$extended。';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason) {
+    return '未匯入 $name。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerFailed => '無法開啟或讀取檔案。未匯入任何內容。';
+
+  @override
+  String get ecuStudioLoggerRejectTooLarge => '檔案超過定義檔的大小上限。';
+
+  @override
+  String get ecuStudioLoggerRejectEmpty => '檔案是空的。';
+
+  @override
+  String get ecuStudioLoggerRejectMalformedEncoding => '檔案內容不符合其宣告的文字編碼。';
+
+  @override
+  String get ecuStudioLoggerRejectUnsupportedEncoding => '檔案使用不支援的文字編碼。';
+
+  @override
+  String get ecuStudioLoggerRejectDoctype =>
+      '檔案含有被拒絕的 DOCTYPE 宣告：格式錯誤，或宣告了元素與屬性清單以外的內容。單純的 DOCTYPE 行可以接受。';
+
+  @override
+  String get ecuStudioLoggerRejectEntity => '檔案宣告了 XML 實體，因此被拒絕。';
+
+  @override
+  String get ecuStudioLoggerRejectXmlSyntax => '檔案不是格式正確的 XML。';
+
+  @override
+  String get ecuStudioLoggerRejectStructureLimit =>
+      '檔案超過 XML 讀取器的限制（元素數量、巢狀深度、每個元素的屬性數、屬性長度或文字長度）。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateAttribute => '檔案中有元素重複了相同的屬性。';
+
+  @override
+  String get ecuStudioLoggerRejectWrongRoot =>
+      '根元素不是 <logger>，因此不是 RomRaider 格式的紀錄器定義檔。';
+
+  @override
+  String get ecuStudioLoggerRejectNoSsm => '檔案中沒有 id 為 SSM 的通訊協定。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateSsm => '檔案中有多個 id 為 SSM 的通訊協定。';
+
+  @override
+  String get ecuStudioLoggerRejectTooManyEntries => '檔案列出的項目超過上限。';
+
+  @override
+  String get ecuStudioLoggerRejectInvalidEntryId => '檔案中有項目缺少 id 或 id 過長。';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateEntryId => '檔案中有兩個項目使用相同的 id。';
+
+  @override
+  String get ecuStudioLoggerEcuHeading => '紀錄用的 ECU 連線';
+
+  @override
+  String ecuStudioLoggerEcuAddress(String request, String response) {
+    return '此設定檔假定的引擎 ECU 位址：請求 $request，回應 $response。此處無法變更。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuConnect => '連線至 ECU 以進行紀錄';
+
+  @override
+  String get ecuStudioLoggerEcuConnectHint =>
+      '透過已開啟的轉接器工作階段送出一次 SSM 初始化請求。紀錄器只讀取，不會對 ECU 寫入任何內容。';
+
+  @override
+  String get ecuStudioLoggerEcuConnecting => '正在等待 ECU 回應…';
+
+  @override
+  String get ecuStudioLoggerEcuNeedsDefinition => '請先匯入紀錄器定義檔。';
+
+  @override
+  String ecuStudioLoggerEcuNotConnected(String reason) {
+    return '未建立 ECU 連線。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerEcuId(String id) {
+    return 'ECU 回傳的 ID（十六進位）：$id';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuIdUnknown =>
+      'ECU ID：未知。ECU 有回應，但不支援此定義檔中的任何項目；此情況下不會回報 ID。';
+
+  @override
+  String ecuStudioLoggerEcuSupported(int supported, int total) {
+    return '此 ECU 支援定義檔 $total 個項目中的 $supported 個。';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuUnavailableHeading => '無法使用的項目（依原因）';
+
+  @override
+  String ecuStudioLoggerEcuUnavailableCount(int count) {
+    return '此原因的項目數：$count。點一下即可列出。';
+  }
+
+  @override
+  String get ecuStudioLoggerUnavailableSelectionError =>
+      '此項目的請求方式不符合定義檔（未知的 id、重複的 id 或不存在的轉換編號）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDerived => '衍生參數：由其他參數計算而得，此紀錄器不支援。';
+
+  @override
+  String get ecuStudioLoggerUnavailableDefinitionDefect =>
+      '此項目在定義檔中有缺陷（位址、長度、位元、能力位元設定或標籤）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoGate =>
+      '定義檔未替此項目指定能力位元，因此無法證明 ECU 支援它。';
+
+  @override
+  String get ecuStudioLoggerUnavailableGateUnknown =>
+      '定義檔指定的能力位元組不在 ECU 的回應範圍內，因此是否支援未知。';
+
+  @override
+  String get ecuStudioLoggerUnavailableBitClear => 'ECU 的回應中，此項目的能力位元未設定。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdNotListed => '定義檔未替此項目列出這個 ECU ID。';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous =>
+      '定義檔替此項目重複列出這個 ECU ID，或其位址被拒絕。';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoConversion => '此項目沒有轉換式，無法將位元組換算成數值。';
+
+  @override
+  String get ecuStudioLoggerUnavailableConversionUnsupported =>
+      '不支援此項目的轉換式（運算式、數字格式、儲存型別或位元組順序）。';
+
+  @override
+  String get ecuStudioLoggerUnavailableWidthMismatch => '轉換式的儲存型別與此項目的位元組數不符。';
+
+  @override
+  String get ecuStudioLoggerStartAlreadyActive => '已有另一項紀錄器作業正在執行。';
+
+  @override
+  String get ecuStudioLoggerStartCapabilityMissing =>
+      '已開啟的轉接器工作階段無法指定單一 ECU，而此紀錄器需要這項能力。';
+
+  @override
+  String get ecuStudioLoggerStartNoSelection => '尚未選取任何參數。';
+
+  @override
+  String get ecuStudioLoggerStartLinkBusy => '轉接器尚未釋放先前的請求。請稍候再試。';
+
+  @override
+  String get ecuStudioLoggerStartRetired => 'ECU 回應前，轉接器連線已變更。';
+
+  @override
+  String get ecuStudioLoggerStartStopped => 'ECU 回應前已停止。';
+
+  @override
+  String get ecuStudioLoggerStartInitNoAnswer => 'ECU 未回應初始化請求。';
+
+  @override
+  String get ecuStudioLoggerStartInitMalformed => '無法解讀 ECU 對初始化請求的回應。';
+
+  @override
+  String get ecuStudioLoggerStartInitNegative => 'ECU 拒絕了初始化請求。';
+
+  @override
+  String get ecuStudioLoggerStartLinkFailure => '轉接器在傳送請求時回報失敗。';
+
+  @override
+  String get ecuStudioLoggerStartNothingAvailable => '此 ECU 不支援任何已選取的參數。';
+
+  @override
+  String get ecuStudioLoggerStartExceedsCap => '有已選取的參數佔用的位址數超過單一請求的上限。';
+
+  @override
+  String get ecuStudioLoggerSelectionHeading => '要紀錄的參數';
+
+  @override
+  String ecuStudioLoggerSelectionCount(int count, int cap) {
+    return '已選取：$count，上限 $cap';
+  }
+
+  @override
+  String ecuStudioLoggerSelectionRequests(int count) {
+    return '此選取內容每個週期的讀取請求數：$count';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionChoose => '選擇參數';
+
+  @override
+  String get ecuStudioLoggerSelectionNeedsEcu => '請先連線至 ECU。只能選擇它支援的參數。';
+
+  @override
+  String get ecuStudioLoggerSelectionSearch => '依名稱或 id 搜尋';
+
+  @override
+  String get ecuStudioLoggerSelectionNoMatch => '沒有符合搜尋條件的支援參數。';
+
+  @override
+  String ecuStudioLoggerSelectionCapReached(int cap) {
+    return '已達 $cap 個參數的上限。請先移除一個再新增。';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionLocked => '紀錄期間無法變更選取內容。請先停止紀錄。';
+
+  @override
+  String get ecuStudioLoggerListClose => '關閉清單';
+
+  @override
+  String get ecuStudioLoggerRunHeading => '即時紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStart => '開始紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStop => '停止紀錄';
+
+  @override
+  String get ecuStudioLoggerRunStarting => '正在開始：等待 ECU 回應…';
+
+  @override
+  String ecuStudioLoggerRunNotStarted(String reason) {
+    return '未開始紀錄。$reason';
+  }
+
+  @override
+  String ecuStudioLoggerRunStopped(String reason) {
+    return '紀錄已停止。$reason';
+  }
+
+  @override
+  String get ecuStudioLoggerRunWaitingFirst => '正在等待第一筆取樣…';
+
+  @override
+  String get ecuStudioLoggerRunNoValue => '無數值';
+
+  @override
+  String ecuStudioLoggerRunAge(String seconds) {
+    return '上次成功讀取：$seconds 秒前';
+  }
+
+  @override
+  String get ecuStudioLoggerRunAgeNever => '本次紀錄尚未成功讀取';
+
+  @override
+  String get ecuStudioLoggerStopRequested => '由您手動停止。';
+
+  @override
+  String get ecuStudioLoggerStopAdapterClosed => '轉接器工作階段已關閉，或轉接器已中斷連線。';
+
+  @override
+  String get ecuStudioLoggerStopGenerationChanged =>
+      '轉接器連線已變更，後端的 ECU 可能不是同一個。';
+
+  @override
+  String get ecuStudioLoggerStopTooManyFailures => '連續失敗的讀取請求過多。';
+
+  @override
+  String get ecuStudioLoggerStopConsumerFailed => 'App 無法處理某筆取樣。';
+
+  @override
+  String get ecuStudioLoggerStopScreenLeft => '已離開此畫面。';
+
+  @override
+  String get ecuStudioLoggerStopBackgrounded => 'App 已進入背景。';
+
+  @override
+  String get ecuStudioLoggerStopEcuChanged =>
+      '回應的 ECU 與選擇參數時的不同。未讀取任何資料。請重新連線至 ECU。';
+
+  @override
+  String get ecuStudioLoggerStopGateRefused => '轉接器工作階段未開放此次紀錄所需位址的讀取。未讀取任何資料。';
+
+  @override
+  String get ecuStudioLoggerValueOk => '讀取成功';
+
+  @override
+  String get ecuStudioLoggerValueStale => '過期：本週期未讀取';
+
+  @override
+  String get ecuStudioLoggerValueMalformed => '回應無法使用';
+
+  @override
+  String get ecuStudioLoggerValueNoAnswer => 'ECU 無回應';
+
+  @override
+  String get ecuStudioLoggerValueNegative => '遭 ECU 拒絕';
+
+  @override
+  String get ecuStudioLoggerStatsHeading => '本次工作階段的實測值';
+
+  @override
+  String ecuStudioLoggerStatsRate(String value) {
+    return '每秒取樣數（實測）：$value';
+  }
+
+  @override
+  String ecuStudioLoggerStatsLatency(String p50, String p95) {
+    return '請求延遲（實測）：p50 $p50 毫秒，p95 $p95 毫秒';
+  }
+
+  @override
+  String ecuStudioLoggerStatsErrors(int count) {
+    return '讀取失敗次數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsSkipped(int count) {
+    return '略過的週期數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsElapsed(String time) {
+    return '經過時間：$time';
+  }
+
+  @override
+  String get ecuStudioLoggerUnknown => '未知';
+
+  @override
+  String get ecuStudioLoggerExportHeading => '匯出本次紀錄';
+
+  @override
+  String get ecuStudioLoggerExportNotPersisted =>
+      '取樣資料只保留在記憶體中。除非您匯出，否則不會儲存任何內容。';
+
+  @override
+  String ecuStudioLoggerExportBuffered(int count) {
+    return '記憶體中的取樣筆數：$count';
+  }
+
+  @override
+  String ecuStudioLoggerExportDropped(int count, int cap) {
+    return '已捨棄較舊的取樣：$count 筆。記憶體最多保留 $cap 筆，因此匯出檔不含這些資料。';
+  }
+
+  @override
+  String get ecuStudioLoggerExportIncludeEcuId => '在檔案中包含 ECU ID';
+
+  @override
+  String get ecuStudioLoggerExportButton => '匯出 CSV 檔案';
+
+  @override
+  String get ecuStudioLoggerExportWriting => '正在寫入檔案…';
+
+  @override
+  String ecuStudioLoggerExportDone(int count, String path) {
+    return '已匯出 $count 筆取樣至：$path';
+  }
+
+  @override
+  String get ecuStudioLoggerExportFailedNoSamples => '沒有可匯出的取樣。';
+
+  @override
+  String get ecuStudioLoggerExportFailedBusy => '另一項檔案作業正在進行中。請待其完成後再試。';
+
+  @override
+  String get ecuStudioLoggerExportFailedStorage => '無法寫入檔案。未匯出任何內容。';
+
+  @override
+  String get ecuStudioSimTitle => '燒錄流程模擬器';
+
+  @override
+  String get ecuStudioSimBanner => '模擬。不涉及任何轉接器或車輛。此處的任何操作都不會燒錄真實的 ECU。';
+
+  @override
+  String get ecuStudioSimNotAvailable =>
+      '本 App 不提供真實 ECU 的燒錄功能。在通過台架驗證與人工核准之前，此功能維持停用。';
+
+  @override
+  String get ecuStudioSimLoading => '正在載入模擬 ECU';
+
+  @override
+  String get ecuStudioSimLoadFailed => '無法載入合成參考設定檔，因此無法開始模擬。';
+
+  @override
+  String get ecuStudioSimSetupHeading => '模擬設定';
+
+  @override
+  String get ecuStudioSimInputsHeading => '模擬事前檢查輸入 (開啟即讓該項失敗)';
+
+  @override
+  String get ecuStudioSimFaultHeading => '下一次模擬燒錄要注入的故障';
+
+  @override
+  String get ecuStudioSimRunHeading => '模擬執行';
+
+  @override
+  String get ecuStudioSimChecksHeading => '模擬事前檢查項目';
+
+  @override
+  String get ecuStudioSimStepsHeading => '模擬步驟';
+
+  @override
+  String get ecuStudioSimResultHeading => '模擬結果';
+
+  @override
+  String get ecuStudioSimJournalHeading => '模擬紀錄 (唯讀)';
+
+  @override
+  String get ecuStudioSimOracleHeading => '模擬 ECU：模型中實際發生的事';
+
+  @override
+  String get ecuStudioSimProfile => '設定檔：合成參考 ECU (模擬，非真實車輛)';
+
+  @override
+  String ecuStudioSimImage(String hash) {
+    return '要寫入的模擬映像，SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupNone => '尚無模擬備份。請先執行模擬備份讀取。';
+
+  @override
+  String ecuStudioSimBackupVerified(String hash) {
+    return '模擬備份：由模擬讀取兩次，兩次結果一致。SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupUnverified => '模擬備份只完整讀取一次；第二次讀取未能確認。';
+
+  @override
+  String get ecuStudioSimBackupPartial => '模擬備份不完整：部分位元組從未讀取。';
+
+  @override
+  String get ecuStudioSimInputSupplyStale => '供電讀值過舊';
+
+  @override
+  String get ecuStudioSimInputSupplyOutOfRange => '供電超出模擬範圍';
+
+  @override
+  String get ecuStudioSimInputStorageLow => '手機儲存空間不足';
+
+  @override
+  String get ecuStudioSimInputVehicleMoving => '回報車輛移動中';
+
+  @override
+  String get ecuStudioSimInputLinkNotOwned => '未獨占連線';
+
+  @override
+  String get ecuStudioSimInputAdapterNotAllowed => '轉接器不在允許清單中';
+
+  @override
+  String get ecuStudioSimInputBackupMissing => '未提供備份';
+
+  @override
+  String get ecuStudioSimInputChecksumMismatch => '映像檢查碼錯誤';
+
+  @override
+  String get ecuStudioSimInputImageNotReviewed => '映像與審閱過的不同';
+
+  @override
+  String get ecuStudioSimFaultKindLabel => '要注入的故障 (模擬)';
+
+  @override
+  String get ecuStudioSimFaultStepLabel => '發生於步驟 (模擬)';
+
+  @override
+  String get ecuStudioSimFaultNone => '不注入故障';
+
+  @override
+  String get ecuStudioSimFaultLinkLossBeforeBytes => '送出任何位元組前連線中斷';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes => '送出部分請求後連線中斷';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterAcceptance => 'ECU 接受後，回覆前連線中斷';
+
+  @override
+  String get ecuStudioSimFaultNegativeResponse => '否定回應';
+
+  @override
+  String get ecuStudioSimFaultMissingResponse => '無回應 (請求遺失)';
+
+  @override
+  String get ecuStudioSimFaultTimeout => '逾時 (ECU 已執行，回覆太晚)';
+
+  @override
+  String get ecuStudioSimFaultWatchdogExpiry => '看門狗逾時 (ECU 離開燒錄模式)';
+
+  @override
+  String get ecuStudioSimFaultBusError => '匯流排錯誤';
+
+  @override
+  String get ecuStudioSimFaultIdentityChanged => '改由另一顆 ECU 回應';
+
+  @override
+  String get ecuStudioSimFaultCompetingRequest => '競爭請求使我方請求無法送出';
+
+  @override
+  String get ecuStudioSimFaultSupplyDrop => '供電下降';
+
+  @override
+  String get ecuStudioSimFaultCorruptedImageBlock => '寫入區塊在傳輸中損壞';
+
+  @override
+  String get ecuStudioSimFaultVerificationMismatch => '驗證不符';
+
+  @override
+  String get ecuStudioSimFaultCorruptedReadBlock => '讀取區塊在傳輸中損壞';
+
+  @override
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect => '已確認但未生效';
+
+  @override
+  String get ecuStudioSimFaultJournalStorageFailure => '紀錄儲存失敗';
+
+  @override
+  String get ecuStudioSimFaultProcessDeath => 'App 程序被終止';
+
+  @override
+  String get ecuStudioSimFaultDuplicateTaps => '重複點按同意與開始';
+
+  @override
+  String get ecuStudioSimStepIdentify => '識別 ECU (模擬)';
+
+  @override
+  String get ecuStudioSimStepMeasureSupply => '量測供電 (模擬)';
+
+  @override
+  String get ecuStudioSimStepEnterProgramming => '進入燒錄模式 (模擬)';
+
+  @override
+  String get ecuStudioSimStepRead => '讀取記憶體 (模擬)';
+
+  @override
+  String get ecuStudioSimStepErase => '清除 (模擬)';
+
+  @override
+  String get ecuStudioSimStepWrite => '寫入 (模擬)';
+
+  @override
+  String get ecuStudioSimStepVerify => '驗證 (模擬)';
+
+  @override
+  String get ecuStudioSimStepLeaveProgramming => '離開燒錄模式 (模擬)';
+
+  @override
+  String get ecuStudioSimStepObserve => '觀察 ECU (模擬)';
+
+  @override
+  String ecuStudioSimStepRequests(int count) {
+    return '模擬 ECU 收到的請求：$count';
+  }
+
+  @override
+  String get ecuStudioSimStateUnsupported => '不支援 (模擬)';
+
+  @override
+  String get ecuStudioSimStatePreflight => '事前檢查 (模擬)';
+
+  @override
+  String get ecuStudioSimStateAwaitingAuthorization => '等待同意 (模擬)';
+
+  @override
+  String get ecuStudioSimStatePrepared => '準備開始 (模擬)';
+
+  @override
+  String get ecuStudioSimStateBackingUp => '讀取 ECU 中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateBackupVerified => '備份已核對 (模擬)';
+
+  @override
+  String get ecuStudioSimStateErasing => '清除中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateWriting => '寫入中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateVerifying => '驗證中 (模擬)';
+
+  @override
+  String get ecuStudioSimStateRefused => '已停止，未執行任何破壞性步驟 (模擬)';
+
+  @override
+  String get ecuStudioSimStateInterrupted => '已中斷，需要觀察 (模擬)';
+
+  @override
+  String get ecuStudioSimStateOutcomeUnknown => '結果未知 (模擬)';
+
+  @override
+  String get ecuStudioSimStateRecoveryRequired => '需要復原 (模擬)';
+
+  @override
+  String get ecuStudioSimStateVerified => '已在實體裝置上驗證 (模擬中不會出現)';
+
+  @override
+  String get ecuStudioSimStateCompletedSimulated => '模擬完成';
+
+  @override
+  String get ecuStudioSimNoSession => '尚無模擬工作階段';
+
+  @override
+  String get ecuStudioSimCertaintyNotSent => '未送出 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyAcknowledged => '已送出並獲確認 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyNoAnswer => '已送出，無回應 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyPartial => '部分送出或未知 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyRefused => 'ECU 拒絕 (模擬)';
+
+  @override
+  String get ecuStudioSimCertaintyNone => '尚未送出此類請求 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckPassed => '通過 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckBlocked => '受阻 (模擬)';
+
+  @override
+  String get ecuStudioSimCheckNotConfirmed => '未確認 (模擬)';
+
+  @override
+  String get ecuStudioSimChecksNote =>
+      '只有整個模擬事前檢查都通過時，項目才會顯示為通過。一旦有項目受阻，部分項目就不會再評估。';
+
+  @override
+  String get ecuStudioSimBlockerEligibility => '設定檔允許此操作';
+
+  @override
+  String get ecuStudioSimBlockerIdentityConnection => '身分是在本次連線讀取';
+
+  @override
+  String get ecuStudioSimBlockerOperation => '操作符合此工作';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsAbsent => '已宣告燒錄需求';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsBinding => '需求屬於此設定檔的確切版本';
+
+  @override
+  String get ecuStudioSimBlockerReadableRegions => '已在記憶體範圍內宣告可讀區域';
+
+  @override
+  String get ecuStudioSimBlockerProgrammableRegions => '可燒錄區域獲允許且互不重疊';
+
+  @override
+  String get ecuStudioSimBlockerRecovery => '此設定檔已示範過復原';
+
+  @override
+  String get ecuStudioSimBlockerImageHash => '映像即為已審閱的映像';
+
+  @override
+  String get ecuStudioSimBlockerImageLength => '映像長度符合設定檔';
+
+  @override
+  String get ecuStudioSimBlockerChecksumLayout => '已宣告檢查碼表';
+
+  @override
+  String get ecuStudioSimBlockerChecksum => '映像檢查碼正確';
+
+  @override
+  String get ecuStudioSimBlockerEditOutside => '修改僅在允許的區域內';
+
+  @override
+  String get ecuStudioSimBlockerBackupAbsent => '已有備份';
+
+  @override
+  String get ecuStudioSimBlockerBackupInvalid => '備份完整且屬於此設定檔';
+
+  @override
+  String get ecuStudioSimBlockerBackupNotVerified => '備份經兩次讀取且結果一致';
+
+  @override
+  String get ecuStudioSimBlockerSupplyRange => '已宣告供電範圍';
+
+  @override
+  String get ecuStudioSimBlockerSupplyMeasured => '已量測供電';
+
+  @override
+  String get ecuStudioSimBlockerSupplyFresh => '供電讀值夠新';
+
+  @override
+  String get ecuStudioSimBlockerSupplyInRange => '供電在宣告範圍內';
+
+  @override
+  String get ecuStudioSimBlockerStorage => '可用儲存空間足夠';
+
+  @override
+  String get ecuStudioSimBlockerStationary => '已量測車輛靜止';
+
+  @override
+  String get ecuStudioSimBlockerLinkOwnership => '已獨占連線';
+
+  @override
+  String get ecuStudioSimBlockerCompetingSession => '沒有其他工作階段進行中';
+
+  @override
+  String get ecuStudioSimBlockerCompetingActivity => '連線上沒有其他診斷活動';
+
+  @override
+  String get ecuStudioSimBlockerAdapter => '轉接器在允許清單中';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityObserved => 'ECU 已回報身分';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityMatch => 'ECU 與備份來源相同';
+
+  @override
+  String get ecuStudioSimBlockerPriorSession => '沒有尚未觀察的先前工作階段';
+
+  @override
+  String get ecuStudioSimBlockerJournal => '紀錄可寫入';
+
+  @override
+  String get ecuStudioSimInterruptionNotSent => '中斷類型：請求確定未送出 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionAccepted => '中斷類型：請求可能已被接受 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionInProgress => '中斷類型：燒錄進行中 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionUnknown => '中斷類型：結果未知 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionNotVerified => '中斷類型：已完成但未驗證 (模擬)';
+
+  @override
+  String get ecuStudioSimInterruptionNonresponsive => '中斷類型：已驗證但無回應 (模擬)';
+
+  @override
+  String ecuStudioSimGuidanceRecipe(String recipes) {
+    return '復原 (模擬)：設定檔宣告了針對此類中斷示範過的程序：$recipes';
+  }
+
+  @override
+  String get ecuStudioSimGuidanceExternal =>
+      '復原 (模擬)：此類中斷沒有示範過的復原方式。請洽合格技師或製造商。';
+
+  @override
+  String get ecuStudioSimCancelStopped => '已取消：模擬工作階段已安全停止。';
+
+  @override
+  String get ecuStudioSimCancelRequested => '已要求取消：模擬執行會在下一個安全點停止。';
+
+  @override
+  String get ecuStudioSimCancelRefusedDestructive => '破壞性階段無法取消 (模擬)。未做任何變更。';
+
+  @override
+  String get ecuStudioSimCancelNothing => '沒有可取消的項目 (模擬)。';
+
+  @override
+  String get ecuStudioSimReentryNothing => '從紀錄重新啟動 (模擬)：沒有需要復原的項目。';
+
+  @override
+  String get ecuStudioSimReentryRebuilt => '從紀錄重新啟動 (模擬)：先前的工作階段已重建，僅供觀察，無法繼續。';
+
+  @override
+  String get ecuStudioSimReentryBusy => '從紀錄重新啟動 (模擬)：另一個工作階段占用中。';
+
+  @override
+  String get ecuStudioSimReentryOtherBackend => '從紀錄重新啟動 (模擬)：紀錄是由另一種後端寫入。';
+
+  @override
+  String get ecuStudioSimPreflightBackup => '事前檢查：模擬備份讀取';
+
+  @override
+  String get ecuStudioSimPreflightProgram => '事前檢查：模擬燒錄';
+
+  @override
+  String get ecuStudioSimConsent => '同意 (模擬)';
+
+  @override
+  String get ecuStudioSimDecline => '不同意';
+
+  @override
+  String get ecuStudioSimStart => '開始模擬執行';
+
+  @override
+  String get ecuStudioSimCancel => '取消模擬執行';
+
+  @override
+  String get ecuStudioSimObserve => '觀察模擬 ECU';
+
+  @override
+  String get ecuStudioSimRestart => '模擬程序終止並重新啟動';
+
+  @override
+  String get ecuStudioSimReset => '重設模擬';
+
+  @override
+  String get ecuStudioSimConsentTitle => '同意此模擬工作階段';
+
+  @override
+  String get ecuStudioSimConsentBackup =>
+      '模擬會讓模擬 ECU 進入燒錄模式，並讀取全部記憶體兩次。不會清除或寫入任何內容。不涉及任何轉接器或車輛。';
+
+  @override
+  String ecuStudioSimConsentProgram(String regions, String hash) {
+    return '模擬會先讀取模擬 ECU 並與模擬備份核對，再清除並寫入下列模擬區域：$regions，寫入模擬映像 (SHA-256 $hash)，然後驗證。不涉及任何轉接器或車輛。';
+  }
+
+  @override
+  String get ecuStudioSimRunning => '模擬執行中';
+
+  @override
+  String get ecuStudioSimProcessStopped =>
+      '模擬的 App 程序已終止。工作階段物件已不存在。只能從紀錄重新啟動，且重新啟動後只會觀察。';
+
+  @override
+  String get ecuStudioSimSecondTapRejected => '第二次同意與第二次開始在第一次進行中送達，已被拒絕 (模擬)。';
+
+  @override
+  String get ecuStudioSimJournalEmpty => '尚無模擬紀錄。';
+
+  @override
+  String get ecuStudioSimJournalDamaged => '損壞的一行 (無法讀取)';
+
+  @override
+  String ecuStudioSimJournalLine(String state, String time, String session) {
+    return '$state，時間 $time，工作階段 $session';
+  }
+
+  @override
+  String get ecuStudioSimJournalSimulatedFlag => '標示為模擬';
+
+  @override
+  String ecuStudioSimOracleErases(int count) {
+    return '模型實際執行的清除：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWrites(int count) {
+    return '模型實際執行的寫入：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBytesWritten(int count) {
+    return '模型寫入的位元組：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleRefusals(int count) {
+    return '模型拒絕的請求：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleWatchdog(int count) {
+    return '模型中的看門狗重置：$count';
+  }
+
+  @override
+  String ecuStudioSimOracleBelief(int count) {
+    return '工作階段認為自己送出的：$count 個變更類請求';
+  }
+
+  @override
+  String ecuStudioSimOracleReceived(int count) {
+    return '模擬 ECU 實際收到的：$count 個變更類請求';
+  }
+
+  @override
+  String get ecuStudioSimOracleInProgramming => '模型處於燒錄模式';
+
+  @override
+  String get ecuStudioSimOracleNotInProgramming => '模型未處於燒錄模式';
+
+  @override
+  String get ecuStudioSimOracleMemoryImage => '模型記憶體目前存放的是模擬映像';
+
+  @override
+  String get ecuStudioSimOracleMemoryOriginal => '模型記憶體仍是原本的內容';
+
+  @override
+  String get ecuStudioSimOracleMemoryNeither => '模型記憶體既不是原本內容也不是模擬映像';
+
+  @override
+  String ecuStudioSimOracleMemoryHash(String hash) {
+    return '模型記憶體目前的 SHA-256：$hash';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMatch =>
+      '檔案長度與設定檔的 ROM 大小相同，且資訊清單記載的正是此設定檔（ID、版本與雜湊值皆相同）。這只是文件中的記載，無法證明檔案來自哪一顆 ECU。';
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMismatch =>
+      '資訊清單記載的設定檔（ID、版本或雜湊值）與所選的不同，因此表格僅供檢視。';
+
+  @override
+  String get ecuStudioRomWhyProfileReference =>
+      '資訊清單記載的 ECU 設定檔（ID、版本或雜湊值）與所選的不同。';
+
+  @override
+  String get ecuStudioRomWhyOfflineEditDenied => '所選設定檔的規則不允許離線編輯。';
+
+  @override
+  String get ecuStudioRomEditRejectSharedBytes => '未寫入任何內容：這些位元組也屬於不可編輯的表格或軸。';
+
+  @override
+  String get ecuStudioRomChecksumLayoutUnconfirmed =>
+      '無法依此檔案、定義與設定檔確認檢查碼表。檢查碼不會被更新，也無法匯出任何內容。';
+
+  @override
+  String get ecuStudioRomChecksumDestinationConflict =>
+      '檢查碼值會被寫入不得變更的位元組，例如受保護、未讀取或填充的位元組、內部 ID 或其他表格。無法匯出任何內容。';
+
+  @override
+  String get ecuStudioRomBlockerReferenceMissing => '資訊清單沒有記載此檔案適用的 ECU 設定檔。';
+
+  @override
+  String get ecuStudioRomBlockerSyntheticProfile =>
+      '所選設定檔是測試用的合成設定檔，並未描述任何真實的 ECU。';
+
+  @override
+  String get ecuStudioRomBlockerAncestry =>
+      '此檔案是編輯後的匯出檔，本 App 無法將它追溯到附有相符資訊清單的原始檔案。只有在這次使用期間接續編輯的匯出檔才能追溯，且其原始檔案須與其資訊清單一起開啟。';
+
+  @override
+  String get ecuStudioRomBlockerNotReadHere =>
+      '本 App 不會從 ECU 讀取 ROM 檔案，因此沒有任何檔案經本 App 驗證為從 ECU 讀出的內容。資訊清單的記載不能代替這一點。';
+
+  @override
+  String get ecuStudioRomRefusedLayoutUnconfirmed =>
+      '未匯出任何內容：定義與設定檔無法確認檢查碼表的位置、項目數量或計算方式。';
+
+  @override
+  String get ecuStudioRomRefusedDestination => '未匯出任何內容：檢查碼值會被寫入不得變更的位元組。';
+
+  @override
+  String get ecuStudioRomRefusedIdentification =>
+      '未匯出任何內容：編輯後的檔案將不再符合其定義的內部 ID。';
+
+  @override
+  String get ecuStudioRomContinueExport => '接續編輯已儲存的匯出檔';
+
+  @override
+  String get ecuStudioRomContinuedExport =>
+      '接續自這次使用期間儲存的匯出檔。該次編輯的紀錄只會在此畫面開啟期間保留。';
+
+  @override
+  String get ecuStudioRomOriginRecordedReadback =>
+      '資訊清單記載此檔案是從 ECU 讀回的。本 App 無法確認這一點，因此將此檔案視為匯入的檔案。';
 }

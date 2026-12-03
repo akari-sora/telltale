@@ -7532,6 +7532,4732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The adapter stopped answering. Reconnecting automatically…'**
   String get connectActivityReconnectingAutomatically;
+
+  /// ROM workspace and its review page: heading of the panel that lists the files this workspace exported into the app's private storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported files in this app'**
+  String get ecuStudioRomExportFilesHeading;
+
+  /// ROM workspace, exported files panel: says where exports stay, what 'Save a copy' hands over, and that a copy saved to a cloud folder leaves the phone. The quoted button label must match ecuStudioExportFileSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported files stay in this app\'s private storage until you delete them. Save a copy hands one file to the place you choose in the system dialog. An edited ROM image is your private data: a copy saved to a cloud folder leaves this phone.'**
+  String get ecuStudioRomExportFilesNotice;
+
+  /// Logger screen: heading of the panel that lists the CSV logs exported into the app's private storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported logs in this app'**
+  String get ecuStudioLoggerExportFilesHeading;
+
+  /// Logger screen, exported logs panel: says where logs stay, what 'Save a copy' hands over (the logged values, and the ECU ID only if the user included it), and that a copy saved to a cloud folder leaves the phone. The quoted button label must match ecuStudioExportFileSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported logs stay in this app\'s private storage until you delete them. Save a copy hands one CSV file to the place you choose in the system dialog: its logged values, and the ECU ID if you included it. A copy saved to a cloud folder leaves this phone.'**
+  String get ecuStudioLoggerExportFilesNotice;
+
+  /// Exported files panel (ROM workspace and logger): shown while the folder is being listed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the list of exported files.'**
+  String get ecuStudioExportFilesLoading;
+
+  /// Exported files panel: the folder could not be listed. This does not mean there are no files.
+  ///
+  /// In en, this message translates to:
+  /// **'The list of exported files could not be read.'**
+  String get ecuStudioExportFilesListFailed;
+
+  /// Exported files panel: the folder holds no exported file.
+  ///
+  /// In en, this message translates to:
+  /// **'No exported files are stored in this app.'**
+  String get ecuStudioExportFilesEmpty;
+
+  /// Exported files panel: the list is cut to the newest files; shown is how many are listed, total how many the folder holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the newest {shown} of {total} files.'**
+  String ecuStudioExportFilesMore(int shown, int total);
+
+  /// Exported files panel: size of one listed file in bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Size in bytes: {count}'**
+  String ecuStudioExportFileSize(int count);
+
+  /// Exported files panel: button that opens the system 'save as' dialog for one file. Quoted in the panel notices.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get ecuStudioExportFileSaveCopy;
+
+  /// Exported files panel: what a screen reader says for the 'Save a copy' button of one file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of {name}'**
+  String ecuStudioExportFileSaveCopyOf(String name);
+
+  /// Exported files panel: button that deletes one file from the app's storage, after asking.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get ecuStudioExportFileDelete;
+
+  /// Exported files panel: what a screen reader says for the 'Delete' button of one file.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} from this app'**
+  String ecuStudioExportFileDeleteOf(String name);
+
+  /// Title of the dialog that asks before an exported file is deleted from the app's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this app?'**
+  String get ecuStudioExportDeleteTitle;
+
+  /// Body of the delete dialog for one exported file: what is removed, that copies saved elsewhere stay, and that it cannot be undone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed from this app\'s storage. Copies you saved elsewhere are not affected. This cannot be undone.'**
+  String ecuStudioExportDeleteBody(String name);
+
+  /// Delete dialog for an exported file: keeps the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ecuStudioExportDeleteCancel;
+
+  /// Delete dialog for an exported file: deletes it from the app's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get ecuStudioExportDeleteConfirm;
+
+  /// Exported files panel: the system dialog wrote a copy where the user chose.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of {name} was saved where you chose.'**
+  String ecuStudioExportCopySaved(String name);
+
+  /// Exported files panel: the system dialog was closed without choosing a place; nothing was handed over.
+  ///
+  /// In en, this message translates to:
+  /// **'No copy of {name} was saved: the dialog was closed without choosing a place.'**
+  String ecuStudioExportCopyCancelled(String name);
+
+  /// Exported files panel: the dialog could not be shown or the copy could not be written; the dialog may already have created an empty or partial file.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of {name} could not be saved. If the dialog created a file, it may be empty or incomplete.'**
+  String ecuStudioExportCopyFailed(String name);
+
+  /// Exported files panel: the file could not be read (or is too large to hand over), so the dialog was not opened.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} could not be read, so nothing was handed over.'**
+  String ecuStudioExportUnreadable(String name);
+
+  /// Exported files panel: the file was deleted from the app's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was deleted from this app.'**
+  String ecuStudioExportDeleted(String name);
+
+  /// Exported files panel: the file could not be deleted and is still in the app's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} could not be deleted. It is still in this app\'s storage.'**
+  String ecuStudioExportDeleteFailed(String name);
+
+  /// Exported files panel: nothing was copied or deleted because another recording, export or share holds the app's files.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was done: another recording, export or share is in progress. Try again when it has finished.'**
+  String get ecuStudioExportBusy;
+
+  /// Exported files panel: the file the user acted on is no longer in the app's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer in this app\'s storage.'**
+  String ecuStudioExportMissing(String name);
+
+  /// Persistent adapter and identity provenance label when the Android rig uses its network simulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated adapter (rig build)'**
+  String get ecuStudioRigAdapter;
+
+  /// Selectable network simulator in the rig adapter list.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated OpenPort (network)'**
+  String get ecuStudioRigCandidate;
+
+  /// Explains the adapter's phone requirement and names the tools available offline.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter link requires an Android phone with USB host support. You can use the ROM workspace and the simulator offline.'**
+  String get ecuStudioOfflineToolsNotice;
+
+  /// Hub and logger refusal when no identity was read on this connection generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the ECU identity for this connection in the hub.'**
+  String get ecuStudioReadCurrentIdentity;
+
+  /// Explicit action that restores the original synthetic model on the same unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply simulated recipe'**
+  String get ecuStudioSimApplyRecipe;
+
+  /// The journal panel shows this only after the restored model is durably installed.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated recipe restored the model’s original contents and normal mode.'**
+  String get ecuStudioSimRecipeApplied;
+
+  /// Shown when the interrupted synthetic model cannot be reconstructed from its saved state.
+  ///
+  /// In en, this message translates to:
+  /// **'The interrupted model’s saved state is unavailable. Its outcome is still unknown.'**
+  String get ecuStudioSimModelUnavailable;
+
+  /// The operator can see that a recipe request failed before recovery was established.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated recipe could not finish. Recovery is still required.'**
+  String get ecuStudioSimRecipeFailed;
+
+  /// Explains the filename marker displayed on individual exported rig logs.
+  ///
+  /// In en, this message translates to:
+  /// **'Files named ssm-log-simulated-rig-network-… contain data from the network simulator in the rig build.'**
+  String get ecuStudioLoggerRigFiles;
+
+  /// Name of the in-memory backup operation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated backup'**
+  String get ecuStudioSimOperationBackup;
+
+  /// Name of the in-memory programming operation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated programming'**
+  String get ecuStudioSimOperationProgram;
+
+  /// Preflight check that the reviewed requirements digest matches.
+  ///
+  /// In en, this message translates to:
+  /// **'The requirements match a reviewed digest'**
+  String get ecuStudioSimRequirementsTrusted;
+
+  /// Preflight check that connection and app lifecycle remained stable.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection and app stayed active during preflight'**
+  String get ecuStudioSimStableContext;
+
+  /// Operator action to observe the reference unit and establish a new simulated journal after loss.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover lost simulation journal'**
+  String get ecuStudioSimRecoverJournal;
+
+  /// Shown after a durable recovery observation for the reference unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated recovery recorded'**
+  String get ecuStudioSimRecoveryResolved;
+
+  /// Identity panel: the identity read stopped because the link held a request back without sending it (an answer to an earlier request may still arrive). Temporary; not a connection problem.
+  ///
+  /// In en, this message translates to:
+  /// **'The identity read was temporarily refused because an answer to an earlier request may still arrive. Try again in a moment.'**
+  String get ecuStudioHubTemporarilyRefused;
+
+  /// ECU Studio logger screen: reason a logging run ended: during the run, the ECU answered a check (ECU init after an unanswered read) with another ECU id or with different supported parameters; nothing more was read.
+  ///
+  /// In en, this message translates to:
+  /// **'While logging, the ECU answered a check with a different ECU ID or different supported parameters. Logging stopped and nothing more was read. Connect to the ECU again.'**
+  String get ecuStudioLoggerStopEcuChangedDuringRun;
+
+  /// Identity panel: the read ended without a usable 09 00 support bitmap, so nobody said which identity fields exist; the identity is incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The vehicle did not report which identity fields it supports, so this identity is incomplete.'**
+  String get ecuStudioHubSupportUnknown;
+
+  /// Identity panel, one field of one responder: this field was never requested (no support bitmap said it exists).
+  ///
+  /// In en, this message translates to:
+  /// **'Not requested'**
+  String get ecuStudioHubFieldNotRequested;
+
+  /// Identity panel, one field of one responder: the identity read was interrupted before this field was requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read: the read stopped before this field'**
+  String get ecuStudioHubFieldNotRead;
+
+  /// Identity panel: during the read, a reply arrived that could not be matched to its request (held back as a possible late reply, cut short, or not an answer); the identity is incomplete and no VIN is confirmed. A new read within about five seconds meets the same hold.
+  ///
+  /// In en, this message translates to:
+  /// **'Some replies during the identity read could not be matched to the request that drew them, so this identity is incomplete and no VIN is confirmed. Wait a few seconds before reading again.'**
+  String get ecuStudioHubUncertainReply;
+
+  /// Shown when one or more simulated preflight checks block the run.
+  ///
+  /// In en, this message translates to:
+  /// **'A simulated preflight check blocked the run.'**
+  String get ecuStudioSimStopReasonPreflightBlocked;
+
+  /// Shown when the operator declines consent in the simulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent was declined for this simulated run.'**
+  String get ecuStudioSimStopReasonConsentDenied;
+
+  /// Shown for a cancelled simulated run, including cancellation after a setup change.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated run was cancelled.'**
+  String get ecuStudioSimStopReasonCancelledByOperator;
+
+  /// The existing grant cannot authorize this simulated run. Expiry is one possible cause.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent for this simulated run is no longer valid.'**
+  String get ecuStudioSimStopReasonAuthorizationInvalid;
+
+  /// The simulated connection changed since preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated connection changed after preflight.'**
+  String get ecuStudioSimStopReasonConnectionGenerationChanged;
+
+  /// The app lifecycle changed since simulated preflight. The specific lifecycle event is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The app changed state after simulated preflight.'**
+  String get ecuStudioSimStopReasonLifecycleEpochChanged;
+
+  /// The session lacks exclusive use of the simulated link.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator lost exclusive use of the link.'**
+  String get ecuStudioSimStopReasonLinkOwnershipLost;
+
+  /// The timestamp of the simulated supply reading is outside the permitted freshness window.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated voltage reading is no longer current.'**
+  String get ecuStudioSimStopReasonSupplyStale;
+
+  /// The simulated supply measurement was outside the configured range.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated voltage reading was outside the allowed range.'**
+  String get ecuStudioSimStopReasonSupplyOutOfRange;
+
+  /// The simulator has no usable supply measurement and cannot infer a voltage.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator has no usable voltage measurement.'**
+  String get ecuStudioSimStopReasonSupplyNotMeasured;
+
+  /// A current observation of standstill is unavailable. The actual movement of the simulated vehicle is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator cannot confirm the model is currently stationary.'**
+  String get ecuStudioSimStopReasonStationaryObservationStale;
+
+  /// The simulated ECU identifier or calibration no longer matches the preflight observation.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated ECU identity no longer matches preflight.'**
+  String get ecuStudioSimStopReasonIdentityChanged;
+
+  /// There is no usable identity observation for the model.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not read the model’s identity.'**
+  String get ecuStudioSimStopReasonIdentityNotObserved;
+
+  /// The simulated read returned no usable data for a requested block.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not read the requested memory block.'**
+  String get ecuStudioSimStopReasonReadFailed;
+
+  /// The comparison between the simulated memory read and the existing backup did not match.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated memory read did not match the backup.'**
+  String get ecuStudioSimStopReasonBackupMismatch;
+
+  /// The second simulated backup read did not establish that it was identical to the first.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not confirm that both backup reads matched.'**
+  String get ecuStudioSimStopReasonBackupNotRepeatable;
+
+  /// The simulated backup check lacked a complete usable read of the required data.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not obtain a complete read for the backup check.'**
+  String get ecuStudioSimStopReasonBackupIncomplete;
+
+  /// Only the last simulated request is known to have remained unsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator did not send the last request.'**
+  String get ecuStudioSimStopReasonDispatchNotSent;
+
+  /// The effect of the last simulated request is unknown. Preserve this uncertainty.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator cannot tell whether the last request took effect.'**
+  String get ecuStudioSimStopReasonDispatchUncertain;
+
+  /// The model returned a refusal for the last request. That alone does not establish what happened to memory.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated ECU refused the last request.'**
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu;
+
+  /// The verification comparison returned a mismatch for a region of the simulated image.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification reported a mismatch with the simulated image.'**
+  String get ecuStudioSimStopReasonVerifyMismatch;
+
+  /// The verification result is unavailable and the simulator cannot infer whether the data matches.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator received no usable verification result.'**
+  String get ecuStudioSimStopReasonVerifyNotObserved;
+
+  /// The simulator could not confirm the model state after the last step. Completion is unverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not confirm the model’s final state.'**
+  String get ecuStudioSimStopReasonPostObservationFailed;
+
+  /// The final check did not establish all expected conditions for the simulated unit. Do not imply a specific identity or calibration change.
+  ///
+  /// In en, this message translates to:
+  /// **'The final check could not confirm the expected simulated ECU, mode and calibration.'**
+  String get ecuStudioSimStopReasonPostIdentityMismatch;
+
+  /// The simulator failed to persist a session record. The fate of any earlier simulated request is a separate fact.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator could not save the session record.'**
+  String get ecuStudioSimStopReasonJournalFailure;
+
+  /// After checking the journal on restart the simulator opens a session for observation only, even if the earlier outcome is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'After restart, the simulated session is open for observation only.'**
+  String get ecuStudioSimStopReasonRestoredFromJournal;
+
+  /// A recovery observation was attempted after the simulated interruption. The result is reported separately.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator attempted to observe the model after the interruption.'**
+  String get ecuStudioSimStopReasonObservedAfterInterruption;
+
+  /// Appends an available retry action to the localized simulator stop reason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} Run preflight again.'**
+  String ecuStudioSimStopNextPreflight(String reason);
+
+  /// Appends the read-only observation action when available, before the first recovery observation.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} Observe the simulated ECU to check its current state.'**
+  String ecuStudioSimStopNextObserve(String reason);
+
+  /// Appends directions to the simulated result and journal when recovery needs review or the usual actions are unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} Review the simulated result and journal for recovery details.'**
+  String ecuStudioSimStopNextReview(String reason);
+
+  /// A current observation of standstill is unavailable. The actual movement of the simulated vehicle is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulator cannot confirm the simulated vehicle is currently stationary.'**
+  String get ecuStudioSimVehicleStationarityUnconfirmed;
+
+  /// Simulator-only action and confirmation button for an unresolved rehearsal with no applicable recovery recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive simulated history and start over'**
+  String get ecuStudioSimArchiveHistory;
+
+  /// Explains the effect of confirming an archive, the unresolved outcome, local retention and the fresh simulator journal.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this simulated session unresolved? The simulator will keep its history and any saved checkpoint in a dated archive on this device, then start a new journal.'**
+  String get ecuStudioSimArchiveConfirmation;
+
+  /// Status after a simulated archive could not be confirmed or finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the archive. Restart the simulator from its journal to check the saved history.'**
+  String get ecuStudioSimArchiveFailed;
+
+  /// ROM workspace, file summary: snackbar after the copy-hash button when the system refused to put the hash on the clipboard. Replaces 'Hash copied.' in that case.
+  ///
+  /// In en, this message translates to:
+  /// **'The hash could not be copied.'**
+  String get ecuStudioRomHashCopyFailed;
+
+  /// Exported files panel (ROM workspace and logger): outcome after 'Save a copy' when the place chosen in the system dialog gave the app no way to write the file. The operator did not cancel; the place refused. {name} is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'No copy of {name} was saved: the place you chose did not accept the file.'**
+  String ecuStudioExportCopyRefused(String name);
+
+  /// Exported files panel (Android): outcome after 'Save a copy' when the document the operator chose in the system dialog already holds data (an existing file they chose to replace). Nothing was written into it or removed. {name} is the export's file name.
+  ///
+  /// In en, this message translates to:
+  /// **'No copy of {name} was saved: the document you chose already holds data, and this app never writes over a document. Save again and choose a new name.'**
+  String ecuStudioExportCopyExists(String name);
+
+  /// Exported files panel on a computer where this build cannot write outside the app (macOS): says why there is no 'Save a copy' button and that the files stay in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a copy outside the app is not available in this build on this computer. The files stay in the app\'s storage until you delete them.'**
+  String get ecuStudioExportSaveCopyUnavailable;
+
+  /// ROM workspace: a file pick (ROM, manifest, definitions or compare file) where the system could not hand over every chosen file; nothing of the pick was used.
+  ///
+  /// In en, this message translates to:
+  /// **'The system could not hand over every chosen file, so none of them was used.'**
+  String get ecuStudioRomPickIncomplete;
+
+  /// ROM workspace: opening or comparing a ROM file whose bytes did not add up to the size the system reported for it (a cut-off read or a file that changed while it was read). The file was not used.
+  ///
+  /// In en, this message translates to:
+  /// **'The bytes read do not match the size the system reported for the file. The file was not used.'**
+  String get ecuStudioRomLengthMismatch;
+
+  /// ROM workspace review page: result of an export confirmed after the working copy changed (edit, undo, redo or reopen) since its summary was shown. Nothing was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the edits changed after the summary was shown. Review the changes and export again.'**
+  String get ecuStudioRomSaveFailedStale;
+
+  /// ROM workspace and review page: the changes summary when the list of changed cells was cut at its cap, so {cells} is a lower bound, not a count. {tables} and {bytes} are exact. Same wording as ecuStudioRomChangesSummary otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed cells: at least {cells} (the list stops there), in {tables} tables. Bytes that differ from the opened file: {bytes}.'**
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes);
+
+  /// ROM export summary: what an export changed when the list of changed cells was cut at its cap, so {cells} is a lower bound, not a count. {bytes} is exact. Same wording as ecuStudioRomExportChanged otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed: at least {cells} table cells (the list stops there); {bytes} bytes differ from the opened file.'**
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes);
+
+  /// ROM table page, above the grid of a large table: which rows and columns the grid shows now. The grid shows one window of up to 32 rows by 32 columns; the buttons below move it. Rows and columns are counted from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows {rowFirst} to {rowLast} of {rows}, columns {columnFirst} to {columnLast} of {columns}.'**
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  );
+
+  /// ROM table page, large table: button that moves the grid's window up to the previous 32 rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous rows'**
+  String get ecuStudioRomGridPreviousRows;
+
+  /// ROM table page, large table: button that moves the grid's window down to the next 32 rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Next rows'**
+  String get ecuStudioRomGridNextRows;
+
+  /// ROM table page, large table: button that moves the grid's window to the previous 32 columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous columns'**
+  String get ecuStudioRomGridPreviousColumns;
+
+  /// ROM table page, large table: button that moves the grid's window to the next 32 columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Next columns'**
+  String get ecuStudioRomGridNextColumns;
+
+  /// Exported files panel (iOS, and wherever the system dialog writes the file itself): outcome after 'Save a copy' when the system dialog took the file and reported a place. The app could not read the file back there, so it claims no more than the hand-over. {name} is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was handed to the place you chose. This app cannot read it back there, and a cloud folder may still be uploading it.'**
+  String ecuStudioExportCopyHandedOver(String name);
+
+  /// Exported files panel (Android): outcome after 'Save a copy' when the app wrote the file into the document the operator chose and read it back unchanged. It does not claim the copy is stored for good: a cloud folder may still be uploading it. {name} is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was written to the place you chose and read back unchanged. A cloud folder may still be uploading it.'**
+  String ecuStudioExportCopyReadBack(String name);
+
+  /// Exported files panel (Android): outcome after 'Save a copy' when no copy was saved and the document the system dialog handed back stays at the chosen place. The app cannot prove it made that document, so it left it there (or removing an incomplete copy failed). It must not ask the user to delete it. {name} is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'No copy of {name} was saved. The document you chose may remain at that place, empty or holding an incomplete copy.'**
+  String ecuStudioExportCopyLeftBehind(String name);
+
+  /// Exported files panel (ROM workspace): outcome after 'Save a copy' when the export's image no longer matches the length and SHA-256 its manifest recorded, so nothing was handed over. {name} is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer matches what its export recorded, so nothing was handed over.'**
+  String ecuStudioExportDamaged(String name);
+
+  /// Exported files panel (ROM workspace): outcome after Delete, which removes both files of an export (the image and its manifest) together. {name} is the file the operator chose to delete.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and the other file of its export were deleted from this app.'**
+  String ecuStudioExportPairDeleted(String name);
+
+  /// Exported files panel (ROM workspace): body of the delete confirmation. An export is an image and its manifest, and Delete removes both. {name} is the file the operator chose, {partner} the other file of the same export.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {partner}, the two files of this export, will be removed from this app\'s storage. Copies you saved elsewhere are not affected. This cannot be undone.'**
+  String ecuStudioExportDeletePairBody(String name, String partner);
+
+  /// Exported files panel: notice shown when the folder holds items the list does not offer, because they are not part of a complete export the app could check (for example a lone file left by an interrupted export). They are left as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items in this folder are not listed: they are not part of a complete export this app could check. They are left as they are.'**
+  String get ecuStudioExportFilesWithheld;
+
+  /// Exported files panel on Windows and Linux: says why there is no 'Save a copy' button. The app's export folders are inside the user's Documents folder there (ecu_studio/exports, ecu_studio/logs), so the files can be copied from there. 'ecu_studio' is a folder name and stays as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy is not offered on this computer: your exports are already in your Documents folder, under ecu_studio. Copy them from there.'**
+  String get ecuStudioExportSaveCopyInDocuments;
+
+  /// ROM workspace export: result when ECU Studio was switched off in Settings while the export files were being written. The export stopped and nothing was kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was kept: ECU Studio was switched off while the export was being written.'**
+  String get ecuStudioRomSaveFailedWithdrawn;
+
+  /// Shown when an external provisioning marker survives loss of the simulation journal directory.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation journal folder is missing. Restore the folder, then restart from the journal.'**
+  String get ecuStudioSimJournalFolderMissing;
+
+  /// Shown when a previously provisioned simulator folder has lost its journal file.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation journal file is missing. Journal recovery is required.'**
+  String get ecuStudioSimJournalFileMissing;
+
+  /// Shown when storage did not supply a readable simulator journal.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation journal could not be read. Check storage, then restart from the journal.'**
+  String get ecuStudioSimJournalReadFailed;
+
+  /// Scope of the model's physical effect counters, which start at zero when the simulator loads or resets.
+  ///
+  /// In en, this message translates to:
+  /// **'Model counters since simulator launch or reset'**
+  String get ecuStudioSimCounterScope;
+
+  /// Attempts for a step, including a call proven unsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated backend attempts: {count}'**
+  String ecuStudioSimBackendAttempts(int count);
+
+  /// Backend calls that attempted to change model state, including pre-send failures.
+  ///
+  /// In en, this message translates to:
+  /// **'State-changing attempts by the simulated backend: {count}'**
+  String ecuStudioSimBackendMutatingAttempts(int count);
+
+  /// Calls issued by the session before learning their dispatch certainty.
+  ///
+  /// In en, this message translates to:
+  /// **'State-changing calls made by the simulated session: {count}'**
+  String ecuStudioSimSessionMutatingCalls(int count);
+
+  /// Settings and the ECU Studio opt-in gate. ECU Studio (experimental)
+  ///
+  /// In en, this message translates to:
+  /// **'ECU Studio (experimental)'**
+  String get ecuStudioAccessTitle;
+
+  /// Settings and the ECU Studio opt-in gate. ECU Studio is experimental. It has not been verified with a physical adapter or ECU. Vehicle access is read-only. ECU programming is unavailable in this app.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU Studio is experimental. It has not been verified with a physical adapter or ECU. Vehicle access is read-only. ECU programming is unavailable in this app.'**
+  String get ecuStudioAccessConsent;
+
+  /// Settings and the ECU Studio opt-in gate. Enable read-only access
+  ///
+  /// In en, this message translates to:
+  /// **'Enable read-only access'**
+  String get ecuStudioAccessEnable;
+
+  /// Settings and the ECU Studio opt-in gate. The setting could not be saved. Check it again after restarting the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The setting could not be saved. Check it again after restarting the app.'**
+  String get ecuStudioAccessSaveFailed;
+
+  /// Settings and the ECU Studio opt-in gate. Open ECU Studio
+  ///
+  /// In en, this message translates to:
+  /// **'Open ECU Studio'**
+  String get ecuStudioAccessOpen;
+
+  /// Settings and the ECU Studio opt-in gate. ECU Studio is off. You can enable it under Experimental in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU Studio is off. You can enable it under Experimental in Settings.'**
+  String get ecuStudioAccessDisabled;
+
+  /// Adapter panel status or control. Use only while parked. This experimental feature only reads vehicle data. ECU programming is unavailable. ECU Studio has no speed reading or automatic speed lockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only while parked. This experimental feature only reads vehicle data. ECU programming is unavailable. ECU Studio has no speed reading or automatic speed lockout.'**
+  String get ecuStudioHubNotice;
+
+  /// Adapter panel status or control. USB adapter
+  ///
+  /// In en, this message translates to:
+  /// **'USB adapter'**
+  String get ecuStudioHubAdapter;
+
+  /// Adapter panel status or control. ISO 15765 with 11-bit CAN at 500 kbit/s only.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO 15765 with 11-bit CAN at 500 kbit/s only.'**
+  String get ecuStudioHubConfig;
+
+  /// Adapter panel status or control. Android may end a background session. Closing ECU Studio releases the adapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may end a background session. Closing ECU Studio releases the adapter.'**
+  String get ecuStudioHubBackground;
+
+  /// Adapter panel status or control. No adapter session
+  ///
+  /// In en, this message translates to:
+  /// **'No adapter session'**
+  String get ecuStudioHubIdle;
+
+  /// Adapter panel status or control. Looking for USB adapters
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for USB adapters'**
+  String get ecuStudioHubListing;
+
+  /// Adapter panel status or control. Choose an attached device
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an attached device'**
+  String get ecuStudioHubCandidates;
+
+  /// Adapter panel status or control. No OpenPort devices found. Check the USB cable.
+  ///
+  /// In en, this message translates to:
+  /// **'No OpenPort devices found. Check the USB cable.'**
+  String get ecuStudioHubEmpty;
+
+  /// Adapter panel status or control. Waiting for USB permission
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for USB permission'**
+  String get ecuStudioHubRequesting;
+
+  /// Adapter panel status or control. Opening and identifying the adapter
+  ///
+  /// In en, this message translates to:
+  /// **'Opening and identifying the adapter'**
+  String get ecuStudioHubOpening;
+
+  /// Adapter panel status or control. Adapter identified
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter identified'**
+  String get ecuStudioHubIdentified;
+
+  /// Adapter panel status or control. Opening the CAN channel
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the CAN channel'**
+  String get ecuStudioHubOpeningChannel;
+
+  /// Adapter panel status or control. CAN channel open
+  ///
+  /// In en, this message translates to:
+  /// **'CAN channel open'**
+  String get ecuStudioHubChannelOpen;
+
+  /// Adapter panel status or control. Adapter session closed
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter session closed'**
+  String get ecuStudioHubClosed;
+
+  /// Adapter panel status or control. Find USB devices
+  ///
+  /// In en, this message translates to:
+  /// **'Find USB devices'**
+  String get ecuStudioHubList;
+
+  /// Adapter panel status or control. Request access to {device}
+  ///
+  /// In en, this message translates to:
+  /// **'Request access to {device}'**
+  String ecuStudioHubSelect(String device);
+
+  /// Adapter panel status or control. Open CAN channel
+  ///
+  /// In en, this message translates to:
+  /// **'Open CAN channel'**
+  String get ecuStudioHubOpenChannel;
+
+  /// Adapter panel status or control. Close session
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get ecuStudioHubClose;
+
+  /// Adapter panel status or control. Adapter firmware {version}
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter firmware {version}'**
+  String ecuStudioHubFirmware(String version);
+
+  /// Adapter panel status or control. Read adapter pin 16
+  ///
+  /// In en, this message translates to:
+  /// **'Read adapter pin 16'**
+  String get ecuStudioHubMeasure;
+
+  /// Adapter panel status or control. Adapter pin 16 has no reading yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter pin 16 has no reading yet.'**
+  String get ecuStudioHubPinUnknown;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB host unavailable. Use an Android phone or tablet with USB host support.
+  ///
+  /// In en, this message translates to:
+  /// **'USB host unavailable. Use an Android phone or tablet with USB host support.'**
+  String get ecuStudioHubNoHost;
+
+  /// Reason and next step shown for a USB candidate or adapter session. The adapter disconnected. Reattach it and find devices again.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter disconnected. Reattach it and find devices again.'**
+  String get ecuStudioHubDetached;
+
+  /// Reason and next step shown for a USB candidate or adapter session. The USB device changed. Find devices and select it again.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB device changed. Find devices and select it again.'**
+  String get ecuStudioHubChanged;
+
+  /// Reason and next step shown for a USB candidate or adapter session. This device is unsupported. Choose an OpenPort 2.0.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is unsupported. Choose an OpenPort 2.0.'**
+  String get ecuStudioHubWrongDevice;
+
+  /// Reason and next step shown for a USB candidate or adapter session. Bootloader mode. Reconnect the adapter in normal mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Bootloader mode. Reconnect the adapter in normal mode.'**
+  String get ecuStudioHubBootloader;
+
+  /// Reason and next step shown for a USB candidate or adapter session. Storage mode. Remove the microSD card and reconnect the adapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage mode. Remove the microSD card and reconnect the adapter.'**
+  String get ecuStudioHubStorage;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB data interface missing. Choose a normal-mode OpenPort.
+  ///
+  /// In en, this message translates to:
+  /// **'USB data interface missing. Choose a normal-mode OpenPort.'**
+  String get ecuStudioHubInterface;
+
+  /// Reason and next step shown for a USB candidate or adapter session. Unexpected USB endpoints. Choose a compatible OpenPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected USB endpoints. Choose a compatible OpenPort.'**
+  String get ecuStudioHubEndpoints;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB permission denied. Select the device again to request access.
+  ///
+  /// In en, this message translates to:
+  /// **'USB permission denied. Select the device again to request access.'**
+  String get ecuStudioHubDenied;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB permission was withdrawn. Request access again.
+  ///
+  /// In en, this message translates to:
+  /// **'USB permission was withdrawn. Request access again.'**
+  String get ecuStudioHubRevoked;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB access was not granted. Select the device to request permission.
+  ///
+  /// In en, this message translates to:
+  /// **'USB access was not granted. Select the device to request permission.'**
+  String get ecuStudioHubGrant;
+
+  /// Reason and next step shown for a USB candidate or adapter session. The adapter is busy. Wait for the current USB operation to finish.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter is busy. Wait for the current USB operation to finish.'**
+  String get ecuStudioHubBusy;
+
+  /// Reason and next step shown for a USB candidate or adapter session. The USB request timed out. Check the adapter connection.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB request timed out. Check the adapter connection.'**
+  String get ecuStudioHubTimeout;
+
+  /// Reason and next step shown for a USB candidate or adapter session. USB communication failed. Check the cable before starting a new session.
+  ///
+  /// In en, this message translates to:
+  /// **'USB communication failed. Check the cable before starting a new session.'**
+  String get ecuStudioHubIo;
+
+  /// Reason and next step shown for a USB candidate or adapter session. The adapter could not complete the command. Check its connection and mode.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter could not complete the command. Check its connection and mode.'**
+  String get ecuStudioHubAdapterFault;
+
+  /// Reason and next step shown for a USB candidate or adapter session. A command may have been sent. Check the adapter before starting a new session.
+  ///
+  /// In en, this message translates to:
+  /// **'A command may have been sent. Check the adapter before starting a new session.'**
+  String get ecuStudioHubUnknownWrite;
+
+  /// Reason and next step shown for a USB candidate or adapter session. An ELM session is connected. Disconnect it before using OpenPort.
+  ///
+  /// In en, this message translates to:
+  /// **'An ELM session is connected. Disconnect it before using OpenPort.'**
+  String get ecuStudioHubElm;
+
+  /// Identity panel field, state or disclosure. The session was closed locally.
+  ///
+  /// In en, this message translates to:
+  /// **'The session was closed locally.'**
+  String get ecuStudioHubOwner;
+
+  /// Identity panel field, state or disclosure. ECU identity
+  ///
+  /// In en, this message translates to:
+  /// **'ECU identity'**
+  String get ecuStudioHubIdentity;
+
+  /// Identity panel field, state or disclosure. Read ECU identity
+  ///
+  /// In en, this message translates to:
+  /// **'Read ECU identity'**
+  String get ecuStudioHubReadIdentity;
+
+  /// Identity panel field, state or disclosure. Identity has not been read.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity has not been read.'**
+  String get ecuStudioHubNotRead;
+
+  /// Identity panel field, state or disclosure. Reading ECU identity
+  ///
+  /// In en, this message translates to:
+  /// **'Reading ECU identity'**
+  String get ecuStudioHubReadingIdentity;
+
+  /// Identity panel field, state or disclosure. The identity read was interrupted. Check the adapter connection.
+  ///
+  /// In en, this message translates to:
+  /// **'The identity read was interrupted. Check the adapter connection.'**
+  String get ecuStudioHubInterrupted;
+
+  /// Identity panel field, state or disclosure. Bundled profiles could not be loaded. Reopen ECU Studio to check again.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled profiles could not be loaded. Reopen ECU Studio to check again.'**
+  String get ecuStudioHubProfilesFailed;
+
+  /// Identity panel field, state or disclosure. Responding ECU {address}
+  ///
+  /// In en, this message translates to:
+  /// **'Responding ECU {address}'**
+  String ecuStudioHubResponder(String address);
+
+  /// Identity panel field, state or disclosure. Vehicle identification number (VIN)
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle identification number (VIN)'**
+  String get ecuStudioHubVin;
+
+  /// Identity panel field, state or disclosure. Calibration IDs
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration IDs'**
+  String get ecuStudioHubCal;
+
+  /// Identity panel field, state or disclosure. Calibration verification numbers (CVNs)
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration verification numbers (CVNs)'**
+  String get ecuStudioHubCvns;
+
+  /// Identity panel field, state or disclosure. ECU name
+  ///
+  /// In en, this message translates to:
+  /// **'ECU name'**
+  String get ecuStudioHubName;
+
+  /// Identity panel field, state or disclosure. Reveal VIN
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal VIN'**
+  String get ecuStudioHubShowVin;
+
+  /// Identity panel field, state or disclosure. Hide VIN
+  ///
+  /// In en, this message translates to:
+  /// **'Hide VIN'**
+  String get ecuStudioHubHideVin;
+
+  /// Identity panel field, state or disclosure. Show raw bytes for {field}
+  ///
+  /// In en, this message translates to:
+  /// **'Show raw bytes for {field}'**
+  String ecuStudioHubRaw(String field);
+
+  /// Identity panel field, state or disclosure. Value received
+  ///
+  /// In en, this message translates to:
+  /// **'Value received'**
+  String get ecuStudioHubOk;
+
+  /// Identity panel field, state or disclosure. No value reported
+  ///
+  /// In en, this message translates to:
+  /// **'No value reported'**
+  String get ecuStudioHubAbsent;
+
+  /// Identity panel field, state or disclosure. Unsupported by this ECU
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported by this ECU'**
+  String get ecuStudioHubUnsupported;
+
+  /// Identity panel field, state or disclosure. Malformed reply
+  ///
+  /// In en, this message translates to:
+  /// **'Malformed reply'**
+  String get ecuStudioHubMalformed;
+
+  /// Identity panel field, state or disclosure. Negative ECU response
+  ///
+  /// In en, this message translates to:
+  /// **'Negative ECU response'**
+  String get ecuStudioHubNegative;
+
+  /// Identity panel field, state or disclosure. One distinct VIN reported
+  ///
+  /// In en, this message translates to:
+  /// **'One distinct VIN reported'**
+  String get ecuStudioHubSingle;
+
+  /// Identity panel field, state or disclosure. Responders reported conflicting VINs
+  ///
+  /// In en, this message translates to:
+  /// **'Responders reported conflicting VINs'**
+  String get ecuStudioHubConflict;
+
+  /// Profile, eligibility table or tool entry in the hub. ECU profile
+  ///
+  /// In en, this message translates to:
+  /// **'ECU profile'**
+  String get ecuStudioHubProfile;
+
+  /// Profile, eligibility table or tool entry in the hub. Profile unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Profile unknown'**
+  String get ecuStudioHubProfileUnknown;
+
+  /// Profile, eligibility table or tool entry in the hub. Candidate profile. Still unconfirmed:
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate profile. Still unconfirmed:'**
+  String get ecuStudioHubCandidate;
+
+  /// Profile, eligibility table or tool entry in the hub. Multiple profiles match
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple profiles match'**
+  String get ecuStudioHubAmbiguous;
+
+  /// Profile, eligibility table or tool entry in the hub. Exact profile match
+  ///
+  /// In en, this message translates to:
+  /// **'Exact profile match'**
+  String get ecuStudioHubExact;
+
+  /// Profile, eligibility table or tool entry in the hub. Hardware part number
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware part number'**
+  String get ecuStudioHubHardware;
+
+  /// Profile, eligibility table or tool entry in the hub. Vehicle market
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle market'**
+  String get ecuStudioHubMarket;
+
+  /// Profile, eligibility table or tool entry in the hub. Vehicle model year
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle model year'**
+  String get ecuStudioHubYear;
+
+  /// Profile, eligibility table or tool entry in the hub. Transmission type
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission type'**
+  String get ecuStudioHubTransmission;
+
+  /// Profile, eligibility table or tool entry in the hub. Evidence claims: {confirmed} confirmed, {inferred} inferred, {unverified} unverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence claims: {confirmed} confirmed, {inferred} inferred, {unverified} unverified.'**
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified);
+
+  /// Profile, eligibility table or tool entry in the hub. Simulated ECU profile
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated ECU profile'**
+  String get ecuStudioHubSynthetic;
+
+  /// Profile, eligibility table or tool entry in the hub. Operation eligibility
+  ///
+  /// In en, this message translates to:
+  /// **'Operation eligibility'**
+  String get ecuStudioHubOperations;
+
+  /// Profile, eligibility table or tool entry in the hub. Allowed by profile rules
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed by profile rules'**
+  String get ecuStudioHubAllowed;
+
+  /// Profile, eligibility table or tool entry in the hub. Blocked by profile rules
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by profile rules'**
+  String get ecuStudioHubBlocked;
+
+  /// Profile, eligibility table or tool entry in the hub. Generic OBD reads
+  ///
+  /// In en, this message translates to:
+  /// **'Generic OBD reads'**
+  String get ecuStudioHubGenericRead;
+
+  /// Profile, eligibility table or tool entry in the hub. Enhanced logging
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced logging'**
+  String get ecuStudioHubEnhanced;
+
+  /// Profile, eligibility table or tool entry in the hub. ECU flash backup
+  ///
+  /// In en, this message translates to:
+  /// **'ECU flash backup'**
+  String get ecuStudioHubBackup;
+
+  /// Profile, eligibility table or tool entry in the hub. Offline ROM editing
+  ///
+  /// In en, this message translates to:
+  /// **'Offline ROM editing'**
+  String get ecuStudioHubEdit;
+
+  /// Profile, eligibility table or tool entry in the hub. Bench ECU programming
+  ///
+  /// In en, this message translates to:
+  /// **'Bench ECU programming'**
+  String get ecuStudioHubBench;
+
+  /// Profile, eligibility table or tool entry in the hub. In-vehicle ECU programming
+  ///
+  /// In en, this message translates to:
+  /// **'In-vehicle ECU programming'**
+  String get ecuStudioHubLive;
+
+  /// Profile, eligibility table or tool entry in the hub. A live vehicle identity is required.
+  ///
+  /// In en, this message translates to:
+  /// **'A live vehicle identity is required.'**
+  String get ecuStudioHubNeedIdentity;
+
+  /// Profile, eligibility table or tool entry in the hub. The identity did not come from a live vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'The identity did not come from a live vehicle.'**
+  String get ecuStudioHubNotLive;
+
+  /// Profile, eligibility table or tool entry in the hub. No ECU profile has been identified.
+  ///
+  /// In en, this message translates to:
+  /// **'No ECU profile has been identified.'**
+  String get ecuStudioHubNeedProfile;
+
+  /// Profile, eligibility table or tool entry in the hub. The profile is only a candidate.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile is only a candidate.'**
+  String get ecuStudioHubNeedExact;
+
+  /// Profile, eligibility table or tool entry in the hub. The profile has been withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile has been withdrawn.'**
+  String get ecuStudioHubRevokedProfile;
+
+  /// Profile, eligibility table or tool entry in the hub. The profile does not grant this operation.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile does not grant this operation.'**
+  String get ecuStudioHubNotGranted;
+
+  /// Profile, eligibility table or tool entry in the hub. The evidence falls below the required qualification level.
+  ///
+  /// In en, this message translates to:
+  /// **'The evidence falls below the required qualification level.'**
+  String get ecuStudioHubLowTier;
+
+  /// Profile, eligibility table or tool entry in the hub. Simulated profiles cannot qualify vehicle operations.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated profiles cannot qualify vehicle operations.'**
+  String get ecuStudioHubFixtureOnly;
+
+  /// Profile, eligibility table or tool entry in the hub. Studio tools
+  ///
+  /// In en, this message translates to:
+  /// **'Studio tools'**
+  String get ecuStudioHubTools;
+
+  /// Profile, eligibility table or tool entry in the hub. Offline ROM workspace
+  ///
+  /// In en, this message translates to:
+  /// **'Offline ROM workspace'**
+  String get ecuStudioHubRomTool;
+
+  /// Profile, eligibility table or tool entry in the hub. Diagnostic logger
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic logger'**
+  String get ecuStudioHubLoggerTool;
+
+  /// Profile, eligibility table or tool entry in the hub. Simulated ECU, no adapter traffic
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated ECU, no adapter traffic'**
+  String get ecuStudioHubSimTool;
+
+  /// Adapter identification result or provenance of displayed identity. The adapter did not identify itself. Reconnect it in normal mode.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter did not identify itself. Reconnect it in normal mode.'**
+  String get ecuStudioHubIdentifyFailed;
+
+  /// Adapter identification result or provenance of displayed identity. Demo identity (simulated)
+  ///
+  /// In en, this message translates to:
+  /// **'Demo identity (simulated)'**
+  String get ecuStudioHubDemo;
+
+  /// Adapter identification result or provenance of displayed identity. Identity from replay
+  ///
+  /// In en, this message translates to:
+  /// **'Identity from replay'**
+  String get ecuStudioHubReplay;
+
+  /// Adapter identification result or provenance of displayed identity. Imported identity
+  ///
+  /// In en, this message translates to:
+  /// **'Imported identity'**
+  String get ecuStudioHubImported;
+
+  /// Eligibility table blocker. This profile match belongs to another identity.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile match belongs to another identity.'**
+  String get ecuStudioHubOtherIdentity;
+
+  /// Eligibility table blocker. This profile revision is no longer current.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile revision is no longer current.'**
+  String get ecuStudioHubOldProfile;
+
+  /// Eligibility table blocker. The expected ECU did not report a matching calibration ID.
+  ///
+  /// In en, this message translates to:
+  /// **'The expected ECU did not report a matching calibration ID.'**
+  String get ecuStudioHubMissingCal;
+
+  /// Observed adapter reading, identity verdict or raw field disclosure. No identified responder reported a valid VIN
+  ///
+  /// In en, this message translates to:
+  /// **'No identified responder reported a valid VIN'**
+  String get ecuStudioHubNone;
+
+  /// Observed adapter reading, identity verdict or raw field disclosure. Adapter pin 16 measured {mv} mV on {date} at {time}.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter pin 16 measured {mv} mV on {date} at {time}.'**
+  String ecuStudioHubReading(int mv, String date, String time);
+
+  /// Observed adapter reading, identity verdict or raw field disclosure. Measured {seconds} s ago
+  ///
+  /// In en, this message translates to:
+  /// **'Measured {seconds} s ago'**
+  String ecuStudioHubObservedAge(int seconds);
+
+  /// Observed adapter reading, identity verdict or raw field disclosure. No raw bytes retained.
+  ///
+  /// In en, this message translates to:
+  /// **'No raw bytes retained.'**
+  String get ecuStudioHubNoRaw;
+
+  /// Specific refusal and next step in the adapter panel. A USB permission request is pending. Answer the Android permission prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'A USB permission request is pending. Answer the Android permission prompt.'**
+  String get ecuStudioHubPermissionPrompt;
+
+  /// Specific refusal and next step in the adapter panel. Android could not request USB access. Select the device again.
+  ///
+  /// In en, this message translates to:
+  /// **'Android could not request USB access. Select the device again.'**
+  String get ecuStudioHubPermissionFailed;
+
+  /// Specific refusal and next step in the adapter panel. The adapter is already open. Close its current session.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter is already open. Close its current session.'**
+  String get ecuStudioHubAlreadyOpen;
+
+  /// Specific refusal and next step in the adapter panel. The previous session is releasing the USB interface. Wait for it to finish.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous session is releasing the USB interface. Wait for it to finish.'**
+  String get ecuStudioHubReleasing;
+
+  /// Specific refusal and next step in the adapter panel. USB events are unavailable. Reopen ECU Studio.
+  ///
+  /// In en, this message translates to:
+  /// **'USB events are unavailable. Reopen ECU Studio.'**
+  String get ecuStudioHubEvents;
+
+  /// Specific refusal and next step in the adapter panel. The USB device could not be opened. Reconnect it.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB device could not be opened. Reconnect it.'**
+  String get ecuStudioHubOpenFailed;
+
+  /// Specific refusal and next step in the adapter panel. The USB interface could not be reserved. Close any app using the adapter.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB interface could not be reserved. Close any app using the adapter.'**
+  String get ecuStudioHubClaimFailed;
+
+  /// Specific refusal and next step in the adapter panel. USB opening was cancelled. Select the device again.
+  ///
+  /// In en, this message translates to:
+  /// **'USB opening was cancelled. Select the device again.'**
+  String get ecuStudioHubCancelled;
+
+  /// Specific refusal and next step in the adapter panel. The Android USB service failed. Restart the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The Android USB service failed. Restart the app.'**
+  String get ecuStudioHubPlatform;
+
+  /// Specific refusal and next step in the adapter panel. The USB service returned an unreadable reply. Restart the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB service returned an unreadable reply. Restart the app.'**
+  String get ecuStudioHubUsbReply;
+
+  /// Specific refusal and next step in the adapter panel. The USB command was not sent. Check the adapter connection.
+  ///
+  /// In en, this message translates to:
+  /// **'The USB command was not sent. Check the adapter connection.'**
+  String get ecuStudioHubNotSent;
+
+  /// Specific refusal and next step in the adapter panel. The adapter rejected the command. Check its operating mode.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter rejected the command. Check its operating mode.'**
+  String get ecuStudioHubRejected;
+
+  /// Specific refusal and next step in the adapter panel. The adapter returned an unexpected reply. Check its operating mode.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter returned an unexpected reply. Check its operating mode.'**
+  String get ecuStudioHubAdapterReply;
+
+  /// Specific refusal and next step in the adapter panel. The adapter data stream lost synchronization. Reconnect the adapter.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter data stream lost synchronization. Reconnect the adapter.'**
+  String get ecuStudioHubSyncLost;
+
+  /// Specific refusal and next step in the adapter panel. The command does not apply to this session stage. Start a new session.
+  ///
+  /// In en, this message translates to:
+  /// **'The command does not apply to this session stage. Start a new session.'**
+  String get ecuStudioHubStageChanged;
+
+  /// Operation eligibility reason when this profile revision is absent from the registry of revisions reviewed for vehicle use.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile revision has not been approved for use with a vehicle.'**
+  String get ecuStudioHubProfileNotTrusted;
+
+  /// App bar title of the offline ROM workspace screen.
+  ///
+  /// In en, this message translates to:
+  /// **'ROM workspace'**
+  String get ecuStudioRomTitle;
+
+  /// First paragraph of the ROM workspace. Tells the reader that the screen is offline and sends nothing anywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this screen works on files on this device. Nothing is sent to a vehicle, an adapter or the network.'**
+  String get ecuStudioRomIntro;
+
+  /// Section heading above the opened ROM file summary.
+  ///
+  /// In en, this message translates to:
+  /// **'ROM file'**
+  String get ecuStudioRomFileSection;
+
+  /// Headline of the empty state shown before any ROM file is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'No ROM file open'**
+  String get ecuStudioRomFileEmptyTitle;
+
+  /// Body of the empty state. Says what opening a file does: the file is read into memory and not uploaded, and on Android the temporary copy the file picker makes in the app cache is deleted as soon as the app is done with the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ROM file you own to view its tables. The file is read into memory and is not uploaded. On Android, choosing a file makes a temporary copy of it in this app\'s cache; the app deletes that copy as soon as it is done with the file.'**
+  String get ecuStudioRomFileEmptyBody;
+
+  /// Button that opens the system file dialog to choose a ROM file.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ROM file'**
+  String get ecuStudioRomOpenFile;
+
+  /// Button shown once a ROM file is open; it opens a different one.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another ROM file'**
+  String get ecuStudioRomOpenAnotherFile;
+
+  /// Label before the base name of the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get ecuStudioRomFileNameLabel;
+
+  /// Label before the length of the opened file, given as a number of bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Length in bytes'**
+  String get ecuStudioRomFileLengthLabel;
+
+  /// Label before the shortened SHA-256 hash of a file's content.
+  ///
+  /// In en, this message translates to:
+  /// **'Content hash (SHA-256)'**
+  String get ecuStudioRomHashLabel;
+
+  /// Tooltip and screen-reader label of the button that copies the full hash to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the full hash'**
+  String get ecuStudioRomCopyHash;
+
+  /// Short confirmation after the hash was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash copied.'**
+  String get ecuStudioRomHashCopied;
+
+  /// Provenance statement shown for a file with no validated manifest. It must say the origin of the bytes is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported file. Which of its bytes were really read from an ECU is not known.'**
+  String get ecuStudioRomProvenanceImported;
+
+  /// Provenance statement when a manifest validated against the file. It repeats the manifest's claim and says the app cannot check it.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest states that {read} of {total} bytes were read from an ECU. This app cannot check that statement.'**
+  String ecuStudioRomProvenanceManifest(int read, int total);
+
+  /// Origin recorded in a validated manifest: the image was imported from a desktop tool.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin recorded in the manifest: imported from a desktop tool.'**
+  String get ecuStudioRomOriginDesktopImport;
+
+  /// Origin recorded in a validated manifest: the image was read back from an ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin recorded in the manifest: read back from an ECU.'**
+  String get ecuStudioRomOriginEcuReadback;
+
+  /// Origin recorded in a validated manifest: synthetic test data. Must say it is not from a vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin recorded in the manifest: synthetic test data, not from a vehicle.'**
+  String get ecuStudioRomOriginSynthetic;
+
+  /// Origin recorded in a validated manifest: an edited export of another image.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin recorded in the manifest: an edited export of another image.'**
+  String get ecuStudioRomOriginEditedExport;
+
+  /// Button that opens the file dialog to choose a backup manifest for the opened ROM file.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup manifest'**
+  String get ecuStudioRomOpenManifest;
+
+  /// Button that drops the opened manifest so the file counts as a plain import again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove manifest'**
+  String get ecuStudioRomRemoveManifest;
+
+  /// Label before the base name of the opened manifest file.
+  ///
+  /// In en, this message translates to:
+  /// **'Manifest file'**
+  String get ecuStudioRomManifestFileLabel;
+
+  /// Manifest verdict: no manifest is open.
+  ///
+  /// In en, this message translates to:
+  /// **'No manifest is open for this file.'**
+  String get ecuStudioRomManifestNone;
+
+  /// Manifest verdict: the manifest agrees with the file in length, hash and declared fill bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest matches this file: same length, same hash, and the fill bytes it declares are present.'**
+  String get ecuStudioRomManifestValidated;
+
+  /// Manifest verdict: the manifest describes a file of another length.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest describes a file of a different length than this one.'**
+  String get ecuStudioRomManifestLengthMismatch;
+
+  /// Manifest verdict: the manifest's hash differs from the file's.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest describes different content: its hash differs from this file\'s.'**
+  String get ecuStudioRomManifestShaMismatch;
+
+  /// Manifest verdict: the manifest declares a filled region that the file does not contain.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest declares a filled region that this file does not contain.'**
+  String get ecuStudioRomManifestFillMismatch;
+
+  /// Rejection of a chosen ROM file: it has no bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty.'**
+  String get ecuStudioRomImageEmpty;
+
+  /// Rejection of a chosen ROM file: larger than the 8 MiB cap.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than the 8 MiB this workspace accepts.'**
+  String get ecuStudioRomImageOversize;
+
+  /// Rejection of a chosen ROM file: the content is not a sequence of byte values.
+  ///
+  /// In en, this message translates to:
+  /// **'The file content is not a sequence of bytes.'**
+  String get ecuStudioRomImageNonByte;
+
+  /// Failure: the system file dialog could not be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'The file dialog could not be opened.'**
+  String get ecuStudioRomPickerFailed;
+
+  /// Failure: the chosen file could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read.'**
+  String get ecuStudioRomReadFailed;
+
+  /// Failure: two chosen definition files have the same file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Two of the files have the same name. Rename one and import again.'**
+  String get ecuStudioRomDuplicateFileName;
+
+  /// Manifest rejection: the file is larger than the app accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest is larger than this app accepts.'**
+  String get ecuStudioRomManifestTooLarge;
+
+  /// Manifest rejection: the file is not a JSON object, so it is not a manifest written by this app.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a manifest written by this app: the file is not a JSON object.'**
+  String get ecuStudioRomManifestNotJson;
+
+  /// Manifest rejection: it contains a field the app does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest contains a field this app does not know.'**
+  String get ecuStudioRomManifestUnknownKey;
+
+  /// Manifest rejection: a required field is absent.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest lacks a required field.'**
+  String get ecuStudioRomManifestMissingKey;
+
+  /// Manifest rejection: a field has the wrong JSON type.
+  ///
+  /// In en, this message translates to:
+  /// **'A manifest field has the wrong type.'**
+  String get ecuStudioRomManifestWrongType;
+
+  /// Manifest rejection: unsupported schema version.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest uses a schema version this app does not support.'**
+  String get ecuStudioRomManifestSchemaVersion;
+
+  /// Manifest rejection: a field holds a value outside the set the app knows.
+  ///
+  /// In en, this message translates to:
+  /// **'A manifest field holds a value this app does not know.'**
+  String get ecuStudioRomManifestUnknownValue;
+
+  /// Manifest rejection: a field holds an invalid value (hash, length, text, timestamp, interval, revision or fill byte).
+  ///
+  /// In en, this message translates to:
+  /// **'A manifest field holds an invalid value.'**
+  String get ecuStudioRomManifestInvalidValue;
+
+  /// Manifest rejection: the coverage list has a gap, an overlap, runs past the end, is empty or has too many segments.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest\'s coverage list does not describe every byte of the file exactly once.'**
+  String get ecuStudioRomManifestCoverage;
+
+  /// Manifest rejection: fields contradict each other (baseline, parent, verification or origin rules).
+  ///
+  /// In en, this message translates to:
+  /// **'Fields of the manifest contradict each other.'**
+  String get ecuStudioRomManifestContradiction;
+
+  /// Small line under a rejection sentence giving the engine's reason code, which is an identifier and is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason code: {code}'**
+  String ecuStudioRomDetailCode(String code);
+
+  /// Small line under a manifest rejection naming the schema field at fault.
+  ///
+  /// In en, this message translates to:
+  /// **'Field at fault: {field}'**
+  String ecuStudioRomDetailField(String field);
+
+  /// Small line under a definition rejection naming the file at fault by its base name.
+  ///
+  /// In en, this message translates to:
+  /// **'File at fault: {file}'**
+  String ecuStudioRomDetailFile(String file);
+
+  /// Small line under a definition rejection quoting the id or reference the rejection names.
+  ///
+  /// In en, this message translates to:
+  /// **'Named by the rejection: {subject}'**
+  String ecuStudioRomDetailSubject(String subject);
+
+  /// Section heading above the ECU profile choice.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU profile'**
+  String get ecuStudioRomProfileSection;
+
+  /// Explains that choosing a profile is the operator's own statement and is not detected from the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ECU this file is meant for. The choice is your statement; the app does not detect it from the file or its name.'**
+  String get ecuStudioRomProfileIntro;
+
+  /// Button that opens the list of bundled ECU profiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ECU profile'**
+  String get ecuStudioRomChooseProfile;
+
+  /// Title of the dialog listing the bundled ECU profiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Which ECU is this file for?'**
+  String get ecuStudioRomProfilePickerTitle;
+
+  /// Option in the profile list that withdraws the choice.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile'**
+  String get ecuStudioRomProfileNoneOption;
+
+  /// Shown once a profile is chosen. Labels the choice as the operator's statement.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statement: this file is for profile {id}, revision {revision}.'**
+  String ecuStudioRomProfileStatement(String id, int revision);
+
+  /// Second line of a profile in the list and in the panel: microcontroller name and ROM size from the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Microcontroller {mcu}, ROM size {size} bytes'**
+  String ecuStudioRomProfileRowDetail(String mcu, int size);
+
+  /// Screen-reader label of the progress indicator while bundled profiles load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the bundled ECU profiles'**
+  String get ecuStudioRomProfilesLoading;
+
+  /// Shown when the build bundles no ECU profile.
+  ///
+  /// In en, this message translates to:
+  /// **'No ECU profile is bundled with this build, so tables stay view only.'**
+  String get ecuStudioRomProfilesEmpty;
+
+  /// Shown when the bundled ECU profiles failed to load or validate.
+  ///
+  /// In en, this message translates to:
+  /// **'The bundled ECU profiles could not be loaded, so none can be chosen.'**
+  String get ecuStudioRomProfilesError;
+
+  /// Label on a synthetic profile, in the list and in the panel. Must say it describes no real ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic profile for testing. It describes no real ECU.'**
+  String get ecuStudioRomProfileSynthetic;
+
+  /// Geometry check: the ROM size the profile states next to the length of the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'ROM size in the profile: {expected} bytes. Length of this file: {actual} bytes.'**
+  String ecuStudioRomProfileSizes(int expected, int actual);
+
+  /// Profile verdict: no profile is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile is chosen, so tables stay view only.'**
+  String get ecuStudioRomProfileCompatNone;
+
+  /// Profile verdict: the file length equals the profile's ROM size. Says nothing more than that.
+  ///
+  /// In en, this message translates to:
+  /// **'The file length equals the profile\'s ROM size. Nothing else about the file was checked against the profile.'**
+  String get ecuStudioRomProfileCompatMatch;
+
+  /// Profile verdict: the file length differs from the profile's ROM size.
+  ///
+  /// In en, this message translates to:
+  /// **'The file length differs from the profile\'s ROM size, so tables stay view only.'**
+  String get ecuStudioRomProfileCompatMismatch;
+
+  /// Evidence status of the profile's offline-edit grant: synthetic fixture.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence behind this profile: a synthetic fixture, with no real ECU behind it.'**
+  String get ecuStudioRomTierSynthetic;
+
+  /// Evidence status of the profile's offline-edit grant: no reviewed source yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence behind this profile: no reviewed source yet.'**
+  String get ecuStudioRomTierNeedsSource;
+
+  /// Evidence status of the profile's offline-edit grant: source reviewed, not checked on a bench.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence behind this profile: a source was reviewed; nothing was checked on a bench.'**
+  String get ecuStudioRomTierNeedsBench;
+
+  /// Evidence status of the profile's offline-edit grant: checked on a bench.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence behind this profile: checked on a bench, not on a vehicle.'**
+  String get ecuStudioRomTierBench;
+
+  /// Evidence status of the profile's offline-edit grant: checked on a vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence behind this profile: checked on a vehicle.'**
+  String get ecuStudioRomTierVehicle;
+
+  /// Why editing is off: the chosen profile has been revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile has been revoked, so editing is off.'**
+  String get ecuStudioRomEditBlockRevoked;
+
+  /// Why editing is off: the chosen profile is not a current revision of the bundled profiles (superseded or not loaded from them).
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is not a current revision in the bundled set, so editing is off.'**
+  String get ecuStudioRomEditBlockNotCurrent;
+
+  /// Why editing is off: the chosen profile does not grant offline editing.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile does not grant offline editing, so editing is off.'**
+  String get ecuStudioRomEditBlockNotGranted;
+
+  /// Why editing is off: a profile rule this screen does not list.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule of this profile blocks editing for a reason this screen does not list, so editing is off.'**
+  String get ecuStudioRomEditBlockOther;
+
+  /// Section heading above the imported definition files.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition files'**
+  String get ecuStudioRomDefinitionSection;
+
+  /// Explains what to import in the definition section.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the XML definition files for this ROM (RomRaider or EcuFlash style). One definition may need several files.'**
+  String get ecuStudioRomDefinitionIntro;
+
+  /// Button that opens the file dialog to add definition files.
+  ///
+  /// In en, this message translates to:
+  /// **'Import definition files'**
+  String get ecuStudioRomImportDefinitions;
+
+  /// Button that forgets every imported definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all definition files'**
+  String get ecuStudioRomClearDefinitions;
+
+  /// Shown when no definition file has been imported.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition file imported.'**
+  String get ecuStudioRomDefinitionNone;
+
+  /// Heading above the list of definition ids found in the imported files.
+  ///
+  /// In en, this message translates to:
+  /// **'Definitions found in the files: {count}'**
+  String ecuStudioRomDefinitionIdsFound(int count);
+
+  /// Prompt shown when the files hold several definitions and none is chosen yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Several definitions were found. Choose the one for this file; the app does not choose for you.'**
+  String get ecuStudioRomDefinitionChoose;
+
+  /// Button that opens the list of definition IDs found in the imported files, so the operator picks the one for this ROM file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose definition'**
+  String get ecuStudioRomChooseDefinition;
+
+  /// Label of the search field above the list of definition IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search definitions by ID'**
+  String get ecuStudioRomSearchDefinitions;
+
+  /// Shown in the definition ID list when the search matches no ID.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition ID matches the search.'**
+  String get ecuStudioRomNoDefinitionMatches;
+
+  /// Names the chosen definition by its id.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen definition: {id}'**
+  String ecuStudioRomDefinitionChosen(String id);
+
+  /// Lists the inheritance chain of the chosen definition, base first.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherits in this order, base first: {chain}'**
+  String ecuStudioRomDefinitionChain(String chain);
+
+  /// Screen-reader label of a progress indicator while files are read or parsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on the files'**
+  String get ecuStudioRomWorking;
+
+  /// Definition verdict: no definition is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition is chosen, so no table can be listed.'**
+  String get ecuStudioRomDefCompatNone;
+
+  /// Definition verdict: file size and internal id agree with the definition.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition matches this file: the size and the internal ID agree.'**
+  String get ecuStudioRomDefCompatMatch;
+
+  /// Definition verdict: the definition is for a file of another size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size mismatch: the definition is for a file of a different size. Tables are view only.'**
+  String get ecuStudioRomDefCompatSize;
+
+  /// Definition verdict: the internal id in the file differs from the definition's.
+  ///
+  /// In en, this message translates to:
+  /// **'ID mismatch: the internal ID in this file differs from the definition\'s. Tables are view only.'**
+  String get ecuStudioRomDefCompatId;
+
+  /// Definition verdict: the definition gives nothing to check it against the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checkable: the definition gives no way to check that it belongs to this file. Tables are view only.'**
+  String get ecuStudioRomDefCompatNotCheckable;
+
+  /// Definition rejection: no file was given.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition file was given.'**
+  String get ecuStudioRomDefFailEmptySet;
+
+  /// Definition rejection: more files in the set than the importer accepts. {limit} is that number of files.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many files: one set holds at most {limit}.'**
+  String ecuStudioRomDefFailTooManyFiles(int limit);
+
+  /// Definition rejection: the files together exceed the size the importer accepts. {limit} is that size in MiB.
+  ///
+  /// In en, this message translates to:
+  /// **'The files together are larger than the {limit} MiB limit.'**
+  String ecuStudioRomDefFailSetTooLarge(int limit);
+
+  /// Definition rejection: one file exceeds the size the importer accepts. {limit} is that size in MiB.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large: a file is over the {limit} MiB limit.'**
+  String ecuStudioRomDefFailFileTooLarge(int limit);
+
+  /// Definition rejection: a file has no content.
+  ///
+  /// In en, this message translates to:
+  /// **'A definition file is empty.'**
+  String get ecuStudioRomDefFailFileEmpty;
+
+  /// Definition rejection: a file name is not acceptable.
+  ///
+  /// In en, this message translates to:
+  /// **'A file name is not acceptable as a definition name.'**
+  String get ecuStudioRomDefFailFileName;
+
+  /// Definition rejection: the text encoding is malformed or unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The text encoding of a file cannot be read.'**
+  String get ecuStudioRomDefFailEncoding;
+
+  /// Definition rejection: a file has a document type declaration (DOCTYPE) the importer does not accept, because it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'A file contains a DOCTYPE declaration this app does not accept: it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.'**
+  String get ecuStudioRomDefFailDoctype;
+
+  /// Definition rejection: a file declares XML entities or refers to an entity other than the five standard ones and numeric character references.
+  ///
+  /// In en, this message translates to:
+  /// **'A file declares or uses XML entities other than the standard ones. Such files are refused.'**
+  String get ecuStudioRomDefFailEntity;
+
+  /// Definition rejection: the file is not well-formed XML.
+  ///
+  /// In en, this message translates to:
+  /// **'A file is not well-formed XML.'**
+  String get ecuStudioRomDefFailMalformedXml;
+
+  /// Definition rejection: the file exceeds a limit of the XML reader (elements, depth, attributes, text or tables).
+  ///
+  /// In en, this message translates to:
+  /// **'A file exceeds a limit of the XML reader.'**
+  String get ecuStudioRomDefFailXmlLimit;
+
+  /// Definition rejection: the file is neither a RomRaider nor an EcuFlash definition.
+  ///
+  /// In en, this message translates to:
+  /// **'A file is neither a RomRaider nor an EcuFlash definition.'**
+  String get ecuStudioRomDefFailUnexpectedRoot;
+
+  /// Definition rejection: one inheritance chain mixes the two formats.
+  ///
+  /// In en, this message translates to:
+  /// **'One inheritance chain mixes RomRaider and EcuFlash definitions.'**
+  String get ecuStudioRomDefFailMixedFormat;
+
+  /// Definition rejection: a definition has no id.
+  ///
+  /// In en, this message translates to:
+  /// **'A definition has no ID.'**
+  String get ecuStudioRomDefFailMissingId;
+
+  /// Definition rejection: two definitions share one id.
+  ///
+  /// In en, this message translates to:
+  /// **'Two definitions share the same ID.'**
+  String get ecuStudioRomDefFailDuplicateId;
+
+  /// Definition rejection: a number or a byte order in a definition cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'A definition holds a number or a byte order that cannot be read.'**
+  String get ecuStudioRomDefFailBadValue;
+
+  /// Definition rejection: a definition names the same scaling or the same base twice.
+  ///
+  /// In en, this message translates to:
+  /// **'A definition names the same scaling or the same base twice.'**
+  String get ecuStudioRomDefFailDuplicateName;
+
+  /// Definition rejection: a definition refers to another file by path.
+  ///
+  /// In en, this message translates to:
+  /// **'A definition refers to another file by a path. Only plain names are accepted.'**
+  String get ecuStudioRomDefFailPathReference;
+
+  /// Definition rejection: a base definition is not among the imported files.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing base: a definition inherits from one that is not in the imported files. Import the file that contains it.'**
+  String get ecuStudioRomDefFailMissingBase;
+
+  /// Definition rejection: definitions inherit from each other in a cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inheritance cycle: the definitions inherit from each other in a circle.'**
+  String get ecuStudioRomDefFailCycle;
+
+  /// Definition rejection: the inheritance chain is deeper than eight levels.
+  ///
+  /// In en, this message translates to:
+  /// **'The inheritance chain is deeper than 8 levels.'**
+  String get ecuStudioRomDefFailTooDeep;
+
+  /// Definition rejection: the chosen id is not in the imported files.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen definition is not in the imported files.'**
+  String get ecuStudioRomDefFailUnknownDefinition;
+
+  /// Section heading above the table browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration tables'**
+  String get ecuStudioRomTablesSection;
+
+  /// Shown in the table browser when no definition is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a definition to list the tables of this file.'**
+  String get ecuStudioRomTablesNeedDefinition;
+
+  /// Count of tables that can be edited, at the top of the table browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be edited: {count}'**
+  String ecuStudioRomCountEditable(int count);
+
+  /// Count of view-only tables, at the top of the table browser.
+  ///
+  /// In en, this message translates to:
+  /// **'View only: {count}'**
+  String ecuStudioRomCountViewOnly(int count);
+
+  /// Count of tables that cannot be shown, at the top of the table browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be shown: {count}'**
+  String ecuStudioRomCountUnavailable(int count);
+
+  /// Label and hint of the search field above the table list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tables by name'**
+  String get ecuStudioRomSearchTables;
+
+  /// Shown when the search matches no table.
+  ///
+  /// In en, this message translates to:
+  /// **'No table matches the search.'**
+  String get ecuStudioRomNoTableMatches;
+
+  /// Group heading for tables whose definition names no category.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get ecuStudioRomUncategorized;
+
+  /// Screen-reader hint on a table row: activating it opens the table.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the table'**
+  String get ecuStudioRomOpenTable;
+
+  /// Access tier of a table: its cells can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be edited'**
+  String get ecuStudioRomTierEditable;
+
+  /// Access tier of a table: it is shown but cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get ecuStudioRomTierViewOnly;
+
+  /// Access tier of a table: it cannot be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be shown'**
+  String get ecuStudioRomTierUnavailable;
+
+  /// Why a table cannot be shown: its definition lacks an address, type, size or byte order.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition leaves out something needed to read this table (address, storage type, size or byte order).'**
+  String get ecuStudioRomWhyUnresolved;
+
+  /// Why a table cannot be shown: it uses a definition feature the app does not decode.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition uses a feature for this table that this app does not decode.'**
+  String get ecuStudioRomWhyUnsupported;
+
+  /// Why a table cannot be shown: its definition is inconsistent.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition of this table contradicts itself or cannot be read.'**
+  String get ecuStudioRomWhyInvalid;
+
+  /// Why a table cannot be shown: its bytes lie outside the file.
+  ///
+  /// In en, this message translates to:
+  /// **'The table or one of its axes lies outside this file.'**
+  String get ecuStudioRomWhyOutsideImage;
+
+  /// Why a table is view only: the definition is for another file size.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition is for a file of a different size.'**
+  String get ecuStudioRomWhyDefSize;
+
+  /// Why a table is view only: the internal id differs from the definition's.
+  ///
+  /// In en, this message translates to:
+  /// **'The internal ID in this file differs from the definition\'s.'**
+  String get ecuStudioRomWhyDefId;
+
+  /// Why a table is view only: the definition cannot be checked against the file.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be checked that the definition belongs to this file.'**
+  String get ecuStudioRomWhyDefNotCheckable;
+
+  /// Why a table is view only: the definition gives no reverse formula.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition gives no formula for turning a value back into stored data.'**
+  String get ecuStudioRomWhyNoInverse;
+
+  /// Why a table is view only: the reverse formula cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition\'s reverse formula cannot be read.'**
+  String get ecuStudioRomWhyInverseInvalid;
+
+  /// Why a table is view only: the reverse formula does not undo the forward one.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition\'s reverse formula does not undo its forward formula.'**
+  String get ecuStudioRomWhyInverseInconsistent;
+
+  /// Why a table is view only: it holds fixed labels, not stored values.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry holds fixed labels, not values stored in the file.'**
+  String get ecuStudioRomWhyNothingToEdit;
+
+  /// Why a table is view only: no ECU profile is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No ECU profile is chosen.'**
+  String get ecuStudioRomWhyNoProfile;
+
+  /// Why a table is view only: the file length differs from the profile's ROM size.
+  ///
+  /// In en, this message translates to:
+  /// **'The file length differs from the chosen profile\'s ROM size.'**
+  String get ecuStudioRomWhyProfileGeometry;
+
+  /// Why a table is view only: it touches a region the profile marks as protected.
+  ///
+  /// In en, this message translates to:
+  /// **'The table touches a region the profile marks as protected.'**
+  String get ecuStudioRomWhyProtected;
+
+  /// Why a table is view only: it touches a region the profile says cannot be read over OBD.
+  ///
+  /// In en, this message translates to:
+  /// **'The table touches a region the profile says cannot be read over OBD.'**
+  String get ecuStudioRomWhyUnreadable;
+
+  /// Why a table is view only: it touches the region the profile reserves for the checksum table.
+  ///
+  /// In en, this message translates to:
+  /// **'The table touches the region the profile reserves for the checksum table.'**
+  String get ecuStudioRomWhyChecksumRegion;
+
+  /// Why a table is view only: it overlaps the checksum table itself.
+  ///
+  /// In en, this message translates to:
+  /// **'The table overlaps the checksum table itself.'**
+  String get ecuStudioRomWhyChecksumTable;
+
+  /// Why a table is view only: it covers the bytes that identify the file to the definition.
+  ///
+  /// In en, this message translates to:
+  /// **'The table covers the bytes the definition identifies this file by.'**
+  String get ecuStudioRomWhyInternalId;
+
+  /// Why a table is view only: the open manifest contradicts the file. Tells the way out.
+  ///
+  /// In en, this message translates to:
+  /// **'The open manifest does not describe this file. Open the right manifest or remove this one.'**
+  String get ecuStudioRomWhyManifestMismatch;
+
+  /// Why a table is view only: the manifest says its bytes are fill, not ECU content.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest says these bytes are fill, not content read from an ECU.'**
+  String get ecuStudioRomWhyCoverageFill;
+
+  /// Why a table is view only: the manifest says its bytes were not read.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest says these bytes were not read from the ECU.'**
+  String get ecuStudioRomWhyCoverageNotRead;
+
+  /// Size line of a table: number of columns and rows.
+  ///
+  /// In en, this message translates to:
+  /// **'{columns} columns by {rows} rows'**
+  String ecuStudioRomTableSize(int columns, int rows);
+
+  /// Unit of the table's values as the definition states it.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are in {units}'**
+  String ecuStudioRomTableUnits(String units);
+
+  /// Used where the definition states no unit. Never replaced by a guessed unit.
+  ///
+  /// In en, this message translates to:
+  /// **'unit not stated'**
+  String get ecuStudioRomUnitNotStated;
+
+  /// Names the axis that labels the columns, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Column axis: {name} ({units})'**
+  String ecuStudioRomAxisColumns(String name, String units);
+
+  /// Names the axis that labels the rows, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Row axis: {name} ({units})'**
+  String ecuStudioRomAxisRows(String name, String units);
+
+  /// Screen-reader label of a grid cell: its position only. Rows and columns count from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}'**
+  String ecuStudioRomCellLabel(int row, int column);
+
+  /// Screen-reader label of a grid cell that differs from the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, changed'**
+  String ecuStudioRomCellLabelChanged(int row, int column);
+
+  /// Short visible mark beside a value that differs from the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get ecuStudioRomChangedMark;
+
+  /// Shown in a cell whose scaled value cannot be computed. Never a placeholder number.
+  ///
+  /// In en, this message translates to:
+  /// **'no value'**
+  String get ecuStudioRomNoScaledValue;
+
+  /// Shown under the grid before any cell is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a cell to see its values.'**
+  String get ecuStudioRomSelectCellHint;
+
+  /// Heading of the selected-cell panel. Rows and columns count from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected cell: row {row}, column {column}'**
+  String ecuStudioRomSelectedCell(int row, int column);
+
+  /// Scaled (engineering) value of the selected cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled value: {value}'**
+  String ecuStudioRomScaledValue(String value);
+
+  /// Shown when the scaled value of the selected cell cannot be computed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled value: cannot be computed from the definition'**
+  String get ecuStudioRomScaledValueUnavailable;
+
+  /// Stored raw value of the selected cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored raw value: {value}'**
+  String ecuStudioRomRawValue(String value);
+
+  /// Switch that reveals hex addresses and raw bytes, hidden by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Show addresses and raw bytes'**
+  String get ecuStudioRomAdvancedToggle;
+
+  /// Advanced detail: offset of the selected cell in the file, in hexadecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset in the file: {address}'**
+  String ecuStudioRomCellAddress(String address);
+
+  /// Advanced detail: the bytes of the selected cell as they are in the OPENED file, in hexadecimal. Not the edited value.
+  ///
+  /// In en, this message translates to:
+  /// **'Bytes in the opened file, before any edit: {bytes}'**
+  String ecuStudioRomCellOriginalBytes(String bytes);
+
+  /// Table view status: the table is shown from the working copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Values shown are those of the working copy, including your edits.'**
+  String get ecuStudioRomViewStatusOk;
+
+  /// Table view status: the table is not in the chosen definition.
+  ///
+  /// In en, this message translates to:
+  /// **'This table is not in the chosen definition.'**
+  String get ecuStudioRomViewStatusUnknown;
+
+  /// Table view status: the table cannot be shown; the reasons follow.
+  ///
+  /// In en, this message translates to:
+  /// **'This table cannot be shown, for the reasons below.'**
+  String get ecuStudioRomViewStatusUnavailable;
+
+  /// Label of the number field for a new cell value, in the table's unit.
+  ///
+  /// In en, this message translates to:
+  /// **'New value ({units})'**
+  String ecuStudioRomEditFieldLabel(String units);
+
+  /// Button that writes the entered value into the selected cell of the working copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to working copy'**
+  String get ecuStudioRomEditApply;
+
+  /// Shown when the entered text is not a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number.'**
+  String get ecuStudioRomEditNotANumber;
+
+  /// Feedback after an edit: the value actually stored after rounding, next to what was entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored after rounding: {stored}. You entered {requested}.'**
+  String ecuStudioRomEditStored(String stored, String requested);
+
+  /// Edit rejection: the table is view only.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: this table is view only.'**
+  String get ecuStudioRomEditRejectNotEditable;
+
+  /// Edit rejection: the cell is outside the table.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: that cell is outside the table.'**
+  String get ecuStudioRomEditRejectCellRange;
+
+  /// Edit rejection: the value is not a finite number.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the value is not a finite number.'**
+  String get ecuStudioRomEditRejectNonFinite;
+
+  /// Edit rejection: the value is outside the range the definition declares.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the value is outside the range the definition declares for this table.'**
+  String get ecuStudioRomEditRejectDeclaredRange;
+
+  /// Edit rejection: the value does not fit the storage type.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the value does not fit this table\'s storage type.'**
+  String get ecuStudioRomEditRejectStorageRange;
+
+  /// Edit rejection: the reverse formula could not turn the value into stored data.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the definition\'s reverse formula could not convert this value.'**
+  String get ecuStudioRomEditRejectInverse;
+
+  /// Edit rejection: the cell already stores that value.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed: the cell already stores that value.'**
+  String get ecuStudioRomEditRejectNoChange;
+
+  /// Edit rejection: the edit would have changed bytes outside its table and was discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'The edit was discarded: it would have changed bytes outside this table.'**
+  String get ecuStudioRomEditRejectInconsistent;
+
+  /// Feedback after undo or redo moved one step.
+  ///
+  /// In en, this message translates to:
+  /// **'The edit history moved one step.'**
+  String get ecuStudioRomHistoryApplied;
+
+  /// Feedback when there is nothing to undo or redo.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no step to take in the edit history.'**
+  String get ecuStudioRomHistoryNothing;
+
+  /// Feedback when an undo or redo step was discarded because it would have changed bytes outside its table.
+  ///
+  /// In en, this message translates to:
+  /// **'The step was discarded: it would have changed bytes outside its table.'**
+  String get ecuStudioRomHistoryInconsistent;
+
+  /// Tooltip and label of the undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last edit'**
+  String get ecuStudioRomUndo;
+
+  /// Tooltip and label of the redo button.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo the undone edit'**
+  String get ecuStudioRomRedo;
+
+  /// Section heading above the summary of edits on the main screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits'**
+  String get ecuStudioRomChangesSection;
+
+  /// Title of the screen that lists every change against the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get ecuStudioRomChangesTitle;
+
+  /// Summary of the working copy against the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed cells: {cells}, in {tables} tables. Bytes that differ from the opened file: {bytes}.'**
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes);
+
+  /// Shown when the working copy equals the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes. The working copy equals the opened file.'**
+  String get ecuStudioRomNoChanges;
+
+  /// Button on the main screen that opens the change review and export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes and export'**
+  String get ecuStudioRomReviewChanges;
+
+  /// Heading above the per-cell list of changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed cells, before and after'**
+  String get ecuStudioRomChangedCellsHeading;
+
+  /// One changed cell: position, value before and value after. Rows and columns count from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}: {before} became {after}'**
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  );
+
+  /// Heading above the list of byte ranges that differ from the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'Byte ranges that differ from the opened file'**
+  String get ecuStudioRomChangedRangesHeading;
+
+  /// One byte range: first offset, offset just past the end (both hexadecimal) and its length.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} up to, not including, {end}: {count} bytes'**
+  String ecuStudioRomByteRange(String start, String end, int count);
+
+  /// Shown when a long list is cut: how many entries are shown out of how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} of {total}.'**
+  String ecuStudioRomListFirstOf(int shown, int total);
+
+  /// Shown when the engine itself cut a list short, so the total is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'The list was cut short; more entries exist than are shown.'**
+  String get ecuStudioRomListCut;
+
+  /// Heading above the checksum status of the working copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum status'**
+  String get ecuStudioRomChecksumHeading;
+
+  /// Checksum state: the app has no layout for this ROM's checksum table. It must not offer to guess.
+  ///
+  /// In en, this message translates to:
+  /// **'This app does not know where this ROM\'s checksum table is. Checksums are not checked and are not updated.'**
+  String get ecuStudioRomChecksumUnknownLayout;
+
+  /// Checksum state: the stated checksum table location lies outside the file.
+  ///
+  /// In en, this message translates to:
+  /// **'The stated location of the checksum table lies outside this file.'**
+  String get ecuStudioRomChecksumOutOfBounds;
+
+  /// Checksum state: the checksum table was read; the verdict follows.
+  ///
+  /// In en, this message translates to:
+  /// **'The checksum table of the working copy was read.'**
+  String get ecuStudioRomChecksumReported;
+
+  /// Checksum verdict: every active entry is internally consistent. Must not imply the ECU accepts the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Every active checksum entry agrees with the bytes it covers. This says nothing about what an ECU accepts.'**
+  String get ecuStudioRomChecksumVerdictOk;
+
+  /// Checksum verdict: every entry is disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Every checksum entry is marked as disabled.'**
+  String get ecuStudioRomChecksumVerdictDisabled;
+
+  /// Checksum verdict: at least one entry does not match.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one checksum entry does not agree with the bytes it covers.'**
+  String get ecuStudioRomChecksumVerdictMismatch;
+
+  /// Checksum verdict: at least one entry cannot be computed.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one checksum entry cannot be computed.'**
+  String get ecuStudioRomChecksumVerdictUncomputable;
+
+  /// Button that builds the export and opens its summary before anything is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to a new file'**
+  String get ecuStudioRomExport;
+
+  /// Title of the summary dialog shown before an export is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you export'**
+  String get ecuStudioRomExportTitle;
+
+  /// Export summary: what changed against the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed: {cells} table cells; {bytes} bytes differ from the opened file.'**
+  String ecuStudioRomExportChanged(int cells, int bytes);
+
+  /// Export summary: checksums were not updated because the app has no checksum layout for this ROM.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksums were not updated: this app does not know where this ROM\'s checksum table is.'**
+  String get ecuStudioRomExportChecksumsNotUpdated;
+
+  /// Export summary: how many checksum entries were rewritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum entries rewritten in the export: {count}.'**
+  String ecuStudioRomExportChecksumsUpdated(int count);
+
+  /// Export summary: shortened hash of the opened file.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash of the opened file: {hash}'**
+  String ecuStudioRomExportHashOriginal(String hash);
+
+  /// Export summary: shortened hash of the image that would be written.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash of the export: {hash}'**
+  String ecuStudioRomExportHashNew(String hash);
+
+  /// Export summary verdict, stated as a fact and not as an error: the export is not eligible for programming review.
+  ///
+  /// In en, this message translates to:
+  /// **'This export is not eligible for programming review.'**
+  String get ecuStudioRomReviewNotEligible;
+
+  /// Export summary verdict when no blocker was found. Must say the app cannot program an ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'This app found nothing that rules the export out of a programming review. The app itself cannot program an ECU.'**
+  String get ecuStudioRomReviewEligible;
+
+  /// Heading above the list of reasons the export is not eligible for programming review.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it is not eligible'**
+  String get ecuStudioRomReviewReasonsHeading;
+
+  /// Programming-review blocker: no ECU profile was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No ECU profile was chosen.'**
+  String get ecuStudioRomBlockerNoProfile;
+
+  /// Programming-review blocker: file length differs from the profile's ROM size.
+  ///
+  /// In en, this message translates to:
+  /// **'The file length differs from the profile\'s ROM size.'**
+  String get ecuStudioRomBlockerProfileGeometry;
+
+  /// Programming-review blocker: no definition was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition was chosen.'**
+  String get ecuStudioRomBlockerNoDefinition;
+
+  /// Programming-review blocker: no backup manifest came with the file.
+  ///
+  /// In en, this message translates to:
+  /// **'The file came without a backup manifest, so nothing states where its bytes come from.'**
+  String get ecuStudioRomBlockerNoManifest;
+
+  /// Programming-review blocker: the manifest does not describe the file.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest does not describe this file.'**
+  String get ecuStudioRomBlockerManifestNotValidated;
+
+  /// Programming-review blocker: the app has no checksum table layout for this ROM.
+  ///
+  /// In en, this message translates to:
+  /// **'This app does not know where the checksum table is, so checksums were not updated.'**
+  String get ecuStudioRomBlockerNoChecksumLayout;
+
+  /// Programming-review blocker: not every checksum entry is consistent after recomputing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every checksum entry is consistent after recomputing.'**
+  String get ecuStudioRomBlockerChecksumEntries;
+
+  /// Programming-review blocker: some changed bytes belong to no table.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changed bytes belong to no table.'**
+  String get ecuStudioRomBlockerUnattributed;
+
+  /// Programming-review blocker: an edit also changed a table that is not editable.
+  ///
+  /// In en, this message translates to:
+  /// **'An edit also changed a table that shares its bytes and is not editable.'**
+  String get ecuStudioRomBlockerChangedNotEditable;
+
+  /// Export summary: the export goes to new files and the opened file is left as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'The export is written as a new file with its own manifest. The opened file is not changed.'**
+  String get ecuStudioRomExportNewFileNote;
+
+  /// Button in the export summary that writes the new files.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the new files'**
+  String get ecuStudioRomExportConfirm;
+
+  /// Button that closes a dialog of the ROM workspace without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ecuStudioRomCancel;
+
+  /// Button that closes an informational dialog of the ROM workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ecuStudioRomClose;
+
+  /// Export refusal: the working copy differs from the opened file outside any table.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the working copy differs from the opened file outside any table.'**
+  String get ecuStudioRomRefusedUnattributed;
+
+  /// Export refusal: the checksum table location lies outside the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the checksum table location lies outside the file.'**
+  String get ecuStudioRomRefusedChecksumBounds;
+
+  /// Export refusal: a checksum entry cannot be recomputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: a checksum entry cannot be recomputed.'**
+  String get ecuStudioRomRefusedChecksumEntry;
+
+  /// Export refusal: the manifest for the export could not be built.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the manifest for the export could not be built.'**
+  String get ecuStudioRomRefusedManifest;
+
+  /// Export refusal: a recomputed checksum would land in bytes the manifest declares as fill.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: a recomputed checksum would be written into bytes the manifest declares as fill.'**
+  String get ecuStudioRomRefusedCoverage;
+
+  /// Screen-reader label of the progress indicator while the export files are written.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the export files'**
+  String get ecuStudioRomSaving;
+
+  /// Shown after a successful export: where the two new files are, relative to the app's documents folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Written to the app\'s documents folder: {image} and {manifest}.'**
+  String ecuStudioRomSaved(String image, String manifest);
+
+  /// Export failure: the target would be the opened file itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: the target would be the opened file itself.'**
+  String get ecuStudioRomSaveFailedTargetIsSource;
+
+  /// Export failure: another recording, export or share is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: another recording, export or share is in progress. Try again when it has finished.'**
+  String get ecuStudioRomSaveFailedBusy;
+
+  /// Export failure: the files could not be written; nothing was kept.
+  ///
+  /// In en, this message translates to:
+  /// **'The export files could not be written. Nothing was kept.'**
+  String get ecuStudioRomSaveFailedStorage;
+
+  /// Title of the confirmation shown before an action that reopens the workspace while edits exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your edits?'**
+  String get ecuStudioRomDiscardTitle;
+
+  /// Body of the discard confirmation. Says what is lost and what is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'This step reopens the workspace. Edits that were not exported are lost; files already exported stay where they are.'**
+  String get ecuStudioRomDiscardBody;
+
+  /// Button that confirms discarding the edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard edits'**
+  String get ecuStudioRomDiscardConfirm;
+
+  /// Button on the main screen that opens the comparison with a second ROM file.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with another file'**
+  String get ecuStudioRomCompare;
+
+  /// Title of the comparison screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare ROM files'**
+  String get ecuStudioRomCompareTitle;
+
+  /// Tells the reader that the comparison uses the file as opened, not the working copy with edits.
+  ///
+  /// In en, this message translates to:
+  /// **'The comparison uses the file as it was opened, not your edits.'**
+  String get ecuStudioRomCompareNote;
+
+  /// Button that opens the file dialog to choose the second ROM file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the second file'**
+  String get ecuStudioRomComparePick;
+
+  /// Heading above the name, length and hash of the second file.
+  ///
+  /// In en, this message translates to:
+  /// **'Second file'**
+  String get ecuStudioRomCompareSecondFile;
+
+  /// Comparison verdict: the two files have the same bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical: the two files have the same bytes.'**
+  String get ecuStudioRomCompareIdentical;
+
+  /// Comparison verdict: the two files differ.
+  ///
+  /// In en, this message translates to:
+  /// **'Different: the two files do not have the same bytes.'**
+  String get ecuStudioRomCompareDifferent;
+
+  /// Comparison verdict: the two files cannot be compared; the reason follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Not comparable: the two files cannot be compared byte by byte.'**
+  String get ecuStudioRomCompareNotComparable;
+
+  /// Reason two files are not comparable: different lengths.
+  ///
+  /// In en, this message translates to:
+  /// **'The two files have different lengths.'**
+  String get ecuStudioRomCompareReasonLength;
+
+  /// Reason two files are not comparable: there is no byte to compare.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no byte to compare.'**
+  String get ecuStudioRomCompareReasonNothing;
+
+  /// How many bytes differ out of how many were compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Bytes that differ: {differing} of the {compared} compared.'**
+  String ecuStudioRomCompareCounts(int differing, int compared);
+
+  /// Heading above the first differing byte ranges of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'First ranges that differ'**
+  String get ecuStudioRomCompareRangesHeading;
+
+  /// Names the tables of the chosen definition whose bytes overlap a differing range.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables that touch this range: {tables}'**
+  String ecuStudioRomCompareTables(String tables);
+
+  /// Shown for a differing range that no table of the chosen definition covers.
+  ///
+  /// In en, this message translates to:
+  /// **'No table of the chosen definition covers this range.'**
+  String get ecuStudioRomCompareNoTable;
+
+  /// Shown when no definition is chosen, so differing ranges are not matched to tables.
+  ///
+  /// In en, this message translates to:
+  /// **'No definition is chosen, so ranges are not matched to tables.'**
+  String get ecuStudioRomCompareNoDefinition;
+
+  /// ECU Studio logger screen: app bar title. The logger only reads values.
+  ///
+  /// In en, this message translates to:
+  /// **'SSM logger (read-only)'**
+  String get ecuStudioLoggerTitle;
+
+  /// ECU Studio logger screen: fixed safety notice at the top, always visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only while the vehicle is stationary. Do not operate this screen while driving.'**
+  String get ecuStudioLoggerNoticeStationary;
+
+  /// ECU Studio logger screen: fixed one-line notice. There is no background service, so logging ends when the screen is left or the app is backgrounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging runs only while this screen is open. It stops when you leave the screen or the app goes to the background.'**
+  String get ecuStudioLoggerNoticeScreenOnly;
+
+  /// ECU Studio logger screen: empty state title when no adapter session is open.
+  ///
+  /// In en, this message translates to:
+  /// **'No adapter session is open'**
+  String get ecuStudioLoggerNoLinkTitle;
+
+  /// ECU Studio logger screen: empty state body when no adapter session is open. Tells the reader where to open one and that this screen never shows demo data.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an adapter session from the ECU Studio hub first. This screen has no demo data.'**
+  String get ecuStudioLoggerNoLinkBody;
+
+  /// ECU Studio logger screen: button in the no-session empty state that navigates to the ECU Studio hub.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the ECU Studio hub'**
+  String get ecuStudioLoggerBackToHub;
+
+  /// ECU Studio logger screen: label shown when the open session is not a live vehicle, so every value on the screen is demo or replayed data.
+  ///
+  /// In en, this message translates to:
+  /// **'The open session is not a live vehicle. Values come from demo or replayed data.'**
+  String get ecuStudioLoggerOriginNotVehicle;
+
+  /// ECU Studio logger screen: section heading for the imported logger definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'Logger definition'**
+  String get ecuStudioLoggerDefinitionHeading;
+
+  /// ECU Studio logger screen: shown when no definition is imported. States that the app ships none and the user must supply a RomRaider-style logger.xml.
+  ///
+  /// In en, this message translates to:
+  /// **'No logger definition is imported. The app ships none: import a RomRaider-style logger.xml file that you supply.'**
+  String get ecuStudioLoggerDefinitionEmpty;
+
+  /// ECU Studio logger screen: button that opens the system file picker to import a logger definition.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a logger definition'**
+  String get ecuStudioLoggerDefinitionImport;
+
+  /// ECU Studio logger screen: title of the system file picker dialog for the logger definition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logger definition file'**
+  String get ecuStudioLoggerDefinitionPickerTitle;
+
+  /// ECU Studio logger screen: progress text while the chosen definition file is being read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file…'**
+  String get ecuStudioLoggerDefinitionLoading;
+
+  /// ECU Studio logger screen: base name of the imported definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported file: {name}'**
+  String ecuStudioLoggerDefinitionFile(String name);
+
+  /// ECU Studio logger screen: first twelve hex digits of the SHA-256 of the imported definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 (first 12 digits): {hash}'**
+  String ecuStudioLoggerDefinitionSha(String hash);
+
+  /// ECU Studio logger screen: how many entries of each kind were parsed from the definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsed entries. Parameters: {parameters}. Switches: {switches}. ECU-specific parameters: {extended}.'**
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  );
+
+  /// ECU Studio logger screen: shown when a chosen file was rejected. The reason placeholder is a full sentence from the rejection reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was not imported. {reason}'**
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason);
+
+  /// ECU Studio logger screen: shown when the system file picker failed or the file could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened or read. Nothing was imported.'**
+  String get ecuStudioLoggerDefinitionPickerFailed;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: larger than the size limit.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than the size limit for definition files.'**
+  String get ecuStudioLoggerRejectTooLarge;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: the file is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty.'**
+  String get ecuStudioLoggerRejectEmpty;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: bytes are not valid text in the declared encoding.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not valid text in its declared encoding.'**
+  String get ecuStudioLoggerRejectMalformedEncoding;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: the text encoding is not supported.
+  ///
+  /// In en, this message translates to:
+  /// **'The file uses a text encoding that is not supported.'**
+  String get ecuStudioLoggerRejectUnsupportedEncoding;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: it contains a DOCTYPE declaration that is refused because it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains a DOCTYPE declaration that is refused: it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.'**
+  String get ecuStudioLoggerRejectDoctype;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: it declares XML entities.
+  ///
+  /// In en, this message translates to:
+  /// **'The file declares XML entities, which is refused.'**
+  String get ecuStudioLoggerRejectEntity;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: it is not well-formed XML.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not well-formed XML.'**
+  String get ecuStudioLoggerRejectXmlSyntax;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: it exceeds one of the XML reader's structural limits.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds a limit of the XML reader (number of elements, nesting depth, attributes per element, attribute length or text length).'**
+  String get ecuStudioLoggerRejectStructureLimit;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: an element repeats an attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'An element in the file repeats the same attribute.'**
+  String get ecuStudioLoggerRejectDuplicateAttribute;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: the root element is not logger, so it is not a RomRaider logger definition.
+  ///
+  /// In en, this message translates to:
+  /// **'The root element is not <logger>, so this is not a RomRaider-style logger definition.'**
+  String get ecuStudioLoggerRejectWrongRoot;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: no protocol with the id SSM.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no protocol with the id SSM.'**
+  String get ecuStudioLoggerRejectNoSsm;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: more than one protocol with the id SSM.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has more than one protocol with the id SSM.'**
+  String get ecuStudioLoggerRejectDuplicateSsm;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: more entries than the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'The file lists more entries than the limit allows.'**
+  String get ecuStudioLoggerRejectTooManyEntries;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: an entry has a missing or overlong id.
+  ///
+  /// In en, this message translates to:
+  /// **'An entry in the file has a missing or overlong id.'**
+  String get ecuStudioLoggerRejectInvalidEntryId;
+
+  /// ECU Studio logger screen: reason a logger definition file was rejected: two entries share one id.
+  ///
+  /// In en, this message translates to:
+  /// **'Two entries in the file share the same id.'**
+  String get ecuStudioLoggerRejectDuplicateEntryId;
+
+  /// ECU Studio logger screen: section heading for the SSM ECU init step.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU connection for logging'**
+  String get ecuStudioLoggerEcuHeading;
+
+  /// ECU Studio logger screen: the CAN identifiers the logger addresses. They are an assumption of the bundled profile and cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine ECU address assumed by this profile: request {request}, response {response}. It cannot be changed here.'**
+  String ecuStudioLoggerEcuAddress(String request, String response);
+
+  /// ECU Studio logger screen: button that performs one SSM ECU init through the open adapter session.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the ECU for logging'**
+  String get ecuStudioLoggerEcuConnect;
+
+  /// ECU Studio logger screen: explains what the connect button sends. The logger never writes to the ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends one SSM init request through the open adapter session. The logger only reads; it writes nothing to the ECU.'**
+  String get ecuStudioLoggerEcuConnectHint;
+
+  /// ECU Studio logger screen: progress text while waiting for the ECU init answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the ECU answer…'**
+  String get ecuStudioLoggerEcuConnecting;
+
+  /// ECU Studio logger screen: shown in the ECU section while no definition is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a logger definition first.'**
+  String get ecuStudioLoggerEcuNeedsDefinition;
+
+  /// ECU Studio logger screen: shown when the ECU init did not succeed. The reason placeholder is a full sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU connection was not established. {reason}'**
+  String ecuStudioLoggerEcuNotConnected(String reason);
+
+  /// ECU Studio logger screen: the ECU id the ECU returned in its init answer, as hex digits.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU ID returned (hex): {id}'**
+  String ecuStudioLoggerEcuId(String id);
+
+  /// ECU Studio logger screen: shown when the ECU answered but supports no entry; the engine reports no id in that case, so it stays unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU ID: unknown. The ECU answered, but it supports no entry of this definition, and the ID is not reported in that case.'**
+  String get ecuStudioLoggerEcuIdUnknown;
+
+  /// ECU Studio logger screen: how many entries of the imported definition this ECU is known to support, out of all entries.
+  ///
+  /// In en, this message translates to:
+  /// **'This ECU supports {supported} of the {total} entries in the definition.'**
+  String ecuStudioLoggerEcuSupported(int supported, int total);
+
+  /// ECU Studio logger screen: heading above the list of unavailable entries grouped by reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable entries, by reason'**
+  String get ecuStudioLoggerEcuUnavailableHeading;
+
+  /// ECU Studio logger screen: number of unavailable entries that share one reason; tapping the row lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries with this reason: {count}. Tap to list them.'**
+  String ecuStudioLoggerEcuUnavailableCount(int count);
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the request named an id that does not exist, named it twice, or named a conversion that does not exist. Not reachable from the screen's own selection.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry was requested in a way the definition does not allow (unknown id, repeated id or missing conversion number).'**
+  String get ecuStudioLoggerUnavailableSelectionError;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: it is a derived parameter calculated from other parameters, which the logger does not support.
+  ///
+  /// In en, this message translates to:
+  /// **'Derived parameter: it is calculated from other parameters, which this logger does not support.'**
+  String get ecuStudioLoggerUnavailableDerived;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the entry is defective in the definition file.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry is defective in the definition file (address, length, bit, capability gate or label).'**
+  String get ecuStudioLoggerUnavailableDefinitionDefect;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the definition names no capability bit, so nothing shows the ECU supports it.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition names no capability bit for this entry, so nothing shows that the ECU supports it.'**
+  String get ecuStudioLoggerUnavailableNoGate;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the capability byte named by the definition lies outside the ECU's answer, so support is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The capability byte named by the definition lies outside the ECU answer, so support is unknown.'**
+  String get ecuStudioLoggerUnavailableGateUnknown;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: its capability bit is not set in the ECU's answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The capability bit for this entry is not set in the ECU answer.'**
+  String get ecuStudioLoggerUnavailableBitClear;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the definition does not list this ECU id for it.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition does not list this ECU ID for the entry.'**
+  String get ecuStudioLoggerUnavailableEcuIdNotListed;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the definition lists this ECU id more than once, or with an address that is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The definition lists this ECU ID more than once for the entry, or with an address that is refused.'**
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: it has no conversion, so its bytes cannot be turned into a value.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry has no conversion, so its bytes cannot be turned into a value.'**
+  String get ecuStudioLoggerUnavailableNoConversion;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: its conversion is not supported (expression, number format, storage type or byte order).
+  ///
+  /// In en, this message translates to:
+  /// **'The conversion of this entry is not supported (expression, number format, storage type or byte order).'**
+  String get ecuStudioLoggerUnavailableConversionUnsupported;
+
+  /// ECU Studio logger screen: reason an entry of the definition is unavailable on the connected ECU: the declared storage type does not match the number of bytes of the entry.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage type of the conversion does not match the number of bytes of the entry.'**
+  String get ecuStudioLoggerUnavailableWidthMismatch;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: another logger operation is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Another logger operation is already running.'**
+  String get ecuStudioLoggerStartAlreadyActive;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the open adapter session cannot address a single ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'The open adapter session cannot address a single ECU, which this logger needs.'**
+  String get ecuStudioLoggerStartCapabilityMissing;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: no parameter is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'No parameter is selected.'**
+  String get ecuStudioLoggerStartNoSelection;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: an earlier request is still held by the adapter link.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier request has not been released by the adapter yet. Wait a moment and try again.'**
+  String get ecuStudioLoggerStartLinkBusy;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the adapter connection changed before the ECU answered.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter connection changed before the ECU answered.'**
+  String get ecuStudioLoggerStartRetired;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: it was stopped before the ECU answered.
+  ///
+  /// In en, this message translates to:
+  /// **'It was stopped before the ECU answered.'**
+  String get ecuStudioLoggerStartStopped;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the ECU did not answer the init request.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU did not answer the init request.'**
+  String get ecuStudioLoggerStartInitNoAnswer;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the ECU's answer to the init request could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU answer to the init request could not be read.'**
+  String get ecuStudioLoggerStartInitMalformed;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the ECU refused the init request.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU refused the init request.'**
+  String get ecuStudioLoggerStartInitNegative;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the adapter link reported a failure while sending.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter reported a failure while sending the request.'**
+  String get ecuStudioLoggerStartLinkFailure;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: the ECU supports none of the selected parameters.
+  ///
+  /// In en, this message translates to:
+  /// **'This ECU supports none of the selected parameters.'**
+  String get ecuStudioLoggerStartNothingAvailable;
+
+  /// ECU Studio logger screen: reason the ECU init or the start of logging failed: one selected parameter spans more addresses than one request may carry.
+  ///
+  /// In en, this message translates to:
+  /// **'A selected parameter spans more addresses than one request may carry.'**
+  String get ecuStudioLoggerStartExceedsCap;
+
+  /// ECU Studio logger screen: section heading for choosing the parameters to log.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameters to log'**
+  String get ecuStudioLoggerSelectionHeading;
+
+  /// ECU Studio logger screen: how many parameters are selected and the most one run may log.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count} of at most {cap}'**
+  String ecuStudioLoggerSelectionCount(int count, int cap);
+
+  /// ECU Studio logger screen: how many read requests one polling cycle sends for the current selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Read requests per cycle for this selection: {count}'**
+  String ecuStudioLoggerSelectionRequests(int count);
+
+  /// ECU Studio logger screen: button that opens the searchable multi-select list of supported parameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose parameters'**
+  String get ecuStudioLoggerSelectionChoose;
+
+  /// ECU Studio logger screen: shown in the parameter section before the ECU init succeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the ECU first. Only parameters it supports can be chosen.'**
+  String get ecuStudioLoggerSelectionNeedsEcu;
+
+  /// ECU Studio logger screen: label of the search field in the parameter list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or id'**
+  String get ecuStudioLoggerSelectionSearch;
+
+  /// ECU Studio logger screen: shown in the parameter list when the search matches nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported parameter matches the search.'**
+  String get ecuStudioLoggerSelectionNoMatch;
+
+  /// ECU Studio logger screen: shown in the parameter list when the selection holds the most parameters a run may log.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit of {cap} parameters is reached. Remove one to add another.'**
+  String ecuStudioLoggerSelectionCapReached(int cap);
+
+  /// ECU Studio logger screen: shown instead of the choose button while a run is active.
+  ///
+  /// In en, this message translates to:
+  /// **'The selection cannot change while logging. Stop logging to change it.'**
+  String get ecuStudioLoggerSelectionLocked;
+
+  /// ECU Studio logger screen: button that closes the parameter list or the list of unavailable entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the list'**
+  String get ecuStudioLoggerListClose;
+
+  /// ECU Studio logger screen: section heading for starting and stopping logging and the live values.
+  ///
+  /// In en, this message translates to:
+  /// **'Live logging'**
+  String get ecuStudioLoggerRunHeading;
+
+  /// ECU Studio logger screen: button that starts logging the selected parameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Start logging'**
+  String get ecuStudioLoggerRunStart;
+
+  /// ECU Studio logger screen: button that stops logging.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop logging'**
+  String get ecuStudioLoggerRunStop;
+
+  /// ECU Studio logger screen: progress text while a run is starting (a fresh ECU init is in flight).
+  ///
+  /// In en, this message translates to:
+  /// **'Starting: waiting for the ECU answer…'**
+  String get ecuStudioLoggerRunStarting;
+
+  /// ECU Studio logger screen: shown when a start attempt failed. The reason placeholder is a full sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging did not start. {reason}'**
+  String ecuStudioLoggerRunNotStarted(String reason);
+
+  /// ECU Studio logger screen: shown after a run ended. The reason placeholder is a full sentence saying why.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging stopped. {reason}'**
+  String ecuStudioLoggerRunStopped(String reason);
+
+  /// ECU Studio logger screen: shown while a run is active and no sample has arrived yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the first sample…'**
+  String get ecuStudioLoggerRunWaitingFirst;
+
+  /// ECU Studio logger screen: shown in place of a number when a reading failed. A failed reading never shows an older number.
+  ///
+  /// In en, this message translates to:
+  /// **'No value'**
+  String get ecuStudioLoggerRunNoValue;
+
+  /// ECU Studio logger screen: how long ago a parameter was last read successfully, in seconds with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Last good reading: {seconds} s ago'**
+  String ecuStudioLoggerRunAge(String seconds);
+
+  /// ECU Studio logger screen: shown when a parameter has not been read successfully in this run.
+  ///
+  /// In en, this message translates to:
+  /// **'No good reading yet in this run'**
+  String get ecuStudioLoggerRunAgeNever;
+
+  /// ECU Studio logger screen: reason a logging run ended: the user pressed stop.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped it.'**
+  String get ecuStudioLoggerStopRequested;
+
+  /// ECU Studio logger screen: reason a logging run ended: the adapter session was closed or the adapter went away.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter session was closed or the adapter was disconnected.'**
+  String get ecuStudioLoggerStopAdapterClosed;
+
+  /// ECU Studio logger screen: reason a logging run ended: the adapter connection was replaced, so the ECU behind it may not be the same one.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter connection changed, so the ECU behind it may not be the same one.'**
+  String get ecuStudioLoggerStopGenerationChanged;
+
+  /// ECU Studio logger screen: reason a logging run ended: too many consecutive read requests failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many read requests failed in a row.'**
+  String get ecuStudioLoggerStopTooManyFailures;
+
+  /// ECU Studio logger screen: reason a logging run ended: the app could not process a sample.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not process a sample.'**
+  String get ecuStudioLoggerStopConsumerFailed;
+
+  /// ECU Studio logger screen: reason a logging run ended: the logger screen was left.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen was left.'**
+  String get ecuStudioLoggerStopScreenLeft;
+
+  /// ECU Studio logger screen: reason a logging run ended: the app went to the background.
+  ///
+  /// In en, this message translates to:
+  /// **'The app went to the background.'**
+  String get ecuStudioLoggerStopBackgrounded;
+
+  /// ECU Studio logger screen: reason a logging run ended: a different ECU answered at start than the one the parameters were chosen for; nothing was read.
+  ///
+  /// In en, this message translates to:
+  /// **'A different ECU answered than the one the parameters were chosen for. Nothing was read. Connect to the ECU again.'**
+  String get ecuStudioLoggerStopEcuChanged;
+
+  /// ECU Studio logger screen: reason a logging run ended: the adapter session refused to open the addresses of this run for reading, so the run ended before its first read.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter session did not open this run\'s addresses for reading. Nothing was read.'**
+  String get ecuStudioLoggerStopGateRefused;
+
+  /// ECU Studio logger screen: status of one value in the live table: read successfully in this cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read successfully'**
+  String get ecuStudioLoggerValueOk;
+
+  /// ECU Studio logger screen: status of one value in the live table: not read in this cycle because an earlier request of the cycle failed; labelled stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale: not read in this cycle'**
+  String get ecuStudioLoggerValueStale;
+
+  /// ECU Studio logger screen: status of one value in the live table: an answer arrived but could not be used.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer could not be used'**
+  String get ecuStudioLoggerValueMalformed;
+
+  /// ECU Studio logger screen: status of one value in the live table: the ECU did not answer the read request.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the ECU'**
+  String get ecuStudioLoggerValueNoAnswer;
+
+  /// ECU Studio logger screen: status of one value in the live table: the ECU refused the read request.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the ECU'**
+  String get ecuStudioLoggerValueNegative;
+
+  /// ECU Studio logger screen: heading of the statistics strip. Every figure below it was measured in this session; none is a target or a promise.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured in this session'**
+  String get ecuStudioLoggerStatsHeading;
+
+  /// ECU Studio logger screen: measured successful samples per second. The value is a number or the word for unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples per second (measured): {value}'**
+  String ecuStudioLoggerStatsRate(String value);
+
+  /// ECU Studio logger screen: measured median and 95th percentile request latency in milliseconds. Each value is a number or the word for unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Request latency (measured): p50 {p50} ms, p95 {p95} ms'**
+  String ecuStudioLoggerStatsLatency(String p50, String p95);
+
+  /// ECU Studio logger screen: number of failed read requests plus values that could not be scaled, in this session.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed reads: {count}'**
+  String ecuStudioLoggerStatsErrors(int count);
+
+  /// ECU Studio logger screen: number of polling cycles skipped because the app had not finished the previous sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped cycles: {count}'**
+  String ecuStudioLoggerStatsSkipped(int count);
+
+  /// ECU Studio logger screen: time since the run started, as minutes and seconds, or the word for unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time: {time}'**
+  String ecuStudioLoggerStatsElapsed(String time);
+
+  /// ECU Studio logger screen: shown in place of a figure that is not known. Never replaced by a placeholder number.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get ecuStudioLoggerUnknown;
+
+  /// ECU Studio logger screen: section heading for exporting the session's samples as CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Export this session'**
+  String get ecuStudioLoggerExportHeading;
+
+  /// ECU Studio logger screen: states that samples live in memory only and nothing is saved without an explicit export.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples are kept in memory only. Nothing is saved unless you export.'**
+  String get ecuStudioLoggerExportNotPersisted;
+
+  /// ECU Studio logger screen: number of samples currently held in memory for export.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples held in memory: {count}'**
+  String ecuStudioLoggerExportBuffered(int count);
+
+  /// ECU Studio logger screen: notice that the bounded buffer discarded older samples, with the count and the cap.
+  ///
+  /// In en, this message translates to:
+  /// **'Older samples dropped: {count}. Memory holds at most {cap} samples, so the export will not contain them.'**
+  String ecuStudioLoggerExportDropped(int count, int cap);
+
+  /// ECU Studio logger screen: checkbox, off by default. When ticked the exported file names the ECU id.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the ECU ID in the file'**
+  String get ecuStudioLoggerExportIncludeEcuId;
+
+  /// ECU Studio logger screen: button that writes the buffered samples to a CSV file in the app's documents folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Export a CSV file'**
+  String get ecuStudioLoggerExportButton;
+
+  /// ECU Studio logger screen: progress text while the CSV file is being written.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the file…'**
+  String get ecuStudioLoggerExportWriting;
+
+  /// ECU Studio logger screen: shown after an export, with the number of samples written and the full path of the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} samples to: {path}'**
+  String ecuStudioLoggerExportDone(int count, String path);
+
+  /// ECU Studio logger screen: export failure: there are no samples.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no samples to export.'**
+  String get ecuStudioLoggerExportFailedNoSamples;
+
+  /// ECU Studio logger screen: export failure: another file operation of the app is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Another file operation is in progress. Try again when it has finished.'**
+  String get ecuStudioLoggerExportFailedBusy;
+
+  /// ECU Studio logger screen: export failure: the file could not be written.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be written. Nothing was exported.'**
+  String get ecuStudioLoggerExportFailedStorage;
+
+  /// ECU Studio programming simulator: app bar title.
+  ///
+  /// In en, this message translates to:
+  /// **'Programming workflow simulator'**
+  String get ecuStudioSimTitle;
+
+  /// Simulator screen: permanent banner on every state. Must say it is a simulation with no adapter or vehicle and that nothing programs a real ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation. No adapter or vehicle is involved. Nothing here programs a real ECU.'**
+  String get ecuStudioSimBanner;
+
+  /// Simulator screen: one plain sentence that real ECU programming is not available and is gated on bench qualification and human approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Programming a real ECU is not available in this app. It stays disabled until it has passed bench qualification and human approval.'**
+  String get ecuStudioSimNotAvailable;
+
+  /// Simulator screen: shown while the synthetic profile is loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the simulated ECU'**
+  String get ecuStudioSimLoading;
+
+  /// Simulator screen: the synthetic profile could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The synthetic reference profile could not be loaded, so the simulation cannot start.'**
+  String get ecuStudioSimLoadFailed;
+
+  /// Simulator screen: section heading for what the simulation runs against.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated setup'**
+  String get ecuStudioSimSetupHeading;
+
+  /// Simulator screen: section heading for switches that make one simulated preflight input fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated preflight inputs (switch on to make one fail)'**
+  String get ecuStudioSimInputsHeading;
+
+  /// Simulator screen: section heading for the fault injected into the next simulated programming run.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated fault for the next programming run'**
+  String get ecuStudioSimFaultHeading;
+
+  /// Simulator screen: section heading for the run controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated run'**
+  String get ecuStudioSimRunHeading;
+
+  /// Simulator screen: section heading for the list of preflight checks of the simulated session.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated preflight checks'**
+  String get ecuStudioSimChecksHeading;
+
+  /// Simulator screen: section heading for the list of backend steps with the dispatch certainty the engine reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated steps'**
+  String get ecuStudioSimStepsHeading;
+
+  /// Simulator screen: section heading for the state and recovery guidance of the simulated session.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated result'**
+  String get ecuStudioSimResultHeading;
+
+  /// Simulator screen: section heading for the read-only list of journal records.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated journal (read-only)'**
+  String get ecuStudioSimJournalHeading;
+
+  /// Simulator screen: section heading for what the model ECU physically experienced, next to what the session believes.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated ECU: what physically happened in the model'**
+  String get ecuStudioSimOracleHeading;
+
+  /// Simulator setup: which profile the simulation uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile: synthetic reference ECU (simulated, not a real vehicle)'**
+  String get ecuStudioSimProfile;
+
+  /// Simulator setup: the SHA-256 of the image generated in memory for the simulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated image to write, SHA-256: {hash}'**
+  String ecuStudioSimImage(String hash);
+
+  /// Simulator setup: no simulated backup has been read yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulated backup yet. Run the simulated backup read first.'**
+  String get ecuStudioSimBackupNone;
+
+  /// Simulator setup: the simulated backup was read twice by the simulation and both passes were identical.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated backup: read twice by the simulation, both passes identical. SHA-256: {hash}'**
+  String ecuStudioSimBackupVerified(String hash);
+
+  /// Simulator setup: the simulated backup was read completely once, but the second pass did not confirm it.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated backup read completely once only; the second pass did not confirm it.'**
+  String get ecuStudioSimBackupUnverified;
+
+  /// Simulator setup: the simulated backup is incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated backup incomplete: some bytes were never read.'**
+  String get ecuStudioSimBackupPartial;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply reading too old'**
+  String get ecuStudioSimInputSupplyStale;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply outside the simulated range'**
+  String get ecuStudioSimInputSupplyOutOfRange;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone storage too low'**
+  String get ecuStudioSimInputStorageLow;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle reported as moving'**
+  String get ecuStudioSimInputVehicleMoving;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Link not held exclusively'**
+  String get ecuStudioSimInputLinkNotOwned;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter not on the allowed list'**
+  String get ecuStudioSimInputAdapterNotAllowed;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup supplied'**
+  String get ecuStudioSimInputBackupMissing;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Image checksum wrong'**
+  String get ecuStudioSimInputChecksumMismatch;
+
+  /// Simulator screen: switch label. When on, this simulated preflight input fails so the matching check blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Image differs from the one reviewed'**
+  String get ecuStudioSimInputImageNotReviewed;
+
+  /// Simulator screen: label of the fault picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault to inject (simulated)'**
+  String get ecuStudioSimFaultKindLabel;
+
+  /// Simulator screen: label of the picker for the step the fault happens at.
+  ///
+  /// In en, this message translates to:
+  /// **'At step (simulated)'**
+  String get ecuStudioSimFaultStepLabel;
+
+  /// Simulator fault picker: no fault.
+  ///
+  /// In en, this message translates to:
+  /// **'No fault'**
+  String get ecuStudioSimFaultNone;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Link lost before any byte left'**
+  String get ecuStudioSimFaultLinkLossBeforeBytes;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Link lost after part of the request'**
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Link lost after the ECU accepted, before its reply'**
+  String get ecuStudioSimFaultLinkLossAfterAcceptance;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative response'**
+  String get ecuStudioSimFaultNegativeResponse;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'No response (the request was lost)'**
+  String get ecuStudioSimFaultMissingResponse;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout (the ECU acted, its reply came too late)'**
+  String get ecuStudioSimFaultTimeout;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchdog expiry (the ECU leaves programming mode)'**
+  String get ecuStudioSimFaultWatchdogExpiry;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus error'**
+  String get ecuStudioSimFaultBusError;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Another ECU answers'**
+  String get ecuStudioSimFaultIdentityChanged;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'A competing request keeps ours off the bus'**
+  String get ecuStudioSimFaultCompetingRequest;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply drop'**
+  String get ecuStudioSimFaultSupplyDrop;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Written block damaged in transit'**
+  String get ecuStudioSimFaultCorruptedImageBlock;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification mismatch'**
+  String get ecuStudioSimFaultVerificationMismatch;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Read block damaged in transit'**
+  String get ecuStudioSimFaultCorruptedReadBlock;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged without effect'**
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal storage failure'**
+  String get ecuStudioSimFaultJournalStorageFailure;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'App process stopped'**
+  String get ecuStudioSimFaultProcessDeath;
+
+  /// Simulator fault picker: name of one fault the simulation can inject.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate consent and start taps'**
+  String get ecuStudioSimFaultDuplicateTaps;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Identify the ECU (simulated)'**
+  String get ecuStudioSimStepIdentify;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure the supply (simulated)'**
+  String get ecuStudioSimStepMeasureSupply;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter programming mode (simulated)'**
+  String get ecuStudioSimStepEnterProgramming;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Read memory (simulated)'**
+  String get ecuStudioSimStepRead;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase (simulated)'**
+  String get ecuStudioSimStepErase;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Write (simulated)'**
+  String get ecuStudioSimStepWrite;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify (simulated)'**
+  String get ecuStudioSimStepVerify;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave programming mode (simulated)'**
+  String get ecuStudioSimStepLeaveProgramming;
+
+  /// Simulator step list: one backend step of the simulated run, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe the ECU (simulated)'**
+  String get ecuStudioSimStepObserve;
+
+  /// Simulator step list: how many requests of this step the simulated backend received.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests received by the simulated ECU: {count}'**
+  String ecuStudioSimStepRequests(int count);
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported (simulated)'**
+  String get ecuStudioSimStateUnsupported;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Preflight (simulated)'**
+  String get ecuStudioSimStatePreflight;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for consent (simulated)'**
+  String get ecuStudioSimStateAwaitingAuthorization;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to start (simulated)'**
+  String get ecuStudioSimStatePrepared;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the ECU (simulated)'**
+  String get ecuStudioSimStateBackingUp;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup checked (simulated)'**
+  String get ecuStudioSimStateBackupVerified;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing (simulated)'**
+  String get ecuStudioSimStateErasing;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing (simulated)'**
+  String get ecuStudioSimStateWriting;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying (simulated)'**
+  String get ecuStudioSimStateVerifying;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped, nothing destructive done (simulated)'**
+  String get ecuStudioSimStateRefused;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted, observation needed (simulated)'**
+  String get ecuStudioSimStateInterrupted;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unknown (simulated)'**
+  String get ecuStudioSimStateOutcomeUnknown;
+
+  /// Simulator: name of one programming session state, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery required (simulated)'**
+  String get ecuStudioSimStateRecoveryRequired;
+
+  /// Simulator: name of the device-verified state. A simulated run never reaches it; the text says so.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified on a device (never reached in a simulation)'**
+  String get ecuStudioSimStateVerified;
+
+  /// Simulator: the terminal success state of a simulated run. Never called programmed, flashed or verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation completed'**
+  String get ecuStudioSimStateCompletedSimulated;
+
+  /// Simulator result: no simulated session has been opened yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulated session yet'**
+  String get ecuStudioSimNoSession;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent (simulated)'**
+  String get ecuStudioSimCertaintyNotSent;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent and acknowledged (simulated)'**
+  String get ecuStudioSimCertaintyAcknowledged;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, no answer (simulated)'**
+  String get ecuStudioSimCertaintyNoAnswer;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially sent or unknown (simulated)'**
+  String get ecuStudioSimCertaintyPartial;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the ECU (simulated)'**
+  String get ecuStudioSimCertaintyRefused;
+
+  /// Simulator step list: the dispatch certainty the engine reported for the last request of this step, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No request of this kind yet (simulated)'**
+  String get ecuStudioSimCertaintyNone;
+
+  /// Simulator preflight check list: status of one check, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed (simulated)'**
+  String get ecuStudioSimCheckPassed;
+
+  /// Simulator preflight check list: status of one check, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked (simulated)'**
+  String get ecuStudioSimCheckBlocked;
+
+  /// Simulator preflight check list: status of one check, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed (simulated)'**
+  String get ecuStudioSimCheckNotConfirmed;
+
+  /// Simulator preflight check list: why a check that is not blocked is not shown as passed.
+  ///
+  /// In en, this message translates to:
+  /// **'A check is shown as passed only when the whole simulated preflight is clear. Some checks are not evaluated once another one blocks.'**
+  String get ecuStudioSimChecksNote;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile allows this operation'**
+  String get ecuStudioSimBlockerEligibility;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The identity was read on this connection'**
+  String get ecuStudioSimBlockerIdentityConnection;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation fits the job'**
+  String get ecuStudioSimBlockerOperation;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'Programming requirements are declared'**
+  String get ecuStudioSimBlockerRequirementsAbsent;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The requirements belong to this exact profile revision'**
+  String get ecuStudioSimBlockerRequirementsBinding;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable regions are declared inside the memory'**
+  String get ecuStudioSimBlockerReadableRegions;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'Programmable regions are permitted and do not overlap'**
+  String get ecuStudioSimBlockerProgrammableRegions;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'A recovery was demonstrated for this profile'**
+  String get ecuStudioSimBlockerRecovery;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is the one that was reviewed'**
+  String get ecuStudioSimBlockerImageHash;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The image length fits the profile'**
+  String get ecuStudioSimBlockerImageLength;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The checksum table is declared'**
+  String get ecuStudioSimBlockerChecksumLayout;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The image checksum is correct'**
+  String get ecuStudioSimBlockerChecksum;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes stay inside the permitted regions'**
+  String get ecuStudioSimBlockerEditOutside;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is present'**
+  String get ecuStudioSimBlockerBackupAbsent;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is complete and belongs to this profile'**
+  String get ecuStudioSimBlockerBackupInvalid;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup was read twice with identical results'**
+  String get ecuStudioSimBlockerBackupNotVerified;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'A supply range is declared'**
+  String get ecuStudioSimBlockerSupplyRange;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The supply was measured'**
+  String get ecuStudioSimBlockerSupplyMeasured;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The supply reading is recent'**
+  String get ecuStudioSimBlockerSupplyFresh;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The supply is inside the declared range'**
+  String get ecuStudioSimBlockerSupplyInRange;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enough free storage'**
+  String get ecuStudioSimBlockerStorage;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The vehicle was measured as stationary'**
+  String get ecuStudioSimBlockerStationary;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The link is held exclusively'**
+  String get ecuStudioSimBlockerLinkOwnership;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'No other session is active'**
+  String get ecuStudioSimBlockerCompetingSession;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'No other diagnostic activity on the link'**
+  String get ecuStudioSimBlockerCompetingActivity;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The adapter is on the allowed list'**
+  String get ecuStudioSimBlockerAdapter;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU identified itself'**
+  String get ecuStudioSimBlockerBackendIdentityObserved;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The ECU is the one the backup came from'**
+  String get ecuStudioSimBlockerBackendIdentityMatch;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier session is left unobserved'**
+  String get ecuStudioSimBlockerPriorSession;
+
+  /// Simulator preflight check list: the name of one check of the programming preflight.
+  ///
+  /// In en, this message translates to:
+  /// **'The journal can be written'**
+  String get ecuStudioSimBlockerJournal;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: request proven not sent (simulated)'**
+  String get ecuStudioSimInterruptionNotSent;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: request possibly accepted (simulated)'**
+  String get ecuStudioSimInterruptionAccepted;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: programming in progress (simulated)'**
+  String get ecuStudioSimInterruptionInProgress;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: outcome unknown (simulated)'**
+  String get ecuStudioSimInterruptionUnknown;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: completed but not verified (simulated)'**
+  String get ecuStudioSimInterruptionNotVerified;
+
+  /// Simulator result: the interruption class the engine reported, with the simulated tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruption: verified but not answering (simulated)'**
+  String get ecuStudioSimInterruptionNonresponsive;
+
+  /// Simulator result: recovery guidance when the profile declares a recovery recipe demonstrated for this interruption class. {recipes} is a list of opaque recipe ids.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery (simulated): the profile declares a recipe demonstrated for this kind of interruption: {recipes}'**
+  String ecuStudioSimGuidanceRecipe(String recipes);
+
+  /// Simulator result: recovery guidance when nothing was demonstrated for this interruption class. No generic advice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery (simulated): no recovery was demonstrated for this kind of interruption. Refer to a qualified technician or the manufacturer.'**
+  String get ecuStudioSimGuidanceExternal;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: the simulated session stopped cleanly.'**
+  String get ecuStudioSimCancelStopped;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel requested: the simulated run stops at its next safe point.'**
+  String get ecuStudioSimCancelRequested;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel is not available in the destructive phase (simulated). Nothing was changed.'**
+  String get ecuStudioSimCancelRefusedDestructive;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to cancel (simulated).'**
+  String get ecuStudioSimCancelNothing;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart from the journal (simulated): nothing to recover.'**
+  String get ecuStudioSimReentryNothing;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart from the journal (simulated): the earlier session was rebuilt for observation only. It cannot continue.'**
+  String get ecuStudioSimReentryRebuilt;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart from the journal (simulated): another session holds the slot.'**
+  String get ecuStudioSimReentryBusy;
+
+  /// Simulator result: what a cancel request or a restart from the journal led to.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart from the journal (simulated): the journal was written by another kind of backend.'**
+  String get ecuStudioSimReentryOtherBackend;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Preflight: simulated backup read'**
+  String get ecuStudioSimPreflightBackup;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Preflight: simulated programming'**
+  String get ecuStudioSimPreflightProgram;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Give consent (simulated)'**
+  String get ecuStudioSimConsent;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not consent'**
+  String get ecuStudioSimDecline;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Start simulated run'**
+  String get ecuStudioSimStart;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel simulated run'**
+  String get ecuStudioSimCancel;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe simulated ECU'**
+  String get ecuStudioSimObserve;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate process death and restart'**
+  String get ecuStudioSimRestart;
+
+  /// Simulator screen: button label. Every action is part of the simulation only.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset simulation'**
+  String get ecuStudioSimReset;
+
+  /// Simulator consent dialog: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent for this simulated session'**
+  String get ecuStudioSimConsentTitle;
+
+  /// Simulator consent dialog: what the simulated backup read would do.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation will put the simulated ECU into programming mode and read all of its memory twice. Nothing is erased or written. No adapter or vehicle is involved.'**
+  String get ecuStudioSimConsentBackup;
+
+  /// Simulator consent dialog: what the simulated programming would erase and write. {regions} lists address ranges, {hash} is the image SHA-256.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation will read the simulated ECU to check it against the simulated backup, then erase and write these simulated regions: {regions}, with the simulated image (SHA-256 {hash}), and verify them. No adapter or vehicle is involved.'**
+  String ecuStudioSimConsentProgram(String regions, String hash);
+
+  /// Simulator result: a simulated run is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated run in progress'**
+  String get ecuStudioSimRunning;
+
+  /// Simulator result: the simulated app process was stopped; only a restart from the journal can continue, and it only observes.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated app process was stopped. The session object is gone. Only a restart from the journal can go on, and it will only observe.'**
+  String get ecuStudioSimProcessStopped;
+
+  /// Simulator result: a second consent and a second start were rejected because the first were still in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'A second consent and a second start arrived while the first were in progress and were rejected (simulated).'**
+  String get ecuStudioSimSecondTapRejected;
+
+  /// Simulator journal view: there are no journal lines yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulated journal lines yet.'**
+  String get ecuStudioSimJournalEmpty;
+
+  /// Simulator journal view: a line that cannot be read as a journal record.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged line (cannot be read)'**
+  String get ecuStudioSimJournalDamaged;
+
+  /// Simulator journal view: one record. {state} is the state name, {time} the UTC time it was written, {session} the simulated session id.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} at {time}, session {session}'**
+  String ecuStudioSimJournalLine(String state, String time, String session);
+
+  /// Simulator journal view: the record carries the simulated label.
+  ///
+  /// In en, this message translates to:
+  /// **'Labelled simulated'**
+  String get ecuStudioSimJournalSimulatedFlag;
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Erases carried out by the model: {count}'**
+  String ecuStudioSimOracleErases(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes carried out by the model: {count}'**
+  String ecuStudioSimOracleWrites(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Bytes the model wrote: {count}'**
+  String ecuStudioSimOracleBytesWritten(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests the model refused: {count}'**
+  String ecuStudioSimOracleRefusals(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchdog resets in the model: {count}'**
+  String ecuStudioSimOracleWatchdog(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'What the session believes it sent: {count} changing requests'**
+  String ecuStudioSimOracleBelief(int count);
+
+  /// Simulator oracle view: one count kept by the model ECU or the session, kept apart so acknowledgement and effect can be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'What the simulated ECU received: {count} changing requests'**
+  String ecuStudioSimOracleReceived(int count);
+
+  /// Simulator oracle view: what the model ECU physically holds.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is in programming mode'**
+  String get ecuStudioSimOracleInProgramming;
+
+  /// Simulator oracle view: what the model ECU physically holds.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is not in programming mode'**
+  String get ecuStudioSimOracleNotInProgramming;
+
+  /// Simulator oracle view: what the model ECU physically holds.
+  ///
+  /// In en, this message translates to:
+  /// **'The model memory now holds the simulated image'**
+  String get ecuStudioSimOracleMemoryImage;
+
+  /// Simulator oracle view: what the model ECU physically holds.
+  ///
+  /// In en, this message translates to:
+  /// **'The model memory still holds its original content'**
+  String get ecuStudioSimOracleMemoryOriginal;
+
+  /// Simulator oracle view: what the model ECU physically holds.
+  ///
+  /// In en, this message translates to:
+  /// **'The model memory holds neither the original nor the simulated image'**
+  String get ecuStudioSimOracleMemoryNeither;
+
+  /// Simulator oracle view: the SHA-256 of what the model ECU memory holds now, to compare with the simulated image hash shown above.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 of the model memory now: {hash}'**
+  String ecuStudioSimOracleMemoryHash(String hash);
+
+  /// Profile verdict: the file length equals the profile's ROM size and the validated manifest names this same profile (ID, revision, hash). Documents agree; it is not proof of which ECU the file came from.
+  ///
+  /// In en, this message translates to:
+  /// **'The file length equals the profile\'s ROM size, and the manifest names this same profile (ID, revision and hash). That is what the documents state. It does not show which ECU the file came from.'**
+  String get ecuStudioRomProfileCompatReferenceMatch;
+
+  /// Profile verdict: the validated manifest names a different profile (ID, revision or hash) than the one the operator chose, so no table may be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest names a different profile (ID, revision or hash) than the one chosen, so tables stay view only.'**
+  String get ecuStudioRomProfileCompatReferenceMismatch;
+
+  /// Why a table is view only, and why an export is not eligible for programming review: the validated manifest names another profile than the chosen one.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest names a different ECU profile (ID, revision or hash) than the one chosen.'**
+  String get ecuStudioRomWhyProfileReference;
+
+  /// Why a table is view only, and why an export is not eligible for programming review: the chosen profile's rules (judged against the bundled profile set) do not allow offline editing.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen profile\'s rules do not allow offline editing.'**
+  String get ecuStudioRomWhyOfflineEditDenied;
+
+  /// Edit refusal: the bytes the edit would write also belong to a table or axis that may not be edited (an alias of a view-only or unavailable table). Nothing changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: these bytes also belong to a table or axis that may not be edited.'**
+  String get ecuStudioRomEditRejectSharedBytes;
+
+  /// Checksum state: the definition declares a checksum table but its location, entry count or method could not be confirmed for this file, definition and profile, or the file's current checksums do not verify. Export is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The checksum table could not be confirmed for this file, definition and profile. Checksums are not updated, and nothing can be exported.'**
+  String get ecuStudioRomChecksumLayoutUnconfirmed;
+
+  /// Checksum state: a recomputed checksum value would be written into bytes that must not change (protected, unread or fill bytes, the internal ID or another table). Export is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'A checksum value would be written into bytes that must not change, such as protected, unread or fill bytes, the internal ID or another table. Nothing can be exported.'**
+  String get ecuStudioRomChecksumDestinationConflict;
+
+  /// Programming-review blocker: the validated manifest does not name the ECU profile the file is for.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest does not name the ECU profile the file is for.'**
+  String get ecuStudioRomBlockerReferenceMissing;
+
+  /// Programming-review blocker: the chosen profile is a synthetic test profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen profile is a synthetic test profile and describes no real ECU.'**
+  String get ecuStudioRomBlockerSyntheticProfile;
+
+  /// Programming-review blocker: the opened file is an edited export that the app cannot trace back to an original that had a matching (validated) manifest. Tracing needs the export record of this session AND an original opened with its manifest; reopening saved files never restores it.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is an edited export that this app cannot trace back to an original with a matching manifest. Only an export continued in this session can be traced, and only if its original was opened with its manifest.'**
+  String get ecuStudioRomBlockerAncestry;
+
+  /// Programming-review blocker, raised for every file with a valid manifest: this app has no ECU readback of its own, so it has verified no file as read from an ECU, and a manifest's statement does not replace that. Must not suggest that reading an ECU is available, and must not say that bytes are missing (a manifest may claim every byte).
+  ///
+  /// In en, this message translates to:
+  /// **'This app does not read ROM files from an ECU, so it has not verified any file as an ECU readback. What a manifest states does not count for this.'**
+  String get ecuStudioRomBlockerNotReadHere;
+
+  /// Export refusal: the definition and profile do not confirm the checksum table's location, entry count or method, so no checksum can be written.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the definition and profile do not confirm where the checksum table is, how many entries it has or how it is computed.'**
+  String get ecuStudioRomRefusedLayoutUnconfirmed;
+
+  /// Export refusal: a recomputed checksum value would be written into bytes that must not change.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: a checksum value would be written into bytes that must not change.'**
+  String get ecuStudioRomRefusedDestination;
+
+  /// Export refusal: the edited file would no longer carry the internal ID its definition identifies it by.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the edited file would no longer match its definition\'s internal ID.'**
+  String get ecuStudioRomRefusedIdentification;
+
+  /// Button on the review page after a successful save: reopen the workspace on the export just saved, keeping this session's record of the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue editing the saved export'**
+  String get ecuStudioRomContinueExport;
+
+  /// Notice in the file section when the open file is an export saved earlier in this session and continued with its edit record.
+  ///
+  /// In en, this message translates to:
+  /// **'Continued from an export saved in this session. The record of that edit is kept only while this screen stays open.'**
+  String get ecuStudioRomContinuedExport;
+
+  /// Notice in the file section when an opened manifest records the file as read back from an ECU (historical record). The app cannot confirm that and treats the file as an import; it must not suggest the file was read from an ECU.
+  ///
+  /// In en, this message translates to:
+  /// **'The manifest records this file as read back from an ECU. This app cannot confirm that, so it treats the file as an import.'**
+  String get ecuStudioRomOriginRecordedReadback;
 }
 
 class _AppLocalizationsDelegate

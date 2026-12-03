@@ -4547,4 +4547,2821 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get connectActivityReconnectingAutomatically =>
       '어댑터 응답이 중단되어 자동으로 다시 연결하는 중입니다…';
+
+  @override
+  String get ecuStudioRomExportFilesHeading => '이 앱에 저장된 내보낸 파일';
+
+  @override
+  String get ecuStudioRomExportFilesNotice =>
+      '내보낸 파일은 삭제할 때까지 이 앱의 전용 저장 공간에 남습니다. \'사본 저장\'은 시스템 대화상자에서 고른 위치로 파일 하나를 넘깁니다. 편집한 ROM 이미지는 개인 데이터이므로, 클라우드 폴더에 저장한 사본은 이 휴대전화를 벗어납니다.';
+
+  @override
+  String get ecuStudioLoggerExportFilesHeading => '이 앱에 저장된 내보낸 로그';
+
+  @override
+  String get ecuStudioLoggerExportFilesNotice =>
+      '내보낸 로그는 삭제할 때까지 이 앱의 전용 저장 공간에 남습니다. \'사본 저장\'은 시스템 대화상자에서 고른 위치로 CSV 파일 하나를 넘깁니다. 기록된 값과, 포함하도록 선택한 경우 ECU ID가 들어 있습니다. 클라우드 폴더에 저장한 사본은 이 휴대전화를 벗어납니다.';
+
+  @override
+  String get ecuStudioExportFilesLoading => '내보낸 파일 목록을 읽는 중입니다.';
+
+  @override
+  String get ecuStudioExportFilesListFailed => '내보낸 파일 목록을 읽을 수 없습니다.';
+
+  @override
+  String get ecuStudioExportFilesEmpty => '이 앱에 저장된 내보낸 파일이 없습니다.';
+
+  @override
+  String ecuStudioExportFilesMore(int shown, int total) {
+    return '전체 $total개 중 최신 $shown개를 표시합니다.';
+  }
+
+  @override
+  String ecuStudioExportFileSize(int count) {
+    return '크기(바이트): $count';
+  }
+
+  @override
+  String get ecuStudioExportFileSaveCopy => '사본 저장';
+
+  @override
+  String ecuStudioExportFileSaveCopyOf(String name) {
+    return '$name의 사본 저장';
+  }
+
+  @override
+  String get ecuStudioExportFileDelete => '삭제';
+
+  @override
+  String ecuStudioExportFileDeleteOf(String name) {
+    return '이 앱에서 $name 삭제';
+  }
+
+  @override
+  String get ecuStudioExportDeleteTitle => '이 앱에서 삭제할까요?';
+
+  @override
+  String ecuStudioExportDeleteBody(String name) {
+    return '$name이(가) 이 앱의 저장 공간에서 삭제됩니다. 다른 곳에 저장한 사본에는 영향이 없습니다. 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get ecuStudioExportDeleteCancel => '취소';
+
+  @override
+  String get ecuStudioExportDeleteConfirm => '삭제';
+
+  @override
+  String ecuStudioExportCopySaved(String name) {
+    return '$name의 사본을 선택한 위치에 저장했습니다.';
+  }
+
+  @override
+  String ecuStudioExportCopyCancelled(String name) {
+    return '$name의 사본을 저장하지 않았습니다. 위치를 고르지 않고 대화상자를 닫았습니다.';
+  }
+
+  @override
+  String ecuStudioExportCopyFailed(String name) {
+    return '$name의 사본을 저장할 수 없습니다. 대화상자가 파일을 만들었다면 그 파일은 비어 있거나 불완전할 수 있습니다.';
+  }
+
+  @override
+  String ecuStudioExportUnreadable(String name) {
+    return '$name을(를) 읽을 수 없어 아무것도 넘기지 않았습니다.';
+  }
+
+  @override
+  String ecuStudioExportDeleted(String name) {
+    return '이 앱에서 $name을(를) 삭제했습니다.';
+  }
+
+  @override
+  String ecuStudioExportDeleteFailed(String name) {
+    return '$name을(를) 삭제할 수 없습니다. 이 앱의 저장 공간에 그대로 있습니다.';
+  }
+
+  @override
+  String get ecuStudioExportBusy =>
+      '아무 작업도 하지 않았습니다. 다른 기록, 내보내기 또는 공유가 진행 중입니다. 끝난 뒤 다시 시도하세요.';
+
+  @override
+  String ecuStudioExportMissing(String name) {
+    return '$name은(는) 더 이상 이 앱의 저장 공간에 없습니다.';
+  }
+
+  @override
+  String get ecuStudioRigAdapter => '모의 어댑터 (시험용 빌드)';
+
+  @override
+  String get ecuStudioRigCandidate => '모의 OpenPort (네트워크)';
+
+  @override
+  String get ecuStudioOfflineToolsNotice =>
+      '어댑터를 연결하려면 USB 호스트를 지원하는 Android 휴대전화가 필요합니다. ROM 작업 공간과 시뮬레이터는 오프라인으로 사용할 수 있습니다.';
+
+  @override
+  String get ecuStudioReadCurrentIdentity => '허브에서 현재 연결된 ECU의 식별 정보를 읽으세요.';
+
+  @override
+  String get ecuStudioSimApplyRecipe => '모의 복구 절차 적용';
+
+  @override
+  String get ecuStudioSimRecipeApplied => '모의 복구 절차로 모델의 원래 내용과 정상 모드를 복원했습니다.';
+
+  @override
+  String get ecuStudioSimModelUnavailable =>
+      '중단 시 저장된 모델 상태를 읽을 수 없습니다. 결과는 여전히 알 수 없습니다.';
+
+  @override
+  String get ecuStudioSimRecipeFailed => '모의 복구 절차를 완료하지 못했습니다. 여전히 복구가 필요합니다.';
+
+  @override
+  String get ecuStudioLoggerRigFiles =>
+      '이름이 ssm-log-simulated-rig-network- 로 시작하는 파일에는 테스트 빌드의 네트워크 시뮬레이터 데이터가 들어 있습니다.';
+
+  @override
+  String get ecuStudioSimOperationBackup => '모의 백업';
+
+  @override
+  String get ecuStudioSimOperationProgram => '모의 프로그래밍';
+
+  @override
+  String get ecuStudioSimRequirementsTrusted => '요구 사항이 검토된 해시값과 일치함';
+
+  @override
+  String get ecuStudioSimStableContext => '사전 점검 중 연결과 앱이 활성 상태로 유지됨';
+
+  @override
+  String get ecuStudioSimRecoverJournal => '손실된 시뮬레이션 기록 복구';
+
+  @override
+  String get ecuStudioSimRecoveryResolved => '모의 복구 기록 완료';
+
+  @override
+  String get ecuStudioHubTemporarilyRefused =>
+      '이전 요청에 대한 응답이 아직 도착할 수 있어 식별 정보 읽기가 일시적으로 거부되었습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get ecuStudioLoggerStopEcuChangedDuringRun =>
+      '기록 중 확인에서 ECU가 다른 ECU ID 또는 다른 지원 파라미터로 응답했습니다. 기록을 중지했으며 이후로는 아무것도 읽지 않았습니다. ECU에 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubSupportUnknown =>
+      '차량이 어떤 식별 항목을 지원하는지 알리지 않아 이 식별 정보는 불완전합니다.';
+
+  @override
+  String get ecuStudioHubFieldNotRequested => '요청하지 않음';
+
+  @override
+  String get ecuStudioHubFieldNotRead => '읽지 않음: 이 항목 전에 읽기가 중단됨';
+
+  @override
+  String get ecuStudioHubUncertainReply =>
+      '식별 정보를 읽는 동안 일부 응답을 해당 요청과 연결할 수 없었습니다. 따라서 이 식별 정보는 불완전하며 확인된 VIN이 없습니다. 몇 초 기다린 후 다시 읽으세요.';
+
+  @override
+  String get ecuStudioSimStopReasonPreflightBlocked =>
+      '시뮬레이션 사전 점검에서 충족되지 않은 조건이 있어 시작할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonConsentDenied =>
+      '이번 시뮬레이션 실행에 대한 동의가 거부되었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonCancelledByOperator => '시뮬레이션 실행이 취소되었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonAuthorizationInvalid =>
+      '이번 시뮬레이션에 대한 동의가 더 이상 유효하지 않습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonConnectionGenerationChanged =>
+      '사전 점검 후 시뮬레이션 연결이 변경되었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonLifecycleEpochChanged =>
+      '시뮬레이션 사전 점검 후 앱의 실행 상태가 변경되었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonLinkOwnershipLost =>
+      '시뮬레이터가 더 이상 연결을 단독으로 사용할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyStale => '시뮬레이션 전압 측정값의 유효 시간이 지났습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyOutOfRange =>
+      '시뮬레이션에서 측정한 전압이 허용 범위를 벗어났습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyNotMeasured =>
+      '시뮬레이터에 사용할 수 있는 전압 측정값이 없습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonStationaryObservationStale =>
+      '시뮬레이션 차량이 현재 정지 상태인지 확인할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityChanged =>
+      '시뮬레이션 ECU의 식별 정보가 사전 점검 때와 일치하지 않습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityNotObserved =>
+      '시뮬레이션 ECU의 식별 정보를 읽을 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonReadFailed =>
+      '시뮬레이터가 요청된 메모리 블록을 읽을 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupMismatch =>
+      '시뮬레이션 메모리에서 읽은 데이터가 백업과 일치하지 않았습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupNotRepeatable =>
+      '시뮬레이터가 백업을 위해 두 번 읽은 데이터가 일치하는지 확인할 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupIncomplete =>
+      '시뮬레이터가 백업 확인에 필요한 데이터를 모두 읽을 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchNotSent =>
+      '시뮬레이터가 마지막 요청을 보내지 않았습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchUncertain =>
+      '시뮬레이터는 마지막 요청이 실제로 반영되었는지 확인할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu =>
+      '시뮬레이션 ECU가 마지막 요청을 거부했습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyMismatch =>
+      '검증 결과 데이터가 시뮬레이션 이미지와 일치하지 않았습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyNotObserved =>
+      '시뮬레이터가 사용할 수 있는 검증 결과를 받지 못했습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonPostObservationFailed =>
+      '시뮬레이터가 모델의 최종 상태를 확인할 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonPostIdentityMismatch =>
+      '최종 점검에서 시뮬레이션 ECU의 식별 정보, 모드 및 보정값이 모두 예상과 일치하는지 확인할 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonJournalFailure =>
+      '시뮬레이터가 세션 기록을 저장할 수 없었습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonRestoredFromJournal =>
+      '재시작 후에는 시뮬레이션 세션에서 관찰만 할 수 있습니다.';
+
+  @override
+  String get ecuStudioSimStopReasonObservedAfterInterruption =>
+      '시뮬레이터가 중단 후 모델의 상태를 관찰하려고 했습니다.';
+
+  @override
+  String ecuStudioSimStopNextPreflight(String reason) {
+    return '$reason 사전 점검을 다시 실행하세요.';
+  }
+
+  @override
+  String ecuStudioSimStopNextObserve(String reason) {
+    return '$reason 시뮬레이션 ECU를 관찰해 현재 상태를 확인하세요.';
+  }
+
+  @override
+  String ecuStudioSimStopNextReview(String reason) {
+    return '$reason 복구 세부 정보는 시뮬레이션 결과와 기록에서 확인하세요.';
+  }
+
+  @override
+  String get ecuStudioSimVehicleStationarityUnconfirmed =>
+      '시뮬레이션 차량이 현재 정지 상태인지 확인할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimArchiveHistory => '시뮬레이션 기록을 보관하고 다시 시작';
+
+  @override
+  String get ecuStudioSimArchiveConfirmation =>
+      '이 시뮬레이션 세션을 미해결 상태로 남길까요? 시뮬레이터는 기록과 저장된 체크포인트를 이 기기에 날짜별로 보관한 뒤 새 기록을 시작합니다.';
+
+  @override
+  String get ecuStudioSimArchiveFailed =>
+      '보관 완료 여부를 확인할 수 없습니다. 기록에서 시뮬레이터를 다시 시작해 저장된 기록을 확인하세요.';
+
+  @override
+  String get ecuStudioRomHashCopyFailed => '해시를 복사할 수 없습니다.';
+
+  @override
+  String ecuStudioExportCopyRefused(String name) {
+    return '$name의 사본을 저장하지 않았습니다. 고른 위치에서 파일을 받아들이지 않았습니다.';
+  }
+
+  @override
+  String ecuStudioExportCopyExists(String name) {
+    return '$name의 사본을 저장하지 않았습니다. 고른 문서에 이미 데이터가 있으며, 이 앱은 문서를 덮어쓰지 않습니다. 다시 저장하고 새 이름을 고르세요.';
+  }
+
+  @override
+  String get ecuStudioExportSaveCopyUnavailable =>
+      '이 빌드에서는 이 컴퓨터에서 앱 밖으로 사본을 저장할 수 없습니다. 파일은 삭제할 때까지 앱의 저장 공간에 남습니다.';
+
+  @override
+  String get ecuStudioRomPickIncomplete =>
+      '시스템이 고른 파일을 모두 넘기지 못해 어느 파일도 사용하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomLengthMismatch =>
+      '읽은 바이트 수가 시스템이 알려 준 파일 크기와 맞지 않습니다. 이 파일은 사용하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomSaveFailedStale =>
+      '아무것도 기록되지 않았습니다. 요약을 표시한 뒤 편집 내용이 바뀌었습니다. 변경 사항을 확인한 뒤 다시 내보내세요.';
+
+  @override
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes) {
+    return '변경된 셀: 최소 $cells개(목록은 여기까지), $tables개 테이블. 연 파일과 다른 바이트: $bytes개.';
+  }
+
+  @override
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes) {
+    return '변경 내용: 테이블 셀 최소 $cells개(목록은 여기까지). 연 파일과 다른 바이트는 $bytes개입니다.';
+  }
+
+  @override
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  ) {
+    return '$rowFirst~$rowLast행(전체 $rows행), $columnFirst~$columnLast열(전체 $columns열).';
+  }
+
+  @override
+  String get ecuStudioRomGridPreviousRows => '이전 행';
+
+  @override
+  String get ecuStudioRomGridNextRows => '다음 행';
+
+  @override
+  String get ecuStudioRomGridPreviousColumns => '이전 열';
+
+  @override
+  String get ecuStudioRomGridNextColumns => '다음 열';
+
+  @override
+  String ecuStudioExportCopyHandedOver(String name) {
+    return '$name을(를) 고른 위치에 넘겼습니다. 이 앱은 그곳에서 파일을 다시 읽어 확인할 수 없으며, 클라우드 폴더라면 아직 업로드 중일 수 있습니다.';
+  }
+
+  @override
+  String ecuStudioExportCopyReadBack(String name) {
+    return '$name을(를) 고른 위치에 쓰고 다시 읽어 바뀌지 않았음을 확인했습니다. 클라우드 폴더라면 아직 업로드 중일 수 있습니다.';
+  }
+
+  @override
+  String ecuStudioExportCopyLeftBehind(String name) {
+    return '$name의 사본을 저장하지 않았습니다. 고른 문서가 그 위치에 남아 있을 수 있으며, 비어 있거나 불완전한 사본이 들어 있습니다.';
+  }
+
+  @override
+  String ecuStudioExportDamaged(String name) {
+    return '$name이(가) 내보낼 때 기록한 내용과 더 이상 일치하지 않아 아무것도 넘기지 않았습니다.';
+  }
+
+  @override
+  String ecuStudioExportPairDeleted(String name) {
+    return '$name과(와) 같은 내보내기의 다른 파일을 이 앱에서 삭제했습니다.';
+  }
+
+  @override
+  String ecuStudioExportDeletePairBody(String name, String partner) {
+    return '이 내보내기의 두 파일 $name과(와) $partner을(를) 이 앱의 저장 공간에서 삭제합니다. 다른 곳에 저장한 사본에는 영향이 없습니다. 이 작업은 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get ecuStudioExportFilesWithheld =>
+      '이 폴더에는 목록에 표시되지 않는 항목이 있습니다. 이 앱이 확인할 수 있는 완전한 내보내기에 속하지 않기 때문이며, 그대로 둡니다.';
+
+  @override
+  String get ecuStudioExportSaveCopyInDocuments =>
+      '이 컴퓨터에서는 \'사본 저장\'을 제공하지 않습니다. 내보낸 파일은 이미 문서 폴더의 ecu_studio 안에 있으니 그곳에서 복사하세요.';
+
+  @override
+  String get ecuStudioRomSaveFailedWithdrawn =>
+      '아무것도 남기지 않았습니다. 내보내기를 쓰는 동안 ECU 스튜디오가 꺼졌습니다.';
+
+  @override
+  String get ecuStudioSimJournalFolderMissing =>
+      '시뮬레이션 기록 폴더가 없습니다. 폴더를 복원한 후 기록에서 다시 시작하세요.';
+
+  @override
+  String get ecuStudioSimJournalFileMissing =>
+      '시뮬레이션 기록 파일이 없습니다. 기록을 복구해야 합니다.';
+
+  @override
+  String get ecuStudioSimJournalReadFailed =>
+      '시뮬레이션 기록을 읽을 수 없습니다. 저장소를 확인한 후 기록에서 다시 시작하세요.';
+
+  @override
+  String get ecuStudioSimCounterScope => '시뮬레이터 시작 또는 초기화 이후의 모델 집계';
+
+  @override
+  String ecuStudioSimBackendAttempts(int count) {
+    return '시뮬레이션 백엔드 시도 횟수: $count';
+  }
+
+  @override
+  String ecuStudioSimBackendMutatingAttempts(int count) {
+    return '시뮬레이션 백엔드의 상태 변경 시도 횟수: $count';
+  }
+
+  @override
+  String ecuStudioSimSessionMutatingCalls(int count) {
+    return '시뮬레이션 세션의 상태 변경 호출 횟수: $count';
+  }
+
+  @override
+  String get ecuStudioAccessTitle => 'ECU 스튜디오 (실험 기능)';
+
+  @override
+  String get ecuStudioAccessConsent =>
+      'ECU 스튜디오는 실험 기능입니다. 실제 어댑터나 ECU에서 검증되지 않았습니다. 차량 데이터는 읽기 전용이며 이 앱에서는 ECU를 프로그래밍할 수 없습니다.';
+
+  @override
+  String get ecuStudioAccessEnable => '읽기 전용 접근 허용';
+
+  @override
+  String get ecuStudioAccessSaveFailed => '설정을 저장하지 못했습니다. 앱을 다시 시작한 후 확인하세요.';
+
+  @override
+  String get ecuStudioAccessOpen => 'ECU 스튜디오 열기';
+
+  @override
+  String get ecuStudioAccessDisabled =>
+      'ECU 스튜디오가 꺼져 있습니다. 설정의 실험 기능에서 켤 수 있습니다.';
+
+  @override
+  String get ecuStudioHubNotice =>
+      '주차한 상태에서만 사용하세요. 이 실험 기능은 차량 데이터 읽기 전용이며 ECU 프로그래밍을 지원하지 않습니다. 차속을 읽거나 속도에 따라 조작을 잠그지 않습니다.';
+
+  @override
+  String get ecuStudioHubAdapter => 'USB 어댑터';
+
+  @override
+  String get ecuStudioHubConfig => 'ISO 15765, 11비트 CAN, 500 kbit/s만 지원합니다.';
+
+  @override
+  String get ecuStudioHubBackground =>
+      'Android가 백그라운드 세션을 종료할 수 있습니다. ECU 스튜디오를 닫으면 어댑터 연결을 해제합니다.';
+
+  @override
+  String get ecuStudioHubIdle => '어댑터 세션 없음';
+
+  @override
+  String get ecuStudioHubListing => 'USB 어댑터 검색 중';
+
+  @override
+  String get ecuStudioHubCandidates => '연결된 기기 선택';
+
+  @override
+  String get ecuStudioHubEmpty => 'OpenPort 기기를 찾지 못했습니다. USB 케이블을 확인하세요.';
+
+  @override
+  String get ecuStudioHubRequesting => 'USB 권한 대기 중';
+
+  @override
+  String get ecuStudioHubOpening => '어댑터 연결 및 식별 중';
+
+  @override
+  String get ecuStudioHubIdentified => '어댑터 식별됨';
+
+  @override
+  String get ecuStudioHubOpeningChannel => 'CAN 채널 여는 중';
+
+  @override
+  String get ecuStudioHubChannelOpen => 'CAN 채널 열림';
+
+  @override
+  String get ecuStudioHubClosed => '어댑터 세션 종료됨';
+
+  @override
+  String get ecuStudioHubList => 'USB 기기 찾기';
+
+  @override
+  String ecuStudioHubSelect(String device) {
+    return '$device 접근 권한 요청';
+  }
+
+  @override
+  String get ecuStudioHubOpenChannel => 'CAN 채널 열기';
+
+  @override
+  String get ecuStudioHubClose => '세션 닫기';
+
+  @override
+  String ecuStudioHubFirmware(String version) {
+    return '어댑터 펌웨어 $version';
+  }
+
+  @override
+  String get ecuStudioHubMeasure => '어댑터 16번 핀 읽기';
+
+  @override
+  String get ecuStudioHubPinUnknown => '어댑터 16번 핀 측정값이 아직 없습니다.';
+
+  @override
+  String get ecuStudioHubNoHost =>
+      'USB 호스트를 사용할 수 없습니다. USB 호스트를 지원하는 Android 휴대전화나 태블릿을 사용하세요.';
+
+  @override
+  String get ecuStudioHubDetached => '어댑터 연결이 끊겼습니다. 다시 연결한 뒤 기기를 검색하세요.';
+
+  @override
+  String get ecuStudioHubChanged => 'USB 기기가 변경되었습니다. 다시 검색하여 선택하세요.';
+
+  @override
+  String get ecuStudioHubWrongDevice => '지원하지 않는 기기입니다. OpenPort 2.0을 선택하세요.';
+
+  @override
+  String get ecuStudioHubBootloader => '부트로더 모드입니다. 일반 모드에서 어댑터를 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubStorage => '저장소 모드입니다. microSD 카드를 빼고 어댑터를 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubInterface =>
+      'USB 데이터 인터페이스가 없습니다. 일반 모드의 OpenPort를 선택하세요.';
+
+  @override
+  String get ecuStudioHubEndpoints =>
+      'USB 엔드포인트가 예상과 다릅니다. 호환되는 OpenPort를 선택하세요.';
+
+  @override
+  String get ecuStudioHubDenied => 'USB 권한이 거부되었습니다. 기기를 다시 선택해 권한을 요청하세요.';
+
+  @override
+  String get ecuStudioHubRevoked => 'USB 권한이 취소되었습니다. 접근 권한을 다시 요청하세요.';
+
+  @override
+  String get ecuStudioHubGrant => 'USB 권한을 받지 못했습니다. 기기를 선택해 권한을 요청하세요.';
+
+  @override
+  String get ecuStudioHubBusy => '어댑터가 사용 중입니다. USB 작업이 끝날 때까지 기다리세요.';
+
+  @override
+  String get ecuStudioHubTimeout => 'USB 요청 시간이 초과되었습니다. 어댑터 연결을 확인하세요.';
+
+  @override
+  String get ecuStudioHubIo => 'USB 통신에 실패했습니다. 새 세션을 시작하기 전에 케이블을 확인하세요.';
+
+  @override
+  String get ecuStudioHubAdapterFault => '어댑터가 명령을 완료하지 못했습니다. 연결과 모드를 확인하세요.';
+
+  @override
+  String get ecuStudioHubUnknownWrite =>
+      '명령이 전송되었을 수 있습니다. 새 세션을 시작하기 전에 어댑터를 확인하세요.';
+
+  @override
+  String get ecuStudioHubElm =>
+      'ELM 세션이 연결되어 있습니다. OpenPort를 사용하기 전에 연결을 해제하세요.';
+
+  @override
+  String get ecuStudioHubOwner => '이 기기에서 세션을 종료했습니다.';
+
+  @override
+  String get ecuStudioHubIdentity => 'ECU 식별 정보';
+
+  @override
+  String get ecuStudioHubReadIdentity => 'ECU 식별 정보 읽기';
+
+  @override
+  String get ecuStudioHubNotRead => '아직 식별 정보를 읽지 않았습니다.';
+
+  @override
+  String get ecuStudioHubReadingIdentity => 'ECU 식별 정보 읽는 중';
+
+  @override
+  String get ecuStudioHubInterrupted => '식별 정보 읽기가 중단되었습니다. 어댑터 연결을 확인하세요.';
+
+  @override
+  String get ecuStudioHubProfilesFailed =>
+      '내장 프로필을 불러오지 못했습니다. ECU 스튜디오를 다시 열어 확인하세요.';
+
+  @override
+  String ecuStudioHubResponder(String address) {
+    return '응답 ECU 주소 $address';
+  }
+
+  @override
+  String get ecuStudioHubVin => '차대번호 (VIN)';
+
+  @override
+  String get ecuStudioHubCal => '보정 ID';
+
+  @override
+  String get ecuStudioHubCvns => '보정 검증 번호 (CVN)';
+
+  @override
+  String get ecuStudioHubName => 'ECU 이름';
+
+  @override
+  String get ecuStudioHubShowVin => '차대번호 전체 보기';
+
+  @override
+  String get ecuStudioHubHideVin => '차대번호 숨기기';
+
+  @override
+  String ecuStudioHubRaw(String field) {
+    return '$field 원시 바이트 보기';
+  }
+
+  @override
+  String get ecuStudioHubOk => '값 수신됨';
+
+  @override
+  String get ecuStudioHubAbsent => '보고된 값 없음';
+
+  @override
+  String get ecuStudioHubUnsupported => '이 ECU에서 지원하지 않음';
+
+  @override
+  String get ecuStudioHubMalformed => '잘못된 응답 형식';
+
+  @override
+  String get ecuStudioHubNegative => 'ECU 부정 응답';
+
+  @override
+  String get ecuStudioHubSingle => '보고된 차대번호 한 종류';
+
+  @override
+  String get ecuStudioHubConflict => '응답한 ECU의 차대번호 불일치';
+
+  @override
+  String get ecuStudioHubProfile => 'ECU 프로필';
+
+  @override
+  String get ecuStudioHubProfileUnknown => '프로필 알 수 없음';
+
+  @override
+  String get ecuStudioHubCandidate => '후보 프로필. 확인이 필요한 항목:';
+
+  @override
+  String get ecuStudioHubAmbiguous => '여러 프로필 일치';
+
+  @override
+  String get ecuStudioHubExact => '프로필 정확히 일치';
+
+  @override
+  String get ecuStudioHubHardware => '하드웨어 부품 번호';
+
+  @override
+  String get ecuStudioHubMarket => '차량 판매 시장';
+
+  @override
+  String get ecuStudioHubYear => '차량 연식';
+
+  @override
+  String get ecuStudioHubTransmission => '변속기 유형';
+
+  @override
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified) {
+    return '근거 항목: 확인 $confirmed건, 추론 $inferred건, 미검증 $unverified건.';
+  }
+
+  @override
+  String get ecuStudioHubSynthetic => '모의 ECU 프로필';
+
+  @override
+  String get ecuStudioHubOperations => '작업 허용 여부';
+
+  @override
+  String get ecuStudioHubAllowed => '프로필 규칙에서 허용';
+
+  @override
+  String get ecuStudioHubBlocked => '프로필 규칙에서 차단';
+
+  @override
+  String get ecuStudioHubGenericRead => '일반 OBD 읽기';
+
+  @override
+  String get ecuStudioHubEnhanced => '고급 데이터 기록';
+
+  @override
+  String get ecuStudioHubBackup => 'ECU 플래시 백업';
+
+  @override
+  String get ecuStudioHubEdit => '오프라인 ROM 편집';
+
+  @override
+  String get ecuStudioHubBench => '벤치 ECU 프로그래밍';
+
+  @override
+  String get ecuStudioHubLive => '실차 ECU 프로그래밍';
+
+  @override
+  String get ecuStudioHubNeedIdentity => '실차에서 읽은 식별 정보가 필요합니다.';
+
+  @override
+  String get ecuStudioHubNotLive => '실차에서 읽은 식별 정보가 아닙니다.';
+
+  @override
+  String get ecuStudioHubNeedProfile => '식별된 ECU 프로필이 없습니다.';
+
+  @override
+  String get ecuStudioHubNeedExact => '현재 프로필은 후보일 뿐입니다.';
+
+  @override
+  String get ecuStudioHubRevokedProfile => '프로필이 철회되었습니다.';
+
+  @override
+  String get ecuStudioHubNotGranted => '이 프로필은 해당 작업을 허용하지 않습니다.';
+
+  @override
+  String get ecuStudioHubLowTier => '근거가 필요한 검증 수준에 미치지 못합니다.';
+
+  @override
+  String get ecuStudioHubFixtureOnly => '모의 프로필은 실차 작업을 허용할 수 없습니다.';
+
+  @override
+  String get ecuStudioHubTools => '스튜디오 도구';
+
+  @override
+  String get ecuStudioHubRomTool => '오프라인 ROM 작업 공간';
+
+  @override
+  String get ecuStudioHubLoggerTool => '진단 기록기';
+
+  @override
+  String get ecuStudioHubSimTool => '모의 ECU, 어댑터 통신 없음';
+
+  @override
+  String get ecuStudioHubIdentifyFailed => '어댑터를 식별하지 못했습니다. 일반 모드에서 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubDemo => '데모 식별 정보 (모의)';
+
+  @override
+  String get ecuStudioHubReplay => '재생 자료의 식별 정보';
+
+  @override
+  String get ecuStudioHubImported => '가져온 식별 정보';
+
+  @override
+  String get ecuStudioHubOtherIdentity => '이 프로필 일치는 다른 식별 정보에 해당합니다.';
+
+  @override
+  String get ecuStudioHubOldProfile => '이 프로필 버전은 더 이상 최신 버전이 아닙니다.';
+
+  @override
+  String get ecuStudioHubMissingCal => '예상 ECU에서 일치하는 보정 ID를 보고하지 않았습니다.';
+
+  @override
+  String get ecuStudioHubNone => '식별된 ECU에서 보고한 유효 차대번호 없음';
+
+  @override
+  String ecuStudioHubReading(int mv, String date, String time) {
+    return '$date $time 어댑터 16번 핀 측정값은 $mv mV입니다.';
+  }
+
+  @override
+  String ecuStudioHubObservedAge(int seconds) {
+    return '$seconds초 전에 측정';
+  }
+
+  @override
+  String get ecuStudioHubNoRaw => '보관된 원시 바이트가 없습니다.';
+
+  @override
+  String get ecuStudioHubPermissionPrompt =>
+      'USB 권한 요청이 대기 중입니다. Android 권한 창에 응답하세요.';
+
+  @override
+  String get ecuStudioHubPermissionFailed =>
+      'Android가 USB 권한을 요청하지 못했습니다. 기기를 다시 선택하세요.';
+
+  @override
+  String get ecuStudioHubAlreadyOpen => '어댑터가 이미 열려 있습니다. 현재 세션을 닫으세요.';
+
+  @override
+  String get ecuStudioHubReleasing =>
+      '이전 세션이 USB 인터페이스를 해제하고 있습니다. 완료될 때까지 기다리세요.';
+
+  @override
+  String get ecuStudioHubEvents => 'USB 이벤트를 받을 수 없습니다. ECU 스튜디오를 다시 여세요.';
+
+  @override
+  String get ecuStudioHubOpenFailed => 'USB 기기를 열 수 없습니다. 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubClaimFailed =>
+      'USB 인터페이스를 확보할 수 없습니다. 어댑터를 사용하는 앱을 닫으세요.';
+
+  @override
+  String get ecuStudioHubCancelled => 'USB 연결이 취소되었습니다. 기기를 다시 선택하세요.';
+
+  @override
+  String get ecuStudioHubPlatform =>
+      'Android USB 서비스에 오류가 발생했습니다. 앱을 다시 시작하세요.';
+
+  @override
+  String get ecuStudioHubUsbReply => 'USB 서비스의 응답을 읽을 수 없습니다. 앱을 다시 시작하세요.';
+
+  @override
+  String get ecuStudioHubNotSent => 'USB 명령이 전송되지 않았습니다. 어댑터 연결을 확인하세요.';
+
+  @override
+  String get ecuStudioHubRejected => '어댑터가 명령을 거부했습니다. 작동 모드를 확인하세요.';
+
+  @override
+  String get ecuStudioHubAdapterReply => '어댑터 응답이 예상과 다릅니다. 작동 모드를 확인하세요.';
+
+  @override
+  String get ecuStudioHubSyncLost => '어댑터 데이터 동기화가 끊겼습니다. 어댑터를 다시 연결하세요.';
+
+  @override
+  String get ecuStudioHubStageChanged =>
+      '현재 세션 단계에서 이 명령을 사용할 수 없습니다. 새 세션을 시작하세요.';
+
+  @override
+  String get ecuStudioHubProfileNotTrusted => '이 프로필 버전은 실차용으로 승인되지 않았습니다.';
+
+  @override
+  String get ecuStudioRomTitle => 'ROM 작업 공간';
+
+  @override
+  String get ecuStudioRomIntro =>
+      '이 화면의 모든 기능은 이 기기에 있는 파일만 다룹니다. 차량, 어댑터, 네트워크로는 아무것도 보내지 않습니다.';
+
+  @override
+  String get ecuStudioRomFileSection => 'ROM 파일';
+
+  @override
+  String get ecuStudioRomFileEmptyTitle => '열린 ROM 파일 없음';
+
+  @override
+  String get ecuStudioRomFileEmptyBody =>
+      '본인 소유의 ROM 파일을 열면 테이블을 볼 수 있습니다. 파일은 메모리로 읽어 들이며 업로드하지 않습니다. Android에서는 파일을 고르면 이 앱의 캐시에 임시 사본이 만들어지며, 앱은 파일 처리를 마치는 즉시 그 사본을 삭제합니다.';
+
+  @override
+  String get ecuStudioRomOpenFile => 'ROM 파일 열기';
+
+  @override
+  String get ecuStudioRomOpenAnotherFile => '다른 ROM 파일 열기';
+
+  @override
+  String get ecuStudioRomFileNameLabel => '파일 이름';
+
+  @override
+  String get ecuStudioRomFileLengthLabel => '길이(바이트)';
+
+  @override
+  String get ecuStudioRomHashLabel => '내용 해시(SHA-256)';
+
+  @override
+  String get ecuStudioRomCopyHash => '전체 해시 복사';
+
+  @override
+  String get ecuStudioRomHashCopied => '해시를 복사했습니다.';
+
+  @override
+  String get ecuStudioRomProvenanceImported =>
+      '가져온 파일입니다. 어느 바이트가 실제로 ECU에서 읽은 것인지는 알 수 없습니다.';
+
+  @override
+  String ecuStudioRomProvenanceManifest(int read, int total) {
+    return '매니페스트에는 $total바이트 중 $read바이트를 ECU에서 읽었다고 적혀 있습니다. 이 앱은 그 내용을 확인할 수 없습니다.';
+  }
+
+  @override
+  String get ecuStudioRomOriginDesktopImport => '매니페스트에 기록된 출처: 데스크톱 도구에서 가져옴.';
+
+  @override
+  String get ecuStudioRomOriginEcuReadback => '매니페스트에 기록된 출처: ECU에서 읽어 옴.';
+
+  @override
+  String get ecuStudioRomOriginSynthetic =>
+      '매니페스트에 기록된 출처: 합성 테스트 데이터이며 차량에서 나온 것이 아님.';
+
+  @override
+  String get ecuStudioRomOriginEditedExport =>
+      '매니페스트에 기록된 출처: 다른 이미지를 편집해 내보낸 것.';
+
+  @override
+  String get ecuStudioRomOpenManifest => '백업 매니페스트 열기';
+
+  @override
+  String get ecuStudioRomRemoveManifest => '매니페스트 제거';
+
+  @override
+  String get ecuStudioRomManifestFileLabel => '매니페스트 파일';
+
+  @override
+  String get ecuStudioRomManifestNone => '이 파일에 대해 열린 매니페스트가 없습니다.';
+
+  @override
+  String get ecuStudioRomManifestValidated =>
+      '매니페스트가 이 파일과 일치합니다. 길이와 해시가 같고, 선언된 채움 바이트도 있습니다.';
+
+  @override
+  String get ecuStudioRomManifestLengthMismatch =>
+      '매니페스트는 이 파일과 길이가 다른 파일을 설명하고 있습니다.';
+
+  @override
+  String get ecuStudioRomManifestShaMismatch =>
+      '매니페스트는 다른 내용을 설명하고 있습니다. 해시가 이 파일과 다릅니다.';
+
+  @override
+  String get ecuStudioRomManifestFillMismatch =>
+      '매니페스트에 선언된 채움 영역이 이 파일에는 없습니다.';
+
+  @override
+  String get ecuStudioRomImageEmpty => '파일이 비어 있습니다.';
+
+  @override
+  String get ecuStudioRomImageOversize => '파일이 이 작업 공간에서 허용하는 8 MiB보다 큽니다.';
+
+  @override
+  String get ecuStudioRomImageNonByte => '파일 내용이 바이트열이 아닙니다.';
+
+  @override
+  String get ecuStudioRomPickerFailed => '파일 선택 창을 열 수 없습니다.';
+
+  @override
+  String get ecuStudioRomReadFailed => '파일을 읽을 수 없습니다.';
+
+  @override
+  String get ecuStudioRomDuplicateFileName =>
+      '이름이 같은 파일이 두 개 있습니다. 하나의 이름을 바꾼 뒤 다시 가져오세요.';
+
+  @override
+  String get ecuStudioRomManifestTooLarge => '매니페스트가 이 앱에서 허용하는 크기보다 큽니다.';
+
+  @override
+  String get ecuStudioRomManifestNotJson =>
+      '이 앱이 기록한 매니페스트가 아닙니다. 파일이 JSON 객체가 아닙니다.';
+
+  @override
+  String get ecuStudioRomManifestUnknownKey => '매니페스트에 이 앱이 모르는 필드가 있습니다.';
+
+  @override
+  String get ecuStudioRomManifestMissingKey => '매니페스트에 필수 필드가 없습니다.';
+
+  @override
+  String get ecuStudioRomManifestWrongType => '매니페스트 필드 하나의 형식이 잘못되었습니다.';
+
+  @override
+  String get ecuStudioRomManifestSchemaVersion =>
+      '매니페스트가 이 앱에서 지원하지 않는 스키마 버전을 사용합니다.';
+
+  @override
+  String get ecuStudioRomManifestUnknownValue =>
+      '매니페스트 필드 하나에 이 앱이 모르는 값이 들어 있습니다.';
+
+  @override
+  String get ecuStudioRomManifestInvalidValue => '매니페스트 필드 하나에 잘못된 값이 들어 있습니다.';
+
+  @override
+  String get ecuStudioRomManifestCoverage =>
+      '매니페스트의 범위 목록이 파일의 모든 바이트를 정확히 한 번씩 설명하지 않습니다.';
+
+  @override
+  String get ecuStudioRomManifestContradiction => '매니페스트의 필드들이 서로 모순됩니다.';
+
+  @override
+  String ecuStudioRomDetailCode(String code) {
+    return '사유 코드: $code';
+  }
+
+  @override
+  String ecuStudioRomDetailField(String field) {
+    return '문제가 된 필드: $field';
+  }
+
+  @override
+  String ecuStudioRomDetailFile(String file) {
+    return '문제가 된 파일: $file';
+  }
+
+  @override
+  String ecuStudioRomDetailSubject(String subject) {
+    return '거부 사유에서 가리킨 항목: $subject';
+  }
+
+  @override
+  String get ecuStudioRomProfileSection => 'ECU 프로필';
+
+  @override
+  String get ecuStudioRomProfileIntro =>
+      '이 파일이 대상으로 하는 ECU를 선택하세요. 이 선택은 사용자의 진술이며, 앱이 파일이나 파일 이름에서 알아내는 것이 아닙니다.';
+
+  @override
+  String get ecuStudioRomChooseProfile => 'ECU 프로필 선택';
+
+  @override
+  String get ecuStudioRomProfilePickerTitle => '이 파일은 어느 ECU용입니까?';
+
+  @override
+  String get ecuStudioRomProfileNoneOption => '프로필 없음';
+
+  @override
+  String ecuStudioRomProfileStatement(String id, int revision) {
+    return '사용자의 진술: 이 파일은 프로필 $id, 리비전 $revision용입니다.';
+  }
+
+  @override
+  String ecuStudioRomProfileRowDetail(String mcu, int size) {
+    return '마이크로컨트롤러 $mcu, ROM 크기 $size바이트';
+  }
+
+  @override
+  String get ecuStudioRomProfilesLoading => '내장 ECU 프로필을 불러오는 중';
+
+  @override
+  String get ecuStudioRomProfilesEmpty =>
+      '이 빌드에는 내장된 ECU 프로필이 없어 테이블은 보기 전용으로 유지됩니다.';
+
+  @override
+  String get ecuStudioRomProfilesError => '내장 ECU 프로필을 불러오지 못해 선택할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomProfileSynthetic =>
+      '테스트용 합성 프로필입니다. 실제 ECU를 설명하지 않습니다.';
+
+  @override
+  String ecuStudioRomProfileSizes(int expected, int actual) {
+    return '프로필의 ROM 크기: $expected바이트. 이 파일의 길이: $actual바이트.';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatNone => '선택된 프로필이 없어 테이블은 보기 전용으로 유지됩니다.';
+
+  @override
+  String get ecuStudioRomProfileCompatMatch =>
+      '파일 길이가 프로필의 ROM 크기와 같습니다. 그 밖의 내용은 프로필과 대조하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomProfileCompatMismatch =>
+      '파일 길이가 프로필의 ROM 크기와 달라 테이블은 보기 전용으로 유지됩니다.';
+
+  @override
+  String get ecuStudioRomTierSynthetic =>
+      '이 프로필의 근거: 합성 테스트 데이터이며 실제 ECU에 기반하지 않습니다.';
+
+  @override
+  String get ecuStudioRomTierNeedsSource => '이 프로필의 근거: 아직 검토된 출처가 없습니다.';
+
+  @override
+  String get ecuStudioRomTierNeedsBench =>
+      '이 프로필의 근거: 출처는 검토했지만 벤치에서 확인한 것은 없습니다.';
+
+  @override
+  String get ecuStudioRomTierBench => '이 프로필의 근거: 벤치에서 확인했으며 차량에서는 확인하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomTierVehicle => '이 프로필의 근거: 차량에서 확인했습니다.';
+
+  @override
+  String get ecuStudioRomEditBlockRevoked => '이 프로필은 철회되어 편집할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomEditBlockNotCurrent =>
+      '이 프로필은 내장 프로필 중 현재 버전이 아니어서 편집할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomEditBlockNotGranted =>
+      '이 프로필은 오프라인 편집을 허용하지 않아 편집할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomEditBlockOther =>
+      '이 프로필의 규칙이 이 화면에 나와 있지 않은 이유로 편집을 막고 있어 편집할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomDefinitionSection => '정의 파일';
+
+  @override
+  String get ecuStudioRomDefinitionIntro =>
+      '이 ROM의 XML 정의 파일(RomRaider 또는 EcuFlash 형식)을 가져오세요. 정의 하나에 파일이 여러 개 필요할 수 있습니다.';
+
+  @override
+  String get ecuStudioRomImportDefinitions => '정의 파일 가져오기';
+
+  @override
+  String get ecuStudioRomClearDefinitions => '정의 파일 모두 제거';
+
+  @override
+  String get ecuStudioRomDefinitionNone => '가져온 정의 파일이 없습니다.';
+
+  @override
+  String ecuStudioRomDefinitionIdsFound(int count) {
+    return '파일에서 찾은 정의 수: $count';
+  }
+
+  @override
+  String get ecuStudioRomDefinitionChoose =>
+      '정의가 여러 개 발견되었습니다. 이 파일에 맞는 것을 선택하세요. 앱이 대신 고르지 않습니다.';
+
+  @override
+  String get ecuStudioRomChooseDefinition => '정의 선택';
+
+  @override
+  String get ecuStudioRomSearchDefinitions => 'ID로 정의 검색';
+
+  @override
+  String get ecuStudioRomNoDefinitionMatches => '검색과 일치하는 정의 ID가 없습니다.';
+
+  @override
+  String ecuStudioRomDefinitionChosen(String id) {
+    return '선택한 정의: $id';
+  }
+
+  @override
+  String ecuStudioRomDefinitionChain(String chain) {
+    return '상속 순서(기반이 먼저): $chain';
+  }
+
+  @override
+  String get ecuStudioRomWorking => '파일 처리 중';
+
+  @override
+  String get ecuStudioRomDefCompatNone => '선택된 정의가 없어 테이블을 나열할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomDefCompatMatch => '정의가 이 파일과 일치합니다. 크기와 내부 ID가 맞습니다.';
+
+  @override
+  String get ecuStudioRomDefCompatSize =>
+      '크기 불일치: 이 정의는 크기가 다른 파일용입니다. 테이블은 보기 전용입니다.';
+
+  @override
+  String get ecuStudioRomDefCompatId =>
+      'ID 불일치: 이 파일의 내부 ID가 정의와 다릅니다. 테이블은 보기 전용입니다.';
+
+  @override
+  String get ecuStudioRomDefCompatNotCheckable =>
+      '확인 불가: 이 정의에는 이 파일용인지 확인할 방법이 없습니다. 테이블은 보기 전용입니다.';
+
+  @override
+  String get ecuStudioRomDefFailEmptySet => '정의 파일이 제공되지 않았습니다.';
+
+  @override
+  String ecuStudioRomDefFailTooManyFiles(int limit) {
+    return '파일이 너무 많습니다. 한 세트는 최대 $limit개입니다.';
+  }
+
+  @override
+  String ecuStudioRomDefFailSetTooLarge(int limit) {
+    return '파일 전체 크기가 한도인 $limit MiB를 넘습니다.';
+  }
+
+  @override
+  String ecuStudioRomDefFailFileTooLarge(int limit) {
+    return '너무 큼: 한도인 $limit MiB를 넘는 파일이 있습니다.';
+  }
+
+  @override
+  String get ecuStudioRomDefFailFileEmpty => '빈 정의 파일이 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailFileName => '정의 이름으로 쓸 수 없는 파일 이름이 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailEncoding => '파일의 텍스트 인코딩을 읽을 수 없습니다.';
+
+  @override
+  String get ecuStudioRomDefFailDoctype =>
+      '이 앱이 받아들이지 않는 DOCTYPE 선언이 들어 있는 파일이 있습니다. 형식이 잘못되었거나 요소와 속성 목록 외의 내용을 선언합니다. 단순한 DOCTYPE 줄은 받아들입니다.';
+
+  @override
+  String get ecuStudioRomDefFailEntity =>
+      '표준이 아닌 XML 엔티티를 선언하거나 사용하는 파일이 있습니다. 이런 파일은 거부됩니다.';
+
+  @override
+  String get ecuStudioRomDefFailMalformedXml => '올바른 형식의 XML이 아닌 파일이 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailXmlLimit => 'XML 리더의 한도를 넘는 파일이 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailUnexpectedRoot =>
+      'RomRaider 정의도 EcuFlash 정의도 아닌 파일이 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailMixedFormat =>
+      '하나의 상속 체인에 RomRaider 정의와 EcuFlash 정의가 섞여 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailMissingId => 'ID가 없는 정의가 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateId => 'ID가 같은 정의가 두 개 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailBadValue =>
+      '읽을 수 없는 숫자나 바이트 순서가 들어 있는 정의가 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateName =>
+      '같은 스케일링이나 같은 기반을 두 번 지정한 정의가 있습니다.';
+
+  @override
+  String get ecuStudioRomDefFailPathReference =>
+      '다른 파일을 경로로 참조하는 정의가 있습니다. 단순한 이름만 허용됩니다.';
+
+  @override
+  String get ecuStudioRomDefFailMissingBase =>
+      '기반 누락: 가져온 파일에 없는 정의를 상속하는 정의가 있습니다. 해당 정의가 들어 있는 파일을 가져오세요.';
+
+  @override
+  String get ecuStudioRomDefFailCycle => '상속 순환: 정의들이 서로를 순환하며 상속합니다.';
+
+  @override
+  String get ecuStudioRomDefFailTooDeep => '상속 체인이 8단계를 넘습니다.';
+
+  @override
+  String get ecuStudioRomDefFailUnknownDefinition => '선택한 정의가 가져온 파일에 없습니다.';
+
+  @override
+  String get ecuStudioRomTablesSection => '캘리브레이션 테이블';
+
+  @override
+  String get ecuStudioRomTablesNeedDefinition => '이 파일의 테이블을 나열하려면 정의를 선택하세요.';
+
+  @override
+  String ecuStudioRomCountEditable(int count) {
+    return '편집 가능: $count';
+  }
+
+  @override
+  String ecuStudioRomCountViewOnly(int count) {
+    return '보기 전용: $count';
+  }
+
+  @override
+  String ecuStudioRomCountUnavailable(int count) {
+    return '표시 불가: $count';
+  }
+
+  @override
+  String get ecuStudioRomSearchTables => '이름으로 테이블 검색';
+
+  @override
+  String get ecuStudioRomNoTableMatches => '검색과 일치하는 테이블이 없습니다.';
+
+  @override
+  String get ecuStudioRomUncategorized => '카테고리 없음';
+
+  @override
+  String get ecuStudioRomOpenTable => '테이블을 엽니다';
+
+  @override
+  String get ecuStudioRomTierEditable => '편집 가능';
+
+  @override
+  String get ecuStudioRomTierViewOnly => '보기 전용';
+
+  @override
+  String get ecuStudioRomTierUnavailable => '표시 불가';
+
+  @override
+  String get ecuStudioRomWhyUnresolved =>
+      '정의에 이 테이블을 읽는 데 필요한 정보(주소, 저장 형식, 크기 또는 바이트 순서)가 빠져 있습니다.';
+
+  @override
+  String get ecuStudioRomWhyUnsupported =>
+      '정의가 이 테이블에 이 앱이 해석하지 못하는 기능을 사용합니다.';
+
+  @override
+  String get ecuStudioRomWhyInvalid => '이 테이블의 정의가 자체적으로 모순되거나 읽을 수 없습니다.';
+
+  @override
+  String get ecuStudioRomWhyOutsideImage => '테이블 또는 그 축 하나가 이 파일 범위를 벗어납니다.';
+
+  @override
+  String get ecuStudioRomWhyDefSize => '이 정의는 크기가 다른 파일용입니다.';
+
+  @override
+  String get ecuStudioRomWhyDefId => '이 파일의 내부 ID가 정의와 다릅니다.';
+
+  @override
+  String get ecuStudioRomWhyDefNotCheckable => '이 정의가 이 파일용인지 확인할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomWhyNoInverse => '정의에 값을 저장 데이터로 되돌리는 공식이 없습니다.';
+
+  @override
+  String get ecuStudioRomWhyInverseInvalid => '정의의 역변환 공식을 읽을 수 없습니다.';
+
+  @override
+  String get ecuStudioRomWhyInverseInconsistent =>
+      '정의의 역변환 공식이 정변환 공식의 결과를 되돌리지 못합니다.';
+
+  @override
+  String get ecuStudioRomWhyNothingToEdit => '이 항목은 고정 라벨이며 파일에 저장된 값이 아닙니다.';
+
+  @override
+  String get ecuStudioRomWhyNoProfile => '선택된 ECU 프로필이 없습니다.';
+
+  @override
+  String get ecuStudioRomWhyProfileGeometry => '파일 길이가 선택한 프로필의 ROM 크기와 다릅니다.';
+
+  @override
+  String get ecuStudioRomWhyProtected => '테이블이 프로필에서 보호 영역으로 표시한 구간에 걸쳐 있습니다.';
+
+  @override
+  String get ecuStudioRomWhyUnreadable =>
+      '테이블이 프로필에서 OBD로 읽을 수 없다고 한 구간에 걸쳐 있습니다.';
+
+  @override
+  String get ecuStudioRomWhyChecksumRegion =>
+      '테이블이 프로필에서 체크섬 테이블용으로 잡아 둔 구간에 걸쳐 있습니다.';
+
+  @override
+  String get ecuStudioRomWhyChecksumTable => '테이블이 체크섬 테이블 자체와 겹칩니다.';
+
+  @override
+  String get ecuStudioRomWhyInternalId =>
+      '테이블이 정의가 이 파일을 식별하는 데 쓰는 바이트를 포함합니다.';
+
+  @override
+  String get ecuStudioRomWhyManifestMismatch =>
+      '열려 있는 매니페스트는 이 파일을 설명하지 않습니다. 올바른 매니페스트를 열거나 이 매니페스트를 제거하세요.';
+
+  @override
+  String get ecuStudioRomWhyCoverageFill =>
+      '매니페스트에 따르면 이 바이트들은 채움 데이터이며 ECU에서 읽은 내용이 아닙니다.';
+
+  @override
+  String get ecuStudioRomWhyCoverageNotRead =>
+      '매니페스트에 따르면 이 바이트들은 ECU에서 읽지 않았습니다.';
+
+  @override
+  String ecuStudioRomTableSize(int columns, int rows) {
+    return '$columns열 × $rows행';
+  }
+
+  @override
+  String ecuStudioRomTableUnits(String units) {
+    return '값의 단위: $units';
+  }
+
+  @override
+  String get ecuStudioRomUnitNotStated => '단위 표시 없음';
+
+  @override
+  String ecuStudioRomAxisColumns(String name, String units) {
+    return '열 축: $name ($units)';
+  }
+
+  @override
+  String ecuStudioRomAxisRows(String name, String units) {
+    return '행 축: $name ($units)';
+  }
+
+  @override
+  String ecuStudioRomCellLabel(int row, int column) {
+    return '$row행 $column열';
+  }
+
+  @override
+  String ecuStudioRomCellLabelChanged(int row, int column) {
+    return '$row행 $column열, 변경됨';
+  }
+
+  @override
+  String get ecuStudioRomChangedMark => '변경';
+
+  @override
+  String get ecuStudioRomNoScaledValue => '값 없음';
+
+  @override
+  String get ecuStudioRomSelectCellHint => '셀을 선택하면 값을 볼 수 있습니다.';
+
+  @override
+  String ecuStudioRomSelectedCell(int row, int column) {
+    return '선택한 셀: $row행 $column열';
+  }
+
+  @override
+  String ecuStudioRomScaledValue(String value) {
+    return '환산 값: $value';
+  }
+
+  @override
+  String get ecuStudioRomScaledValueUnavailable => '환산 값: 정의로는 계산할 수 없음';
+
+  @override
+  String ecuStudioRomRawValue(String value) {
+    return '저장된 원시 값: $value';
+  }
+
+  @override
+  String get ecuStudioRomAdvancedToggle => '주소와 원시 바이트 표시';
+
+  @override
+  String ecuStudioRomCellAddress(String address) {
+    return '파일 내 오프셋: $address';
+  }
+
+  @override
+  String ecuStudioRomCellOriginalBytes(String bytes) {
+    return '연 파일의 바이트(편집 전): $bytes';
+  }
+
+  @override
+  String get ecuStudioRomViewStatusOk => '표시된 값은 작업 사본의 값이며 사용자의 편집이 포함됩니다.';
+
+  @override
+  String get ecuStudioRomViewStatusUnknown => '이 테이블은 선택한 정의에 없습니다.';
+
+  @override
+  String get ecuStudioRomViewStatusUnavailable => '이 테이블은 아래 이유로 표시할 수 없습니다.';
+
+  @override
+  String ecuStudioRomEditFieldLabel(String units) {
+    return '새 값 ($units)';
+  }
+
+  @override
+  String get ecuStudioRomEditApply => '작업 사본에 쓰기';
+
+  @override
+  String get ecuStudioRomEditNotANumber => '숫자를 입력하세요.';
+
+  @override
+  String ecuStudioRomEditStored(String stored, String requested) {
+    return '반올림 후 저장된 값: $stored. 입력한 값은 $requested입니다.';
+  }
+
+  @override
+  String get ecuStudioRomEditRejectNotEditable =>
+      '아무것도 기록되지 않았습니다. 이 테이블은 보기 전용입니다.';
+
+  @override
+  String get ecuStudioRomEditRejectCellRange =>
+      '아무것도 기록되지 않았습니다. 그 셀은 테이블 범위 밖입니다.';
+
+  @override
+  String get ecuStudioRomEditRejectNonFinite =>
+      '아무것도 기록되지 않았습니다. 값이 유한한 숫자가 아닙니다.';
+
+  @override
+  String get ecuStudioRomEditRejectDeclaredRange =>
+      '아무것도 기록되지 않았습니다. 값이 정의에서 이 테이블에 선언한 범위를 벗어납니다.';
+
+  @override
+  String get ecuStudioRomEditRejectStorageRange =>
+      '아무것도 기록되지 않았습니다. 값이 이 테이블의 저장 형식에 맞지 않습니다.';
+
+  @override
+  String get ecuStudioRomEditRejectInverse =>
+      '아무것도 기록되지 않았습니다. 정의의 역변환 공식으로 이 값을 변환할 수 없었습니다.';
+
+  @override
+  String get ecuStudioRomEditRejectNoChange =>
+      '변경 없음: 그 셀에는 이미 그 값이 저장되어 있습니다.';
+
+  @override
+  String get ecuStudioRomEditRejectInconsistent =>
+      '편집을 버렸습니다. 이 테이블 밖의 바이트를 바꾸게 되기 때문입니다.';
+
+  @override
+  String get ecuStudioRomHistoryApplied => '편집 기록이 한 단계 이동했습니다.';
+
+  @override
+  String get ecuStudioRomHistoryNothing => '편집 기록에 이동할 단계가 없습니다.';
+
+  @override
+  String get ecuStudioRomHistoryInconsistent =>
+      '이 단계를 버렸습니다. 해당 테이블 밖의 바이트를 바꾸게 되기 때문입니다.';
+
+  @override
+  String get ecuStudioRomUndo => '마지막 편집 실행 취소';
+
+  @override
+  String get ecuStudioRomRedo => '실행 취소한 편집 다시 실행';
+
+  @override
+  String get ecuStudioRomChangesSection => '내 편집';
+
+  @override
+  String get ecuStudioRomChangesTitle => '변경 내용 검토';
+
+  @override
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes) {
+    return '변경된 셀: $cells개($tables개 테이블). 연 파일과 다른 바이트: $bytes개.';
+  }
+
+  @override
+  String get ecuStudioRomNoChanges => '변경 사항이 없습니다. 작업 사본이 연 파일과 같습니다.';
+
+  @override
+  String get ecuStudioRomReviewChanges => '변경 내용 검토 및 내보내기';
+
+  @override
+  String get ecuStudioRomChangedCellsHeading => '변경된 셀(변경 전과 후)';
+
+  @override
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  ) {
+    return '$row행 $column열: $before에서 $after(으)로 변경';
+  }
+
+  @override
+  String get ecuStudioRomChangedRangesHeading => '연 파일과 다른 바이트 범위';
+
+  @override
+  String ecuStudioRomByteRange(String start, String end, int count) {
+    return '$start부터 $end 직전까지: $count바이트';
+  }
+
+  @override
+  String ecuStudioRomListFirstOf(int shown, int total) {
+    return '$total개 중 처음 $shown개를 표시합니다.';
+  }
+
+  @override
+  String get ecuStudioRomListCut => '목록이 잘렸습니다. 표시된 것보다 항목이 더 있습니다.';
+
+  @override
+  String get ecuStudioRomChecksumHeading => '체크섬 상태';
+
+  @override
+  String get ecuStudioRomChecksumUnknownLayout =>
+      '이 앱은 이 ROM의 체크섬 테이블이 어디에 있는지 모릅니다. 체크섬은 확인하지도 갱신하지도 않습니다.';
+
+  @override
+  String get ecuStudioRomChecksumOutOfBounds =>
+      '지정된 체크섬 테이블 위치가 이 파일 범위를 벗어납니다.';
+
+  @override
+  String get ecuStudioRomChecksumReported => '작업 사본의 체크섬 테이블을 읽었습니다.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictOk =>
+      '활성화된 모든 체크섬 항목이 해당 바이트와 일치합니다. 이것이 ECU가 무엇을 받아들이는지를 말해 주지는 않습니다.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictDisabled =>
+      '모든 체크섬 항목이 비활성으로 표시되어 있습니다.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictMismatch =>
+      '체크섬 항목 중 적어도 하나가 해당 바이트와 일치하지 않습니다.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictUncomputable =>
+      '체크섬 항목 중 적어도 하나를 계산할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomExport => '새 파일로 내보내기';
+
+  @override
+  String get ecuStudioRomExportTitle => '내보내기 전에';
+
+  @override
+  String ecuStudioRomExportChanged(int cells, int bytes) {
+    return '변경 내용: 테이블 셀 $cells개. 연 파일과 다른 바이트는 $bytes개입니다.';
+  }
+
+  @override
+  String get ecuStudioRomExportChecksumsNotUpdated =>
+      '체크섬은 갱신되지 않았습니다. 이 앱은 이 ROM의 체크섬 테이블이 어디에 있는지 모릅니다.';
+
+  @override
+  String ecuStudioRomExportChecksumsUpdated(int count) {
+    return '내보내기에서 다시 기록한 체크섬 항목 수: $count.';
+  }
+
+  @override
+  String ecuStudioRomExportHashOriginal(String hash) {
+    return '연 파일의 해시: $hash';
+  }
+
+  @override
+  String ecuStudioRomExportHashNew(String hash) {
+    return '내보내기의 해시: $hash';
+  }
+
+  @override
+  String get ecuStudioRomReviewNotEligible => '이 내보내기는 프로그래밍 검토 대상이 될 수 없습니다.';
+
+  @override
+  String get ecuStudioRomReviewEligible =>
+      '이 앱은 이 내보내기를 프로그래밍 검토에서 제외할 사유를 찾지 못했습니다. 앱 자체는 ECU를 프로그래밍할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomReviewReasonsHeading => '대상이 될 수 없는 이유';
+
+  @override
+  String get ecuStudioRomBlockerNoProfile => 'ECU 프로필을 선택하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomBlockerProfileGeometry => '파일 길이가 프로필의 ROM 크기와 다릅니다.';
+
+  @override
+  String get ecuStudioRomBlockerNoDefinition => '정의를 선택하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomBlockerNoManifest =>
+      '이 파일에는 백업 매니페스트가 없어 바이트의 출처를 알려 주는 것이 없습니다.';
+
+  @override
+  String get ecuStudioRomBlockerManifestNotValidated =>
+      '매니페스트가 이 파일을 설명하지 않습니다.';
+
+  @override
+  String get ecuStudioRomBlockerNoChecksumLayout =>
+      '이 앱은 체크섬 테이블의 위치를 몰라 체크섬을 갱신하지 않았습니다.';
+
+  @override
+  String get ecuStudioRomBlockerChecksumEntries =>
+      '다시 계산한 뒤에도 모든 체크섬 항목이 일치하지는 않습니다.';
+
+  @override
+  String get ecuStudioRomBlockerUnattributed =>
+      '변경된 바이트 일부가 어느 테이블에도 속하지 않습니다.';
+
+  @override
+  String get ecuStudioRomBlockerChangedNotEditable =>
+      '어떤 편집이 같은 바이트를 공유하는 편집 불가 테이블도 변경했습니다.';
+
+  @override
+  String get ecuStudioRomExportNewFileNote =>
+      '내보내기는 자체 매니페스트가 딸린 새 파일로 기록됩니다. 연 파일은 변경되지 않습니다.';
+
+  @override
+  String get ecuStudioRomExportConfirm => '새 파일 기록';
+
+  @override
+  String get ecuStudioRomCancel => '취소';
+
+  @override
+  String get ecuStudioRomClose => '닫기';
+
+  @override
+  String get ecuStudioRomRefusedUnattributed =>
+      '아무것도 내보내지 않았습니다. 작업 사본이 어느 테이블에도 속하지 않는 위치에서 연 파일과 다릅니다.';
+
+  @override
+  String get ecuStudioRomRefusedChecksumBounds =>
+      '아무것도 내보내지 않았습니다. 체크섬 테이블 위치가 파일 범위를 벗어납니다.';
+
+  @override
+  String get ecuStudioRomRefusedChecksumEntry =>
+      '아무것도 내보내지 않았습니다. 다시 계산할 수 없는 체크섬 항목이 있습니다.';
+
+  @override
+  String get ecuStudioRomRefusedManifest =>
+      '아무것도 내보내지 않았습니다. 내보내기용 매니페스트를 만들 수 없었습니다.';
+
+  @override
+  String get ecuStudioRomRefusedCoverage =>
+      '아무것도 내보내지 않았습니다. 다시 계산한 체크섬이 매니페스트에서 채움으로 선언한 바이트에 기록되게 됩니다.';
+
+  @override
+  String get ecuStudioRomSaving => '내보내기 파일 기록 중';
+
+  @override
+  String ecuStudioRomSaved(String image, String manifest) {
+    return '앱의 문서 폴더에 기록했습니다: $image 및 $manifest.';
+  }
+
+  @override
+  String get ecuStudioRomSaveFailedTargetIsSource =>
+      '아무것도 기록되지 않았습니다. 대상이 연 파일 자체가 됩니다.';
+
+  @override
+  String get ecuStudioRomSaveFailedBusy =>
+      '아무것도 기록되지 않았습니다. 다른 기록, 내보내기 또는 공유가 진행 중입니다. 끝난 뒤 다시 시도하세요.';
+
+  @override
+  String get ecuStudioRomSaveFailedStorage =>
+      '내보내기 파일을 기록할 수 없었습니다. 남은 것은 없습니다.';
+
+  @override
+  String get ecuStudioRomDiscardTitle => '편집 내용을 버릴까요?';
+
+  @override
+  String get ecuStudioRomDiscardBody =>
+      '이 단계는 작업 공간을 다시 엽니다. 내보내지 않은 편집은 사라지며, 이미 내보낸 파일은 그대로 남습니다.';
+
+  @override
+  String get ecuStudioRomDiscardConfirm => '편집 버리기';
+
+  @override
+  String get ecuStudioRomCompare => '다른 파일과 비교';
+
+  @override
+  String get ecuStudioRomCompareTitle => 'ROM 파일 비교';
+
+  @override
+  String get ecuStudioRomCompareNote =>
+      '비교에는 열었을 때의 파일을 사용하며 사용자의 편집은 포함되지 않습니다.';
+
+  @override
+  String get ecuStudioRomComparePick => '두 번째 파일 선택';
+
+  @override
+  String get ecuStudioRomCompareSecondFile => '두 번째 파일';
+
+  @override
+  String get ecuStudioRomCompareIdentical => '동일: 두 파일의 바이트가 같습니다.';
+
+  @override
+  String get ecuStudioRomCompareDifferent => '다름: 두 파일의 바이트가 같지 않습니다.';
+
+  @override
+  String get ecuStudioRomCompareNotComparable =>
+      '비교 불가: 두 파일은 바이트 단위로 비교할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomCompareReasonLength => '두 파일의 길이가 다릅니다.';
+
+  @override
+  String get ecuStudioRomCompareReasonNothing => '비교할 바이트가 없습니다.';
+
+  @override
+  String ecuStudioRomCompareCounts(int differing, int compared) {
+    return '다른 바이트: 비교한 $compared개 중 $differing개.';
+  }
+
+  @override
+  String get ecuStudioRomCompareRangesHeading => '처음 나오는 차이 범위';
+
+  @override
+  String ecuStudioRomCompareTables(String tables) {
+    return '이 범위에 걸친 테이블: $tables';
+  }
+
+  @override
+  String get ecuStudioRomCompareNoTable => '선택한 정의에는 이 범위를 포함하는 테이블이 없습니다.';
+
+  @override
+  String get ecuStudioRomCompareNoDefinition =>
+      '선택된 정의가 없어 범위를 테이블과 대응시키지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerTitle => 'SSM 로거(읽기 전용)';
+
+  @override
+  String get ecuStudioLoggerNoticeStationary =>
+      '차량이 정지한 상태에서만 사용하세요. 주행 중에는 이 화면을 조작하지 마세요.';
+
+  @override
+  String get ecuStudioLoggerNoticeScreenOnly =>
+      '로깅은 이 화면이 열려 있는 동안에만 실행됩니다. 화면을 벗어나거나 앱이 백그라운드로 가면 중지됩니다.';
+
+  @override
+  String get ecuStudioLoggerNoLinkTitle => '열려 있는 어댑터 세션이 없습니다';
+
+  @override
+  String get ecuStudioLoggerNoLinkBody =>
+      '먼저 ECU Studio 허브에서 어댑터 세션을 여세요. 이 화면에는 데모 데이터가 없습니다.';
+
+  @override
+  String get ecuStudioLoggerBackToHub => 'ECU Studio 허브로 돌아가기';
+
+  @override
+  String get ecuStudioLoggerOriginNotVehicle =>
+      '열려 있는 세션은 실제 차량이 아닙니다. 값은 데모 또는 재생 데이터입니다.';
+
+  @override
+  String get ecuStudioLoggerDefinitionHeading => '로거 정의';
+
+  @override
+  String get ecuStudioLoggerDefinitionEmpty =>
+      '가져온 로거 정의가 없습니다. 앱에는 포함되어 있지 않습니다. 직접 준비한 RomRaider 형식의 logger.xml 파일을 가져오세요.';
+
+  @override
+  String get ecuStudioLoggerDefinitionImport => '로거 정의 가져오기';
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerTitle => '로거 정의 파일 선택';
+
+  @override
+  String get ecuStudioLoggerDefinitionLoading => '파일을 읽는 중…';
+
+  @override
+  String ecuStudioLoggerDefinitionFile(String name) {
+    return '가져온 파일: $name';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionSha(String hash) {
+    return 'SHA-256(앞 12자리): $hash';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  ) {
+    return '분석한 항목. 파라미터: $parameters. 스위치: $switches. ECU 전용 파라미터: $extended.';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason) {
+    return '$name 파일을 가져오지 않았습니다. $reason';
+  }
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerFailed =>
+      '파일을 열거나 읽을 수 없습니다. 아무것도 가져오지 않았습니다.';
+
+  @override
+  String get ecuStudioLoggerRejectTooLarge => '파일이 정의 파일의 크기 제한을 초과합니다.';
+
+  @override
+  String get ecuStudioLoggerRejectEmpty => '파일이 비어 있습니다.';
+
+  @override
+  String get ecuStudioLoggerRejectMalformedEncoding =>
+      '파일이 선언된 인코딩의 올바른 텍스트가 아닙니다.';
+
+  @override
+  String get ecuStudioLoggerRejectUnsupportedEncoding =>
+      '파일이 지원되지 않는 텍스트 인코딩을 사용합니다.';
+
+  @override
+  String get ecuStudioLoggerRejectDoctype =>
+      '파일에 거부되는 DOCTYPE 선언이 있습니다. 형식이 잘못되었거나 요소와 속성 목록 외의 내용을 선언합니다. 단순한 DOCTYPE 줄은 받아들입니다.';
+
+  @override
+  String get ecuStudioLoggerRejectEntity => '파일이 XML 엔티티를 선언하고 있어 거부되었습니다.';
+
+  @override
+  String get ecuStudioLoggerRejectXmlSyntax => '파일이 올바른 형식의 XML이 아닙니다.';
+
+  @override
+  String get ecuStudioLoggerRejectStructureLimit =>
+      '파일이 XML 리더의 제한(요소 수, 중첩 깊이, 요소당 속성 수, 속성 길이 또는 텍스트 길이)을 초과합니다.';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateAttribute =>
+      '파일의 한 요소에 같은 속성이 반복됩니다.';
+
+  @override
+  String get ecuStudioLoggerRejectWrongRoot =>
+      '루트 요소가 <logger>가 아니므로 RomRaider 형식의 로거 정의가 아닙니다.';
+
+  @override
+  String get ecuStudioLoggerRejectNoSsm => '파일에 id가 SSM인 프로토콜이 없습니다.';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateSsm =>
+      '파일에 id가 SSM인 프로토콜이 둘 이상 있습니다.';
+
+  @override
+  String get ecuStudioLoggerRejectTooManyEntries => '파일의 항목 수가 제한을 초과합니다.';
+
+  @override
+  String get ecuStudioLoggerRejectInvalidEntryId =>
+      '파일의 한 항목에 id가 없거나 id가 너무 깁니다.';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateEntryId => '파일의 두 항목이 같은 id를 사용합니다.';
+
+  @override
+  String get ecuStudioLoggerEcuHeading => '로깅용 ECU 연결';
+
+  @override
+  String ecuStudioLoggerEcuAddress(String request, String response) {
+    return '이 프로필이 가정하는 엔진 ECU 주소: 요청 $request, 응답 $response. 여기서는 변경할 수 없습니다.';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuConnect => '로깅을 위해 ECU에 연결';
+
+  @override
+  String get ecuStudioLoggerEcuConnectHint =>
+      '열려 있는 어댑터 세션을 통해 SSM 초기화 요청을 한 번 보냅니다. 로거는 읽기만 하며 ECU에 아무것도 쓰지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerEcuConnecting => 'ECU 응답을 기다리는 중…';
+
+  @override
+  String get ecuStudioLoggerEcuNeedsDefinition => '먼저 로거 정의를 가져오세요.';
+
+  @override
+  String ecuStudioLoggerEcuNotConnected(String reason) {
+    return 'ECU 연결이 이루어지지 않았습니다. $reason';
+  }
+
+  @override
+  String ecuStudioLoggerEcuId(String id) {
+    return 'ECU가 반환한 ID(16진수): $id';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuIdUnknown =>
+      'ECU ID: 알 수 없음. ECU가 응답했지만 이 정의의 항목을 하나도 지원하지 않으며, 이 경우 ID는 보고되지 않습니다.';
+
+  @override
+  String ecuStudioLoggerEcuSupported(int supported, int total) {
+    return '이 ECU는 정의의 항목 $total개 중 $supported개를 지원합니다.';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuUnavailableHeading => '사용할 수 없는 항목(사유별)';
+
+  @override
+  String ecuStudioLoggerEcuUnavailableCount(int count) {
+    return '이 사유의 항목 수: $count. 탭하면 목록이 표시됩니다.';
+  }
+
+  @override
+  String get ecuStudioLoggerUnavailableSelectionError =>
+      '이 항목이 정의에서 허용하지 않는 방식으로 요청되었습니다(알 수 없는 id, 중복된 id 또는 없는 변환 번호).';
+
+  @override
+  String get ecuStudioLoggerUnavailableDerived =>
+      '파생 파라미터: 다른 파라미터로부터 계산되며, 이 로거는 이를 지원하지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableDefinitionDefect =>
+      '이 항목은 정의 파일에서 결함이 있습니다(주소, 길이, 비트, 지원 비트 지정 또는 라벨).';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoGate =>
+      '정의에 이 항목의 지원 비트가 지정되어 있지 않아 ECU가 지원한다는 근거가 없습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableGateUnknown =>
+      '정의에서 지정한 지원 바이트가 ECU 응답 범위를 벗어나 있어 지원 여부를 알 수 없습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableBitClear =>
+      'ECU 응답에서 이 항목의 지원 비트가 설정되어 있지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdNotListed =>
+      '정의에 이 항목에 대한 이 ECU ID가 나열되어 있지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous =>
+      '정의에 이 항목에 대한 이 ECU ID가 두 번 이상 나열되어 있거나, 거부되는 주소로 지정되어 있습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoConversion =>
+      '이 항목에는 변환이 없어 바이트를 값으로 바꿀 수 없습니다.';
+
+  @override
+  String get ecuStudioLoggerUnavailableConversionUnsupported =>
+      '이 항목의 변환은 지원되지 않습니다(수식, 숫자 형식, 저장 형식 또는 바이트 순서).';
+
+  @override
+  String get ecuStudioLoggerUnavailableWidthMismatch =>
+      '변환의 저장 형식이 이 항목의 바이트 수와 일치하지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerStartAlreadyActive => '다른 로거 작업이 이미 실행 중입니다.';
+
+  @override
+  String get ecuStudioLoggerStartCapabilityMissing =>
+      '열려 있는 어댑터 세션은 단일 ECU를 지정할 수 없으며, 이 로거에는 그 기능이 필요합니다.';
+
+  @override
+  String get ecuStudioLoggerStartNoSelection => '선택한 파라미터가 없습니다.';
+
+  @override
+  String get ecuStudioLoggerStartLinkBusy =>
+      '이전 요청이 아직 어댑터에서 해제되지 않았습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get ecuStudioLoggerStartRetired => 'ECU가 응답하기 전에 어댑터 연결이 변경되었습니다.';
+
+  @override
+  String get ecuStudioLoggerStartStopped => 'ECU가 응답하기 전에 중지되었습니다.';
+
+  @override
+  String get ecuStudioLoggerStartInitNoAnswer => 'ECU가 초기화 요청에 응답하지 않았습니다.';
+
+  @override
+  String get ecuStudioLoggerStartInitMalformed =>
+      '초기화 요청에 대한 ECU 응답을 해석할 수 없습니다.';
+
+  @override
+  String get ecuStudioLoggerStartInitNegative => 'ECU가 초기화 요청을 거부했습니다.';
+
+  @override
+  String get ecuStudioLoggerStartLinkFailure => '요청을 보내는 중 어댑터가 오류를 보고했습니다.';
+
+  @override
+  String get ecuStudioLoggerStartNothingAvailable =>
+      '이 ECU는 선택한 파라미터를 하나도 지원하지 않습니다.';
+
+  @override
+  String get ecuStudioLoggerStartExceedsCap =>
+      '선택한 파라미터 중 하나가 한 번의 요청에 담을 수 있는 주소 수를 초과합니다.';
+
+  @override
+  String get ecuStudioLoggerSelectionHeading => '기록할 파라미터';
+
+  @override
+  String ecuStudioLoggerSelectionCount(int count, int cap) {
+    return '선택됨: $count(최대 $cap)';
+  }
+
+  @override
+  String ecuStudioLoggerSelectionRequests(int count) {
+    return '이 선택의 주기당 읽기 요청 수: $count';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionChoose => '파라미터 선택';
+
+  @override
+  String get ecuStudioLoggerSelectionNeedsEcu =>
+      '먼저 ECU에 연결하세요. ECU가 지원하는 파라미터만 선택할 수 있습니다.';
+
+  @override
+  String get ecuStudioLoggerSelectionSearch => '이름 또는 id로 검색';
+
+  @override
+  String get ecuStudioLoggerSelectionNoMatch => '검색과 일치하는 지원 파라미터가 없습니다.';
+
+  @override
+  String ecuStudioLoggerSelectionCapReached(int cap) {
+    return '파라미터 제한 $cap개에 도달했습니다. 다른 것을 추가하려면 하나를 제거하세요.';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionLocked =>
+      '로깅 중에는 선택을 변경할 수 없습니다. 변경하려면 로깅을 중지하세요.';
+
+  @override
+  String get ecuStudioLoggerListClose => '목록 닫기';
+
+  @override
+  String get ecuStudioLoggerRunHeading => '실시간 로깅';
+
+  @override
+  String get ecuStudioLoggerRunStart => '로깅 시작';
+
+  @override
+  String get ecuStudioLoggerRunStop => '로깅 중지';
+
+  @override
+  String get ecuStudioLoggerRunStarting => '시작 중: ECU 응답을 기다리는 중…';
+
+  @override
+  String ecuStudioLoggerRunNotStarted(String reason) {
+    return '로깅이 시작되지 않았습니다. $reason';
+  }
+
+  @override
+  String ecuStudioLoggerRunStopped(String reason) {
+    return '로깅이 중지되었습니다. $reason';
+  }
+
+  @override
+  String get ecuStudioLoggerRunWaitingFirst => '첫 번째 샘플을 기다리는 중…';
+
+  @override
+  String get ecuStudioLoggerRunNoValue => '값 없음';
+
+  @override
+  String ecuStudioLoggerRunAge(String seconds) {
+    return '마지막 정상 읽기: $seconds초 전';
+  }
+
+  @override
+  String get ecuStudioLoggerRunAgeNever => '이번 로깅에서 아직 정상 읽기가 없습니다';
+
+  @override
+  String get ecuStudioLoggerStopRequested => '사용자가 중지했습니다.';
+
+  @override
+  String get ecuStudioLoggerStopAdapterClosed => '어댑터 세션이 닫혔거나 어댑터 연결이 끊어졌습니다.';
+
+  @override
+  String get ecuStudioLoggerStopGenerationChanged =>
+      '어댑터 연결이 변경되어 연결된 ECU가 같은 것이 아닐 수 있습니다.';
+
+  @override
+  String get ecuStudioLoggerStopTooManyFailures => '읽기 요청이 연속으로 너무 많이 실패했습니다.';
+
+  @override
+  String get ecuStudioLoggerStopConsumerFailed => '앱이 샘플을 처리하지 못했습니다.';
+
+  @override
+  String get ecuStudioLoggerStopScreenLeft => '이 화면을 벗어났습니다.';
+
+  @override
+  String get ecuStudioLoggerStopBackgrounded => '앱이 백그라운드로 전환되었습니다.';
+
+  @override
+  String get ecuStudioLoggerStopEcuChanged =>
+      '파라미터를 선택했을 때와 다른 ECU가 응답했습니다. 아무것도 읽지 않았습니다. ECU에 다시 연결하세요.';
+
+  @override
+  String get ecuStudioLoggerStopGateRefused =>
+      '어댑터 세션이 이번 기록의 주소 읽기를 허용하지 않았습니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get ecuStudioLoggerValueOk => '정상적으로 읽음';
+
+  @override
+  String get ecuStudioLoggerValueStale => '오래됨: 이번 주기에 읽지 않음';
+
+  @override
+  String get ecuStudioLoggerValueMalformed => '응답을 사용할 수 없음';
+
+  @override
+  String get ecuStudioLoggerValueNoAnswer => 'ECU 응답 없음';
+
+  @override
+  String get ecuStudioLoggerValueNegative => 'ECU가 거부함';
+
+  @override
+  String get ecuStudioLoggerStatsHeading => '이번 세션에서 측정한 값';
+
+  @override
+  String ecuStudioLoggerStatsRate(String value) {
+    return '초당 샘플 수(측정값): $value';
+  }
+
+  @override
+  String ecuStudioLoggerStatsLatency(String p50, String p95) {
+    return '요청 지연 시간(측정값): p50 ${p50}ms, p95 ${p95}ms';
+  }
+
+  @override
+  String ecuStudioLoggerStatsErrors(int count) {
+    return '읽기 실패 횟수: $count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsSkipped(int count) {
+    return '건너뛴 주기 수: $count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsElapsed(String time) {
+    return '경과 시간: $time';
+  }
+
+  @override
+  String get ecuStudioLoggerUnknown => '알 수 없음';
+
+  @override
+  String get ecuStudioLoggerExportHeading => '이번 세션 내보내기';
+
+  @override
+  String get ecuStudioLoggerExportNotPersisted =>
+      '샘플은 메모리에만 보관됩니다. 내보내지 않으면 아무것도 저장되지 않습니다.';
+
+  @override
+  String ecuStudioLoggerExportBuffered(int count) {
+    return '메모리에 있는 샘플 수: $count';
+  }
+
+  @override
+  String ecuStudioLoggerExportDropped(int count, int cap) {
+    return '삭제된 이전 샘플: $count개. 메모리에는 최대 $cap개까지만 보관되므로 내보내기에 포함되지 않습니다.';
+  }
+
+  @override
+  String get ecuStudioLoggerExportIncludeEcuId => '파일에 ECU ID 포함';
+
+  @override
+  String get ecuStudioLoggerExportButton => 'CSV 파일 내보내기';
+
+  @override
+  String get ecuStudioLoggerExportWriting => '파일을 쓰는 중…';
+
+  @override
+  String ecuStudioLoggerExportDone(int count, String path) {
+    return '샘플 $count개를 다음 위치로 내보냈습니다: $path';
+  }
+
+  @override
+  String get ecuStudioLoggerExportFailedNoSamples => '내보낼 샘플이 없습니다.';
+
+  @override
+  String get ecuStudioLoggerExportFailedBusy =>
+      '다른 파일 작업이 진행 중입니다. 완료된 후 다시 시도하세요.';
+
+  @override
+  String get ecuStudioLoggerExportFailedStorage =>
+      '파일을 쓸 수 없습니다. 아무것도 내보내지 않았습니다.';
+
+  @override
+  String get ecuStudioSimTitle => '프로그래밍 절차 시뮬레이터';
+
+  @override
+  String get ecuStudioSimBanner =>
+      '시뮬레이션입니다. 어댑터나 차량은 사용하지 않습니다. 여기서는 실제 ECU를 프로그래밍하지 않습니다.';
+
+  @override
+  String get ecuStudioSimNotAvailable =>
+      '이 앱에서는 실제 ECU 프로그래밍을 사용할 수 없습니다. 벤치 검증과 사람의 승인을 거칠 때까지 비활성 상태로 유지됩니다.';
+
+  @override
+  String get ecuStudioSimLoading => '시뮬레이션 ECU를 불러오는 중';
+
+  @override
+  String get ecuStudioSimLoadFailed => '합성 참조 프로필을 불러올 수 없어 시뮬레이션을 시작할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimSetupHeading => '시뮬레이션 설정';
+
+  @override
+  String get ecuStudioSimInputsHeading => '시뮬레이션 사전 점검 입력 (켜면 해당 항목이 실패합니다)';
+
+  @override
+  String get ecuStudioSimFaultHeading => '다음 프로그래밍 시뮬레이션에 넣을 고장';
+
+  @override
+  String get ecuStudioSimRunHeading => '시뮬레이션 실행';
+
+  @override
+  String get ecuStudioSimChecksHeading => '시뮬레이션 사전 점검 항목';
+
+  @override
+  String get ecuStudioSimStepsHeading => '시뮬레이션 단계';
+
+  @override
+  String get ecuStudioSimResultHeading => '시뮬레이션 결과';
+
+  @override
+  String get ecuStudioSimJournalHeading => '시뮬레이션 기록 (읽기 전용)';
+
+  @override
+  String get ecuStudioSimOracleHeading => '시뮬레이션 ECU: 모델에서 실제로 일어난 일';
+
+  @override
+  String get ecuStudioSimProfile => '프로필: 합성 참조 ECU (시뮬레이션, 실제 차량 아님)';
+
+  @override
+  String ecuStudioSimImage(String hash) {
+    return '기록할 시뮬레이션 이미지, SHA-256: $hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupNone =>
+      '아직 시뮬레이션 백업이 없습니다. 먼저 시뮬레이션 백업 읽기를 실행하세요.';
+
+  @override
+  String ecuStudioSimBackupVerified(String hash) {
+    return '시뮬레이션 백업: 시뮬레이션이 두 번 읽었고 두 결과가 같습니다. SHA-256: $hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupUnverified =>
+      '시뮬레이션 백업은 한 번만 완전히 읽혔고 두 번째 읽기로 확인되지 않았습니다.';
+
+  @override
+  String get ecuStudioSimBackupPartial => '시뮬레이션 백업이 불완전합니다: 읽지 못한 바이트가 있습니다.';
+
+  @override
+  String get ecuStudioSimInputSupplyStale => '전원 측정값이 너무 오래됨';
+
+  @override
+  String get ecuStudioSimInputSupplyOutOfRange => '전원이 시뮬레이션 범위를 벗어남';
+
+  @override
+  String get ecuStudioSimInputStorageLow => '휴대폰 저장 공간 부족';
+
+  @override
+  String get ecuStudioSimInputVehicleMoving => '차량이 움직이는 것으로 보고됨';
+
+  @override
+  String get ecuStudioSimInputLinkNotOwned => '연결을 독점하지 않음';
+
+  @override
+  String get ecuStudioSimInputAdapterNotAllowed => '어댑터가 허용 목록에 없음';
+
+  @override
+  String get ecuStudioSimInputBackupMissing => '백업을 제공하지 않음';
+
+  @override
+  String get ecuStudioSimInputChecksumMismatch => '이미지 체크섬 오류';
+
+  @override
+  String get ecuStudioSimInputImageNotReviewed => '검토한 것과 다른 이미지';
+
+  @override
+  String get ecuStudioSimFaultKindLabel => '넣을 고장 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimFaultStepLabel => '발생 단계 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimFaultNone => '고장 없음';
+
+  @override
+  String get ecuStudioSimFaultLinkLossBeforeBytes => '바이트를 보내기 전에 연결 끊김';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes => '요청 일부를 보낸 뒤 연결 끊김';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterAcceptance =>
+      'ECU가 수락한 뒤 응답 전에 연결 끊김';
+
+  @override
+  String get ecuStudioSimFaultNegativeResponse => '부정 응답';
+
+  @override
+  String get ecuStudioSimFaultMissingResponse => '응답 없음 (요청 유실)';
+
+  @override
+  String get ecuStudioSimFaultTimeout => '시간 초과 (ECU는 실행했지만 응답이 늦음)';
+
+  @override
+  String get ecuStudioSimFaultWatchdogExpiry => '워치독 만료 (ECU가 프로그래밍 모드에서 나감)';
+
+  @override
+  String get ecuStudioSimFaultBusError => '버스 오류';
+
+  @override
+  String get ecuStudioSimFaultIdentityChanged => '다른 ECU가 응답함';
+
+  @override
+  String get ecuStudioSimFaultCompetingRequest => '경쟁 요청 때문에 우리 요청을 보내지 못함';
+
+  @override
+  String get ecuStudioSimFaultSupplyDrop => '전원 저하';
+
+  @override
+  String get ecuStudioSimFaultCorruptedImageBlock => '기록 블록이 전송 중 손상됨';
+
+  @override
+  String get ecuStudioSimFaultVerificationMismatch => '검증 불일치';
+
+  @override
+  String get ecuStudioSimFaultCorruptedReadBlock => '읽기 블록이 전송 중 손상됨';
+
+  @override
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect => '확인됐지만 효과 없음';
+
+  @override
+  String get ecuStudioSimFaultJournalStorageFailure => '기록 저장 실패';
+
+  @override
+  String get ecuStudioSimFaultProcessDeath => '앱 프로세스 중지';
+
+  @override
+  String get ecuStudioSimFaultDuplicateTaps => '동의와 시작을 두 번 탭';
+
+  @override
+  String get ecuStudioSimStepIdentify => 'ECU 식별 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepMeasureSupply => '전원 측정 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepEnterProgramming => '프로그래밍 모드 진입 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepRead => '메모리 읽기 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepErase => '지우기 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepWrite => '쓰기 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepVerify => '검증 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepLeaveProgramming => '프로그래밍 모드 종료 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStepObserve => 'ECU 관찰 (시뮬레이션)';
+
+  @override
+  String ecuStudioSimStepRequests(int count) {
+    return '시뮬레이션 ECU가 받은 요청: $count';
+  }
+
+  @override
+  String get ecuStudioSimStateUnsupported => '지원되지 않음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStatePreflight => '사전 점검 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateAwaitingAuthorization => '동의 대기 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStatePrepared => '시작 준비됨 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateBackingUp => 'ECU 읽는 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateBackupVerified => '백업 확인됨 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateErasing => '지우는 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateWriting => '쓰는 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateVerifying => '검증 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateRefused => '중지됨, 파괴적인 작업 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateInterrupted => '중단됨, 관찰 필요 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateOutcomeUnknown => '결과 알 수 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateRecoveryRequired => '복구 필요 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimStateVerified => '실제 장치에서 검증됨 (시뮬레이션에서는 도달하지 않음)';
+
+  @override
+  String get ecuStudioSimStateCompletedSimulated => '시뮬레이션 완료';
+
+  @override
+  String get ecuStudioSimNoSession => '아직 시뮬레이션 세션 없음';
+
+  @override
+  String get ecuStudioSimCertaintyNotSent => '보내지 않음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCertaintyAcknowledged => '보냄, 확인됨 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCertaintyNoAnswer => '보냄, 응답 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCertaintyPartial => '일부 보냄 또는 알 수 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCertaintyRefused => 'ECU가 거부함 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCertaintyNone => '이 종류의 요청은 아직 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCheckPassed => '통과 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCheckBlocked => '차단됨 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimCheckNotConfirmed => '확인되지 않음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimChecksNote =>
+      '시뮬레이션 사전 점검 전체가 통과했을 때만 통과로 표시합니다. 다른 항목이 차단하면 평가되지 않는 항목이 있습니다.';
+
+  @override
+  String get ecuStudioSimBlockerEligibility => '프로필이 이 작업을 허용함';
+
+  @override
+  String get ecuStudioSimBlockerIdentityConnection => '이 연결에서 식별 정보를 읽음';
+
+  @override
+  String get ecuStudioSimBlockerOperation => '작업에 맞는 동작임';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsAbsent => '프로그래밍 요구 사항이 선언됨';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsBinding => '요구 사항이 이 프로필 개정판에 속함';
+
+  @override
+  String get ecuStudioSimBlockerReadableRegions => '읽을 수 있는 영역이 메모리 안에 선언됨';
+
+  @override
+  String get ecuStudioSimBlockerProgrammableRegions =>
+      '프로그래밍 가능한 영역이 허용되고 겹치지 않음';
+
+  @override
+  String get ecuStudioSimBlockerRecovery => '이 프로필에서 복구가 시연됨';
+
+  @override
+  String get ecuStudioSimBlockerImageHash => '검토한 이미지와 같음';
+
+  @override
+  String get ecuStudioSimBlockerImageLength => '이미지 길이가 프로필에 맞음';
+
+  @override
+  String get ecuStudioSimBlockerChecksumLayout => '체크섬 표가 선언됨';
+
+  @override
+  String get ecuStudioSimBlockerChecksum => '이미지 체크섬이 올바름';
+
+  @override
+  String get ecuStudioSimBlockerEditOutside => '변경이 허용된 영역 안에 있음';
+
+  @override
+  String get ecuStudioSimBlockerBackupAbsent => '백업이 있음';
+
+  @override
+  String get ecuStudioSimBlockerBackupInvalid => '백업이 완전하고 이 프로필의 것임';
+
+  @override
+  String get ecuStudioSimBlockerBackupNotVerified => '백업을 두 번 읽어 결과가 같음';
+
+  @override
+  String get ecuStudioSimBlockerSupplyRange => '전원 범위가 선언됨';
+
+  @override
+  String get ecuStudioSimBlockerSupplyMeasured => '전원을 측정함';
+
+  @override
+  String get ecuStudioSimBlockerSupplyFresh => '전원 측정값이 최신임';
+
+  @override
+  String get ecuStudioSimBlockerSupplyInRange => '전원이 선언된 범위 안에 있음';
+
+  @override
+  String get ecuStudioSimBlockerStorage => '여유 저장 공간 충분';
+
+  @override
+  String get ecuStudioSimBlockerStationary => '차량 정지를 측정함';
+
+  @override
+  String get ecuStudioSimBlockerLinkOwnership => '연결을 독점함';
+
+  @override
+  String get ecuStudioSimBlockerCompetingSession => '다른 세션이 진행 중이지 않음';
+
+  @override
+  String get ecuStudioSimBlockerCompetingActivity => '연결에 다른 진단 활동 없음';
+
+  @override
+  String get ecuStudioSimBlockerAdapter => '어댑터가 허용 목록에 있음';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityObserved => 'ECU가 자신을 식별함';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityMatch => 'ECU가 백업을 가져온 그 ECU임';
+
+  @override
+  String get ecuStudioSimBlockerPriorSession => '관찰하지 않은 이전 세션이 없음';
+
+  @override
+  String get ecuStudioSimBlockerJournal => '기록을 쓸 수 있음';
+
+  @override
+  String get ecuStudioSimInterruptionNotSent => '중단: 요청을 보내지 않은 것이 확실함 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimInterruptionAccepted => '중단: 요청이 수락됐을 수 있음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimInterruptionInProgress => '중단: 프로그래밍 진행 중 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimInterruptionUnknown => '중단: 결과 알 수 없음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimInterruptionNotVerified => '중단: 완료됐지만 검증되지 않음 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimInterruptionNonresponsive => '중단: 검증됐지만 응답 없음 (시뮬레이션)';
+
+  @override
+  String ecuStudioSimGuidanceRecipe(String recipes) {
+    return '복구 (시뮬레이션): 프로필에 이 종류의 중단에 대해 시연된 절차가 선언되어 있습니다: $recipes';
+  }
+
+  @override
+  String get ecuStudioSimGuidanceExternal =>
+      '복구 (시뮬레이션): 이 종류의 중단에 대해 시연된 복구 방법이 없습니다. 자격 있는 기술자나 제조사에 문의하세요.';
+
+  @override
+  String get ecuStudioSimCancelStopped => '취소됨: 시뮬레이션 세션이 깔끔하게 멈췄습니다.';
+
+  @override
+  String get ecuStudioSimCancelRequested =>
+      '취소 요청됨: 시뮬레이션 실행은 다음 안전 지점에서 멈춥니다.';
+
+  @override
+  String get ecuStudioSimCancelRefusedDestructive =>
+      '파괴적 단계에서는 취소할 수 없습니다 (시뮬레이션). 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get ecuStudioSimCancelNothing => '취소할 것이 없습니다 (시뮬레이션).';
+
+  @override
+  String get ecuStudioSimReentryNothing => '기록에서 다시 시작 (시뮬레이션): 복구할 것이 없습니다.';
+
+  @override
+  String get ecuStudioSimReentryRebuilt =>
+      '기록에서 다시 시작 (시뮬레이션): 이전 세션을 관찰 전용으로 다시 만들었습니다. 계속할 수 없습니다.';
+
+  @override
+  String get ecuStudioSimReentryBusy =>
+      '기록에서 다시 시작 (시뮬레이션): 다른 세션이 자리를 차지하고 있습니다.';
+
+  @override
+  String get ecuStudioSimReentryOtherBackend =>
+      '기록에서 다시 시작 (시뮬레이션): 기록을 다른 종류의 백엔드가 썼습니다.';
+
+  @override
+  String get ecuStudioSimPreflightBackup => '사전 점검: 시뮬레이션 백업 읽기';
+
+  @override
+  String get ecuStudioSimPreflightProgram => '사전 점검: 시뮬레이션 프로그래밍';
+
+  @override
+  String get ecuStudioSimConsent => '동의 (시뮬레이션)';
+
+  @override
+  String get ecuStudioSimDecline => '동의하지 않음';
+
+  @override
+  String get ecuStudioSimStart => '시뮬레이션 실행 시작';
+
+  @override
+  String get ecuStudioSimCancel => '시뮬레이션 실행 취소';
+
+  @override
+  String get ecuStudioSimObserve => '시뮬레이션 ECU 관찰';
+
+  @override
+  String get ecuStudioSimRestart => '프로세스 종료를 시뮬레이션하고 다시 시작';
+
+  @override
+  String get ecuStudioSimReset => '시뮬레이션 초기화';
+
+  @override
+  String get ecuStudioSimConsentTitle => '이 시뮬레이션 세션에 대한 동의';
+
+  @override
+  String get ecuStudioSimConsentBackup =>
+      '시뮬레이션은 시뮬레이션 ECU를 프로그래밍 모드로 전환하고 전체 메모리를 두 번 읽습니다. 지우거나 쓰는 것은 없습니다. 어댑터나 차량은 사용하지 않습니다.';
+
+  @override
+  String ecuStudioSimConsentProgram(String regions, String hash) {
+    return '시뮬레이션은 시뮬레이션 ECU를 읽어 시뮬레이션 백업과 대조한 뒤, 다음 시뮬레이션 영역을 지우고 시뮬레이션 이미지 (SHA-256 $hash)로 쓴 다음 검증합니다: $regions. 어댑터나 차량은 사용하지 않습니다.';
+  }
+
+  @override
+  String get ecuStudioSimRunning => '시뮬레이션 실행 중';
+
+  @override
+  String get ecuStudioSimProcessStopped =>
+      '시뮬레이션 앱 프로세스가 중지되었습니다. 세션 객체는 사라졌습니다. 기록에서 다시 시작하는 것만 가능하며, 다시 시작해도 관찰만 합니다.';
+
+  @override
+  String get ecuStudioSimSecondTapRejected =>
+      '첫 번째가 진행 중일 때 들어온 두 번째 동의와 두 번째 시작은 거부되었습니다 (시뮬레이션).';
+
+  @override
+  String get ecuStudioSimJournalEmpty => '아직 시뮬레이션 기록이 없습니다.';
+
+  @override
+  String get ecuStudioSimJournalDamaged => '손상된 줄 (읽을 수 없음)';
+
+  @override
+  String ecuStudioSimJournalLine(String state, String time, String session) {
+    return '$state, 시각 $time, 세션 $session';
+  }
+
+  @override
+  String get ecuStudioSimJournalSimulatedFlag => '시뮬레이션으로 표시됨';
+
+  @override
+  String ecuStudioSimOracleErases(int count) {
+    return '모델이 수행한 지우기: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleWrites(int count) {
+    return '모델이 수행한 쓰기: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleBytesWritten(int count) {
+    return '모델이 쓴 바이트: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleRefusals(int count) {
+    return '모델이 거부한 요청: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleWatchdog(int count) {
+    return '모델의 워치독 재설정: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleBelief(int count) {
+    return '세션이 보냈다고 믿는 변경 요청: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleReceived(int count) {
+    return '시뮬레이션 ECU가 받은 변경 요청: $count';
+  }
+
+  @override
+  String get ecuStudioSimOracleInProgramming => '모델이 프로그래밍 모드임';
+
+  @override
+  String get ecuStudioSimOracleNotInProgramming => '모델이 프로그래밍 모드가 아님';
+
+  @override
+  String get ecuStudioSimOracleMemoryImage => '모델 메모리에 지금 시뮬레이션 이미지가 있음';
+
+  @override
+  String get ecuStudioSimOracleMemoryOriginal => '모델 메모리에 원래 내용이 그대로 있음';
+
+  @override
+  String get ecuStudioSimOracleMemoryNeither => '모델 메모리가 원래 내용도 시뮬레이션 이미지도 아님';
+
+  @override
+  String ecuStudioSimOracleMemoryHash(String hash) {
+    return '현재 모델 메모리의 SHA-256: $hash';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMatch =>
+      '파일 길이가 프로필의 ROM 크기와 같고, 매니페스트에 바로 이 프로필(ID, 리비전, 해시 일치)이 적혀 있습니다. 이는 문서에 적힌 내용일 뿐이며, 파일이 어느 ECU에서 왔는지를 보여 주지는 않습니다.';
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMismatch =>
+      '매니페스트에 적힌 프로필(ID, 리비전 또는 해시)이 선택한 프로필과 달라 테이블은 보기 전용으로 유지됩니다.';
+
+  @override
+  String get ecuStudioRomWhyProfileReference =>
+      '매니페스트에 적힌 ECU 프로필(ID, 리비전 또는 해시)이 선택한 프로필과 다릅니다.';
+
+  @override
+  String get ecuStudioRomWhyOfflineEditDenied =>
+      '선택한 프로필의 규칙상 오프라인 편집이 허용되지 않습니다.';
+
+  @override
+  String get ecuStudioRomEditRejectSharedBytes =>
+      '아무것도 기록되지 않았습니다. 이 바이트는 편집할 수 없는 테이블이나 축에도 속합니다.';
+
+  @override
+  String get ecuStudioRomChecksumLayoutUnconfirmed =>
+      '이 파일, 정의, 프로필로는 체크섬 테이블을 확인할 수 없었습니다. 체크섬은 갱신되지 않으며 아무것도 내보낼 수 없습니다.';
+
+  @override
+  String get ecuStudioRomChecksumDestinationConflict =>
+      '체크섬 값이 바뀌면 안 되는 바이트(보호, 미판독 또는 채움 바이트, 내부 ID, 다른 테이블 등)에 기록되게 됩니다. 아무것도 내보낼 수 없습니다.';
+
+  @override
+  String get ecuStudioRomBlockerReferenceMissing =>
+      '매니페스트에 이 파일이 대상으로 하는 ECU 프로필이 적혀 있지 않습니다.';
+
+  @override
+  String get ecuStudioRomBlockerSyntheticProfile =>
+      '선택한 프로필은 테스트용 합성 프로필이며 실제 ECU를 설명하지 않습니다.';
+
+  @override
+  String get ecuStudioRomBlockerAncestry =>
+      '이 파일은 편집 후 내보낸 파일이며, 이 앱은 일치하는 매니페스트가 있는 원본까지 이 파일을 추적할 수 없습니다. 추적할 수 있는 것은 이번 세션에서 이어서 편집한 내보내기뿐이며, 그것도 원본을 매니페스트와 함께 연 경우에만 가능합니다.';
+
+  @override
+  String get ecuStudioRomBlockerNotReadHere =>
+      '이 앱은 ECU에서 ROM 파일을 읽지 않으므로, ECU에서 읽은 것으로 검증한 파일이 없습니다. 매니페스트에 적힌 내용은 이를 대신하지 않습니다.';
+
+  @override
+  String get ecuStudioRomRefusedLayoutUnconfirmed =>
+      '아무것도 내보내지 않았습니다. 정의와 프로필로는 체크섬 테이블의 위치, 항목 수, 계산 방식을 확인할 수 없습니다.';
+
+  @override
+  String get ecuStudioRomRefusedDestination =>
+      '아무것도 내보내지 않았습니다. 체크섬 값이 바뀌면 안 되는 바이트에 기록되게 됩니다.';
+
+  @override
+  String get ecuStudioRomRefusedIdentification =>
+      '아무것도 내보내지 않았습니다. 편집한 파일이 정의의 내부 ID와 더 이상 일치하지 않게 됩니다.';
+
+  @override
+  String get ecuStudioRomContinueExport => '저장한 내보내기 계속 편집';
+
+  @override
+  String get ecuStudioRomContinuedExport =>
+      '이번 세션에서 저장한 내보내기에서 이어서 편집하고 있습니다. 그 편집 기록은 이 화면이 열려 있는 동안에만 유지됩니다.';
+
+  @override
+  String get ecuStudioRomOriginRecordedReadback =>
+      '매니페스트에는 이 파일을 ECU에서 읽어 온 것으로 기록되어 있습니다. 이 앱은 이를 확인할 수 없어 가져온 파일로 취급합니다.';
 }

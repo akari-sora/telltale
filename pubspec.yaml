@@ -146,6 +146,7 @@ flutter:
 
   assets:
     - THIRD_PARTY_NOTICES_POWERTRAIN_BATTERY.md
+    - THIRD_PARTY_NOTICES_ECU_STUDIO.md
     - assets/licenses/Apache-2.0.txt
     - assets/licenses/wican-bridge-MIT.txt
     - assets/licenses/ovms-MIT.txt
@@ -159,6 +160,7 @@ flutter:
     - assets/vehicle_catalog/ca_nrcan_vehicles.csv
     - assets/vehicle_catalog/ca_nrcan_vehicles.manifest.json
     - assets/service_recipes/
+    - assets/ecu_studio/profiles/
 
   # Fonts are bundled rather than fetched at runtime: demo mode must work with
   # no network, and a runtime fetch shows a fallback-font flash on first frame.

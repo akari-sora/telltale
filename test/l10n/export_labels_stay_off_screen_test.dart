@@ -46,6 +46,10 @@ const _exportOnly = <String, String>{
           'lib/ui/screens/settings/adapter_concern_copy.dart',
 };
 
+/// A null line set permits the symbol throughout the boundary file. An enum
+/// with the same getter name is allowed only at its reviewed source line.
+typedef ExportLabelAllowances = Map<String, Set<String>?>;
+
 /// Where an export-only symbol is legitimately named, and *which* one.
 ///
 /// Per symbol, not per file. It was per file, and the file it excused is the
@@ -60,8 +64,25 @@ const _exportOnly = <String, String>{
 /// every `DatumStatus` that carries one also carries a `reasonCode`, a
 /// `statusReason` or `gaps`, which is what `datum_reason_guard_test.dart`
 /// enforces.
-const _allowed = <String, Set<String>>{
-  'lib/ui/widgets/status/datum_status_copy.dart': {'.formula', '.assumptions'},
+const _allowed = <String, ExportLabelAllowances>{
+  'lib/ui/widgets/status/datum_status_copy.dart': {
+    '.formula': null,
+    '.assumptions': null,
+  },
+  'lib/ui/screens/ecu_studio/rom/ecu_studio_rom_screen.dart': {
+    '.reason': {
+      'CellEditRejected() => romCellEditRejectionText(l10n, edit.reason),',
+    },
+  },
+  'lib/ui/screens/ecu_studio/rom/rom_review_page.dart': {
+    '.reason': {'romExportRefusalText(l10n, refused.reason),'},
+  },
+  'lib/ui/screens/ecu_studio/logger/ecu_studio_logger_screen.dart': {
+    '.reason': {
+      'loggerDefinitionFailureText(l10n, issue.reason),',
+      'const _UnavailableGroup({required this.reason, required this.ids});',
+    },
+  },
 };
 
 /// The allowance for [path], with Windows separators folded to `/`.
@@ -72,8 +93,8 @@ const _allowed = <String, Set<String>>{
 /// Loud rather than silent, but wrong — and unnoticed, because CI's Windows job
 /// runs twelve named test files and this is not one of them. The whole suite
 /// runs on Linux only.
-Set<String> allowanceFor(String path) =>
-    _allowed[path.replaceAll(r'\', '/')] ?? const <String>{};
+ExportLabelAllowances allowanceFor(String path) =>
+    _allowed[path.replaceAll(r'\', '/')] ?? const {};
 
 /// [source] with comments and string content replaced by a character that is
 /// neither whitespace nor part of an identifier, and line breaks kept.
@@ -187,7 +208,11 @@ RegExp _readsMember(String member) {
 /// not exist. While the only input was `lib/ui` itself, the miss this replaced
 /// could not be written down as a test: there was nowhere to put the line that
 /// defeated it.
-List<String> offencesIn(String path, String source, Set<String> allowedHere) {
+List<String> offencesIn(
+  String path,
+  String source,
+  ExportLabelAllowances allowedHere,
+) {
   final offences = <String>[];
 
   // Read through the shared reader rather than `split('//').first`, which cut
@@ -204,7 +229,10 @@ List<String> offencesIn(String path, String source, Set<String> allowedHere) {
     final line = lines[i];
     final code = stripped[i];
     for (final entry in _exportOnly.entries) {
-      if (allowedHere.contains(entry.key)) continue;
+      if (allowedHere.containsKey(entry.key)) {
+        final reviewed = allowedHere[entry.key];
+        if (reviewed == null || reviewed.contains(code.trim())) continue;
+      }
       // For a member, the prefilter drops the dot: an object pattern reads the
       // getter without one.
       final member = entry.key.startsWith('.') ? entry.key.substring(1) : null;
@@ -259,7 +287,7 @@ void main() {
       // And still names symbols the scan actually looks for. An allowance for
       // a symbol that left `_exportOnly` excuses nothing and reads as though it
       // does.
-      for (final symbol in entry.value) {
+      for (final symbol in entry.value.keys) {
         expect(
           _exportOnly.keys,
           contains(symbol),
@@ -275,8 +303,24 @@ void main() {
   // fails instead of reading as a clean pass.
   const sentinel = '  return status.reason ?? "";';
 
-  List<String> scan(String source, [Set<String> allowed = const {}]) =>
+  List<String> scan(String source, [ExportLabelAllowances allowed = const {}]) =>
       offencesIn('fixture.dart', source, allowed);
+
+  test(
+    'an enum allowance still reports a frozen reason in the same screen',
+    () {
+      const path = 'lib/ui/screens/ecu_studio/rom/rom_review_page.dart';
+      const mapped = 'romExportRefusalText(l10n, refused.reason),';
+      final offences = offencesIn(
+        path,
+        '$mapped\n$sentinel\n$mapped Text(alias.reason),',
+        allowanceFor(path),
+      );
+      expect(offences, hasLength(2));
+      expect(offences.first, contains('return status.reason'));
+      expect(offences.last, contains('Text(alias.reason)'));
+    },
+  );
 
   test('a frozen string read through a local name is still a read', () {
     // The case this guard exists for and could not see. While the match began
@@ -503,8 +547,8 @@ String render(DatumStatus status) {
 }
 ''';
     expect(scan(source), hasLength(2));
-    expect(scan(source, {'.formula'}), hasLength(1));
-    expect(scan(source, {'.formula'}).single, contains('.assumptions'));
-    expect(scan(source, {'.formula', '.assumptions'}), isEmpty);
+    expect(scan(source, {'.formula': null}), hasLength(1));
+    expect(scan(source, {'.formula': null}).single, contains('.assumptions'));
+    expect(scan(source, {'.formula': null, '.assumptions': null}), isEmpty);
   });
 }

@@ -4802,4 +4802,3008 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectActivityReconnectingAutomatically =>
       'The adapter stopped answering. Reconnecting automatically…';
+
+  @override
+  String get ecuStudioRomExportFilesHeading => 'Exported files in this app';
+
+  @override
+  String get ecuStudioRomExportFilesNotice =>
+      'Exported files stay in this app\'s private storage until you delete them. Save a copy hands one file to the place you choose in the system dialog. An edited ROM image is your private data: a copy saved to a cloud folder leaves this phone.';
+
+  @override
+  String get ecuStudioLoggerExportFilesHeading => 'Exported logs in this app';
+
+  @override
+  String get ecuStudioLoggerExportFilesNotice =>
+      'Exported logs stay in this app\'s private storage until you delete them. Save a copy hands one CSV file to the place you choose in the system dialog: its logged values, and the ECU ID if you included it. A copy saved to a cloud folder leaves this phone.';
+
+  @override
+  String get ecuStudioExportFilesLoading =>
+      'Reading the list of exported files.';
+
+  @override
+  String get ecuStudioExportFilesListFailed =>
+      'The list of exported files could not be read.';
+
+  @override
+  String get ecuStudioExportFilesEmpty =>
+      'No exported files are stored in this app.';
+
+  @override
+  String ecuStudioExportFilesMore(int shown, int total) {
+    return 'Showing the newest $shown of $total files.';
+  }
+
+  @override
+  String ecuStudioExportFileSize(int count) {
+    return 'Size in bytes: $count';
+  }
+
+  @override
+  String get ecuStudioExportFileSaveCopy => 'Save a copy';
+
+  @override
+  String ecuStudioExportFileSaveCopyOf(String name) {
+    return 'Save a copy of $name';
+  }
+
+  @override
+  String get ecuStudioExportFileDelete => 'Delete';
+
+  @override
+  String ecuStudioExportFileDeleteOf(String name) {
+    return 'Delete $name from this app';
+  }
+
+  @override
+  String get ecuStudioExportDeleteTitle => 'Delete from this app?';
+
+  @override
+  String ecuStudioExportDeleteBody(String name) {
+    return '$name will be removed from this app\'s storage. Copies you saved elsewhere are not affected. This cannot be undone.';
+  }
+
+  @override
+  String get ecuStudioExportDeleteCancel => 'Cancel';
+
+  @override
+  String get ecuStudioExportDeleteConfirm => 'Delete';
+
+  @override
+  String ecuStudioExportCopySaved(String name) {
+    return 'A copy of $name was saved where you chose.';
+  }
+
+  @override
+  String ecuStudioExportCopyCancelled(String name) {
+    return 'No copy of $name was saved: the dialog was closed without choosing a place.';
+  }
+
+  @override
+  String ecuStudioExportCopyFailed(String name) {
+    return 'A copy of $name could not be saved. If the dialog created a file, it may be empty or incomplete.';
+  }
+
+  @override
+  String ecuStudioExportUnreadable(String name) {
+    return '$name could not be read, so nothing was handed over.';
+  }
+
+  @override
+  String ecuStudioExportDeleted(String name) {
+    return '$name was deleted from this app.';
+  }
+
+  @override
+  String ecuStudioExportDeleteFailed(String name) {
+    return '$name could not be deleted. It is still in this app\'s storage.';
+  }
+
+  @override
+  String get ecuStudioExportBusy =>
+      'Nothing was done: another recording, export or share is in progress. Try again when it has finished.';
+
+  @override
+  String ecuStudioExportMissing(String name) {
+    return '$name is no longer in this app\'s storage.';
+  }
+
+  @override
+  String get ecuStudioRigAdapter => 'Simulated adapter (rig build)';
+
+  @override
+  String get ecuStudioRigCandidate => 'Simulated OpenPort (network)';
+
+  @override
+  String get ecuStudioOfflineToolsNotice =>
+      'The adapter link requires an Android phone with USB host support. You can use the ROM workspace and the simulator offline.';
+
+  @override
+  String get ecuStudioReadCurrentIdentity =>
+      'Read the ECU identity for this connection in the hub.';
+
+  @override
+  String get ecuStudioSimApplyRecipe => 'Apply simulated recipe';
+
+  @override
+  String get ecuStudioSimRecipeApplied =>
+      'The simulated recipe restored the model’s original contents and normal mode.';
+
+  @override
+  String get ecuStudioSimModelUnavailable =>
+      'The interrupted model’s saved state is unavailable. Its outcome is still unknown.';
+
+  @override
+  String get ecuStudioSimRecipeFailed =>
+      'The simulated recipe could not finish. Recovery is still required.';
+
+  @override
+  String get ecuStudioLoggerRigFiles =>
+      'Files named ssm-log-simulated-rig-network-… contain data from the network simulator in the rig build.';
+
+  @override
+  String get ecuStudioSimOperationBackup => 'Simulated backup';
+
+  @override
+  String get ecuStudioSimOperationProgram => 'Simulated programming';
+
+  @override
+  String get ecuStudioSimRequirementsTrusted =>
+      'The requirements match a reviewed digest';
+
+  @override
+  String get ecuStudioSimStableContext =>
+      'The connection and app stayed active during preflight';
+
+  @override
+  String get ecuStudioSimRecoverJournal => 'Recover lost simulation journal';
+
+  @override
+  String get ecuStudioSimRecoveryResolved => 'Simulated recovery recorded';
+
+  @override
+  String get ecuStudioHubTemporarilyRefused =>
+      'The identity read was temporarily refused because an answer to an earlier request may still arrive. Try again in a moment.';
+
+  @override
+  String get ecuStudioLoggerStopEcuChangedDuringRun =>
+      'While logging, the ECU answered a check with a different ECU ID or different supported parameters. Logging stopped and nothing more was read. Connect to the ECU again.';
+
+  @override
+  String get ecuStudioHubSupportUnknown =>
+      'The vehicle did not report which identity fields it supports, so this identity is incomplete.';
+
+  @override
+  String get ecuStudioHubFieldNotRequested => 'Not requested';
+
+  @override
+  String get ecuStudioHubFieldNotRead =>
+      'Not read: the read stopped before this field';
+
+  @override
+  String get ecuStudioHubUncertainReply =>
+      'Some replies during the identity read could not be matched to the request that drew them, so this identity is incomplete and no VIN is confirmed. Wait a few seconds before reading again.';
+
+  @override
+  String get ecuStudioSimStopReasonPreflightBlocked =>
+      'A simulated preflight check blocked the run.';
+
+  @override
+  String get ecuStudioSimStopReasonConsentDenied =>
+      'Consent was declined for this simulated run.';
+
+  @override
+  String get ecuStudioSimStopReasonCancelledByOperator =>
+      'The simulated run was cancelled.';
+
+  @override
+  String get ecuStudioSimStopReasonAuthorizationInvalid =>
+      'Consent for this simulated run is no longer valid.';
+
+  @override
+  String get ecuStudioSimStopReasonConnectionGenerationChanged =>
+      'The simulated connection changed after preflight.';
+
+  @override
+  String get ecuStudioSimStopReasonLifecycleEpochChanged =>
+      'The app changed state after simulated preflight.';
+
+  @override
+  String get ecuStudioSimStopReasonLinkOwnershipLost =>
+      'The simulator lost exclusive use of the link.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyStale =>
+      'The simulated voltage reading is no longer current.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyOutOfRange =>
+      'The simulated voltage reading was outside the allowed range.';
+
+  @override
+  String get ecuStudioSimStopReasonSupplyNotMeasured =>
+      'The simulator has no usable voltage measurement.';
+
+  @override
+  String get ecuStudioSimStopReasonStationaryObservationStale =>
+      'The simulator cannot confirm the model is currently stationary.';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityChanged =>
+      'The simulated ECU identity no longer matches preflight.';
+
+  @override
+  String get ecuStudioSimStopReasonIdentityNotObserved =>
+      'The simulator could not read the model’s identity.';
+
+  @override
+  String get ecuStudioSimStopReasonReadFailed =>
+      'The simulator could not read the requested memory block.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupMismatch =>
+      'The simulated memory read did not match the backup.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupNotRepeatable =>
+      'The simulator could not confirm that both backup reads matched.';
+
+  @override
+  String get ecuStudioSimStopReasonBackupIncomplete =>
+      'The simulator could not obtain a complete read for the backup check.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchNotSent =>
+      'The simulator did not send the last request.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchUncertain =>
+      'The simulator cannot tell whether the last request took effect.';
+
+  @override
+  String get ecuStudioSimStopReasonDispatchRefusedByEcu =>
+      'The simulated ECU refused the last request.';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyMismatch =>
+      'Verification reported a mismatch with the simulated image.';
+
+  @override
+  String get ecuStudioSimStopReasonVerifyNotObserved =>
+      'The simulator received no usable verification result.';
+
+  @override
+  String get ecuStudioSimStopReasonPostObservationFailed =>
+      'The simulator could not confirm the model’s final state.';
+
+  @override
+  String get ecuStudioSimStopReasonPostIdentityMismatch =>
+      'The final check could not confirm the expected simulated ECU, mode and calibration.';
+
+  @override
+  String get ecuStudioSimStopReasonJournalFailure =>
+      'The simulator could not save the session record.';
+
+  @override
+  String get ecuStudioSimStopReasonRestoredFromJournal =>
+      'After restart, the simulated session is open for observation only.';
+
+  @override
+  String get ecuStudioSimStopReasonObservedAfterInterruption =>
+      'The simulator attempted to observe the model after the interruption.';
+
+  @override
+  String ecuStudioSimStopNextPreflight(String reason) {
+    return '$reason Run preflight again.';
+  }
+
+  @override
+  String ecuStudioSimStopNextObserve(String reason) {
+    return '$reason Observe the simulated ECU to check its current state.';
+  }
+
+  @override
+  String ecuStudioSimStopNextReview(String reason) {
+    return '$reason Review the simulated result and journal for recovery details.';
+  }
+
+  @override
+  String get ecuStudioSimVehicleStationarityUnconfirmed =>
+      'The simulator cannot confirm the simulated vehicle is currently stationary.';
+
+  @override
+  String get ecuStudioSimArchiveHistory =>
+      'Archive simulated history and start over';
+
+  @override
+  String get ecuStudioSimArchiveConfirmation =>
+      'Leave this simulated session unresolved? The simulator will keep its history and any saved checkpoint in a dated archive on this device, then start a new journal.';
+
+  @override
+  String get ecuStudioSimArchiveFailed =>
+      'Could not confirm the archive. Restart the simulator from its journal to check the saved history.';
+
+  @override
+  String get ecuStudioRomHashCopyFailed => 'The hash could not be copied.';
+
+  @override
+  String ecuStudioExportCopyRefused(String name) {
+    return 'No copy of $name was saved: the place you chose did not accept the file.';
+  }
+
+  @override
+  String ecuStudioExportCopyExists(String name) {
+    return 'No copy of $name was saved: the document you chose already holds data, and this app never writes over a document. Save again and choose a new name.';
+  }
+
+  @override
+  String get ecuStudioExportSaveCopyUnavailable =>
+      'Saving a copy outside the app is not available in this build on this computer. The files stay in the app\'s storage until you delete them.';
+
+  @override
+  String get ecuStudioRomPickIncomplete =>
+      'The system could not hand over every chosen file, so none of them was used.';
+
+  @override
+  String get ecuStudioRomLengthMismatch =>
+      'The bytes read do not match the size the system reported for the file. The file was not used.';
+
+  @override
+  String get ecuStudioRomSaveFailedStale =>
+      'Nothing was written: the edits changed after the summary was shown. Review the changes and export again.';
+
+  @override
+  String ecuStudioRomChangesSummaryAtLeast(int cells, int tables, int bytes) {
+    return 'Changed cells: at least $cells (the list stops there), in $tables tables. Bytes that differ from the opened file: $bytes.';
+  }
+
+  @override
+  String ecuStudioRomExportChangedAtLeast(int cells, int bytes) {
+    return 'What changed: at least $cells table cells (the list stops there); $bytes bytes differ from the opened file.';
+  }
+
+  @override
+  String ecuStudioRomGridWindow(
+    int rowFirst,
+    int rowLast,
+    int rows,
+    int columnFirst,
+    int columnLast,
+    int columns,
+  ) {
+    return 'Rows $rowFirst to $rowLast of $rows, columns $columnFirst to $columnLast of $columns.';
+  }
+
+  @override
+  String get ecuStudioRomGridPreviousRows => 'Previous rows';
+
+  @override
+  String get ecuStudioRomGridNextRows => 'Next rows';
+
+  @override
+  String get ecuStudioRomGridPreviousColumns => 'Previous columns';
+
+  @override
+  String get ecuStudioRomGridNextColumns => 'Next columns';
+
+  @override
+  String ecuStudioExportCopyHandedOver(String name) {
+    return '$name was handed to the place you chose. This app cannot read it back there, and a cloud folder may still be uploading it.';
+  }
+
+  @override
+  String ecuStudioExportCopyReadBack(String name) {
+    return '$name was written to the place you chose and read back unchanged. A cloud folder may still be uploading it.';
+  }
+
+  @override
+  String ecuStudioExportCopyLeftBehind(String name) {
+    return 'No copy of $name was saved. The document you chose may remain at that place, empty or holding an incomplete copy.';
+  }
+
+  @override
+  String ecuStudioExportDamaged(String name) {
+    return '$name no longer matches what its export recorded, so nothing was handed over.';
+  }
+
+  @override
+  String ecuStudioExportPairDeleted(String name) {
+    return '$name and the other file of its export were deleted from this app.';
+  }
+
+  @override
+  String ecuStudioExportDeletePairBody(String name, String partner) {
+    return '$name and $partner, the two files of this export, will be removed from this app\'s storage. Copies you saved elsewhere are not affected. This cannot be undone.';
+  }
+
+  @override
+  String get ecuStudioExportFilesWithheld =>
+      'Some items in this folder are not listed: they are not part of a complete export this app could check. They are left as they are.';
+
+  @override
+  String get ecuStudioExportSaveCopyInDocuments =>
+      'Save a copy is not offered on this computer: your exports are already in your Documents folder, under ecu_studio. Copy them from there.';
+
+  @override
+  String get ecuStudioRomSaveFailedWithdrawn =>
+      'Nothing was kept: ECU Studio was switched off while the export was being written.';
+
+  @override
+  String get ecuStudioSimJournalFolderMissing =>
+      'The simulation journal folder is missing. Restore the folder, then restart from the journal.';
+
+  @override
+  String get ecuStudioSimJournalFileMissing =>
+      'The simulation journal file is missing. Journal recovery is required.';
+
+  @override
+  String get ecuStudioSimJournalReadFailed =>
+      'The simulation journal could not be read. Check storage, then restart from the journal.';
+
+  @override
+  String get ecuStudioSimCounterScope =>
+      'Model counters since simulator launch or reset';
+
+  @override
+  String ecuStudioSimBackendAttempts(int count) {
+    return 'Simulated backend attempts: $count';
+  }
+
+  @override
+  String ecuStudioSimBackendMutatingAttempts(int count) {
+    return 'State-changing attempts by the simulated backend: $count';
+  }
+
+  @override
+  String ecuStudioSimSessionMutatingCalls(int count) {
+    return 'State-changing calls made by the simulated session: $count';
+  }
+
+  @override
+  String get ecuStudioAccessTitle => 'ECU Studio (experimental)';
+
+  @override
+  String get ecuStudioAccessConsent =>
+      'ECU Studio is experimental. It has not been verified with a physical adapter or ECU. Vehicle access is read-only. ECU programming is unavailable in this app.';
+
+  @override
+  String get ecuStudioAccessEnable => 'Enable read-only access';
+
+  @override
+  String get ecuStudioAccessSaveFailed =>
+      'The setting could not be saved. Check it again after restarting the app.';
+
+  @override
+  String get ecuStudioAccessOpen => 'Open ECU Studio';
+
+  @override
+  String get ecuStudioAccessDisabled =>
+      'ECU Studio is off. You can enable it under Experimental in Settings.';
+
+  @override
+  String get ecuStudioHubNotice =>
+      'Use only while parked. This experimental feature only reads vehicle data. ECU programming is unavailable. ECU Studio has no speed reading or automatic speed lockout.';
+
+  @override
+  String get ecuStudioHubAdapter => 'USB adapter';
+
+  @override
+  String get ecuStudioHubConfig =>
+      'ISO 15765 with 11-bit CAN at 500 kbit/s only.';
+
+  @override
+  String get ecuStudioHubBackground =>
+      'Android may end a background session. Closing ECU Studio releases the adapter.';
+
+  @override
+  String get ecuStudioHubIdle => 'No adapter session';
+
+  @override
+  String get ecuStudioHubListing => 'Looking for USB adapters';
+
+  @override
+  String get ecuStudioHubCandidates => 'Choose an attached device';
+
+  @override
+  String get ecuStudioHubEmpty =>
+      'No OpenPort devices found. Check the USB cable.';
+
+  @override
+  String get ecuStudioHubRequesting => 'Waiting for USB permission';
+
+  @override
+  String get ecuStudioHubOpening => 'Opening and identifying the adapter';
+
+  @override
+  String get ecuStudioHubIdentified => 'Adapter identified';
+
+  @override
+  String get ecuStudioHubOpeningChannel => 'Opening the CAN channel';
+
+  @override
+  String get ecuStudioHubChannelOpen => 'CAN channel open';
+
+  @override
+  String get ecuStudioHubClosed => 'Adapter session closed';
+
+  @override
+  String get ecuStudioHubList => 'Find USB devices';
+
+  @override
+  String ecuStudioHubSelect(String device) {
+    return 'Request access to $device';
+  }
+
+  @override
+  String get ecuStudioHubOpenChannel => 'Open CAN channel';
+
+  @override
+  String get ecuStudioHubClose => 'Close session';
+
+  @override
+  String ecuStudioHubFirmware(String version) {
+    return 'Adapter firmware $version';
+  }
+
+  @override
+  String get ecuStudioHubMeasure => 'Read adapter pin 16';
+
+  @override
+  String get ecuStudioHubPinUnknown => 'Adapter pin 16 has no reading yet.';
+
+  @override
+  String get ecuStudioHubNoHost =>
+      'USB host unavailable. Use an Android phone or tablet with USB host support.';
+
+  @override
+  String get ecuStudioHubDetached =>
+      'The adapter disconnected. Reattach it and find devices again.';
+
+  @override
+  String get ecuStudioHubChanged =>
+      'The USB device changed. Find devices and select it again.';
+
+  @override
+  String get ecuStudioHubWrongDevice =>
+      'This device is unsupported. Choose an OpenPort 2.0.';
+
+  @override
+  String get ecuStudioHubBootloader =>
+      'Bootloader mode. Reconnect the adapter in normal mode.';
+
+  @override
+  String get ecuStudioHubStorage =>
+      'Storage mode. Remove the microSD card and reconnect the adapter.';
+
+  @override
+  String get ecuStudioHubInterface =>
+      'USB data interface missing. Choose a normal-mode OpenPort.';
+
+  @override
+  String get ecuStudioHubEndpoints =>
+      'Unexpected USB endpoints. Choose a compatible OpenPort.';
+
+  @override
+  String get ecuStudioHubDenied =>
+      'USB permission denied. Select the device again to request access.';
+
+  @override
+  String get ecuStudioHubRevoked =>
+      'USB permission was withdrawn. Request access again.';
+
+  @override
+  String get ecuStudioHubGrant =>
+      'USB access was not granted. Select the device to request permission.';
+
+  @override
+  String get ecuStudioHubBusy =>
+      'The adapter is busy. Wait for the current USB operation to finish.';
+
+  @override
+  String get ecuStudioHubTimeout =>
+      'The USB request timed out. Check the adapter connection.';
+
+  @override
+  String get ecuStudioHubIo =>
+      'USB communication failed. Check the cable before starting a new session.';
+
+  @override
+  String get ecuStudioHubAdapterFault =>
+      'The adapter could not complete the command. Check its connection and mode.';
+
+  @override
+  String get ecuStudioHubUnknownWrite =>
+      'A command may have been sent. Check the adapter before starting a new session.';
+
+  @override
+  String get ecuStudioHubElm =>
+      'An ELM session is connected. Disconnect it before using OpenPort.';
+
+  @override
+  String get ecuStudioHubOwner => 'The session was closed locally.';
+
+  @override
+  String get ecuStudioHubIdentity => 'ECU identity';
+
+  @override
+  String get ecuStudioHubReadIdentity => 'Read ECU identity';
+
+  @override
+  String get ecuStudioHubNotRead => 'Identity has not been read.';
+
+  @override
+  String get ecuStudioHubReadingIdentity => 'Reading ECU identity';
+
+  @override
+  String get ecuStudioHubInterrupted =>
+      'The identity read was interrupted. Check the adapter connection.';
+
+  @override
+  String get ecuStudioHubProfilesFailed =>
+      'Bundled profiles could not be loaded. Reopen ECU Studio to check again.';
+
+  @override
+  String ecuStudioHubResponder(String address) {
+    return 'Responding ECU $address';
+  }
+
+  @override
+  String get ecuStudioHubVin => 'Vehicle identification number (VIN)';
+
+  @override
+  String get ecuStudioHubCal => 'Calibration IDs';
+
+  @override
+  String get ecuStudioHubCvns => 'Calibration verification numbers (CVNs)';
+
+  @override
+  String get ecuStudioHubName => 'ECU name';
+
+  @override
+  String get ecuStudioHubShowVin => 'Reveal VIN';
+
+  @override
+  String get ecuStudioHubHideVin => 'Hide VIN';
+
+  @override
+  String ecuStudioHubRaw(String field) {
+    return 'Show raw bytes for $field';
+  }
+
+  @override
+  String get ecuStudioHubOk => 'Value received';
+
+  @override
+  String get ecuStudioHubAbsent => 'No value reported';
+
+  @override
+  String get ecuStudioHubUnsupported => 'Unsupported by this ECU';
+
+  @override
+  String get ecuStudioHubMalformed => 'Malformed reply';
+
+  @override
+  String get ecuStudioHubNegative => 'Negative ECU response';
+
+  @override
+  String get ecuStudioHubSingle => 'One distinct VIN reported';
+
+  @override
+  String get ecuStudioHubConflict => 'Responders reported conflicting VINs';
+
+  @override
+  String get ecuStudioHubProfile => 'ECU profile';
+
+  @override
+  String get ecuStudioHubProfileUnknown => 'Profile unknown';
+
+  @override
+  String get ecuStudioHubCandidate => 'Candidate profile. Still unconfirmed:';
+
+  @override
+  String get ecuStudioHubAmbiguous => 'Multiple profiles match';
+
+  @override
+  String get ecuStudioHubExact => 'Exact profile match';
+
+  @override
+  String get ecuStudioHubHardware => 'Hardware part number';
+
+  @override
+  String get ecuStudioHubMarket => 'Vehicle market';
+
+  @override
+  String get ecuStudioHubYear => 'Vehicle model year';
+
+  @override
+  String get ecuStudioHubTransmission => 'Transmission type';
+
+  @override
+  String ecuStudioHubEvidence(int confirmed, int inferred, int unverified) {
+    return 'Evidence claims: $confirmed confirmed, $inferred inferred, $unverified unverified.';
+  }
+
+  @override
+  String get ecuStudioHubSynthetic => 'Simulated ECU profile';
+
+  @override
+  String get ecuStudioHubOperations => 'Operation eligibility';
+
+  @override
+  String get ecuStudioHubAllowed => 'Allowed by profile rules';
+
+  @override
+  String get ecuStudioHubBlocked => 'Blocked by profile rules';
+
+  @override
+  String get ecuStudioHubGenericRead => 'Generic OBD reads';
+
+  @override
+  String get ecuStudioHubEnhanced => 'Enhanced logging';
+
+  @override
+  String get ecuStudioHubBackup => 'ECU flash backup';
+
+  @override
+  String get ecuStudioHubEdit => 'Offline ROM editing';
+
+  @override
+  String get ecuStudioHubBench => 'Bench ECU programming';
+
+  @override
+  String get ecuStudioHubLive => 'In-vehicle ECU programming';
+
+  @override
+  String get ecuStudioHubNeedIdentity => 'A live vehicle identity is required.';
+
+  @override
+  String get ecuStudioHubNotLive =>
+      'The identity did not come from a live vehicle.';
+
+  @override
+  String get ecuStudioHubNeedProfile => 'No ECU profile has been identified.';
+
+  @override
+  String get ecuStudioHubNeedExact => 'The profile is only a candidate.';
+
+  @override
+  String get ecuStudioHubRevokedProfile => 'The profile has been withdrawn.';
+
+  @override
+  String get ecuStudioHubNotGranted =>
+      'The profile does not grant this operation.';
+
+  @override
+  String get ecuStudioHubLowTier =>
+      'The evidence falls below the required qualification level.';
+
+  @override
+  String get ecuStudioHubFixtureOnly =>
+      'Simulated profiles cannot qualify vehicle operations.';
+
+  @override
+  String get ecuStudioHubTools => 'Studio tools';
+
+  @override
+  String get ecuStudioHubRomTool => 'Offline ROM workspace';
+
+  @override
+  String get ecuStudioHubLoggerTool => 'Diagnostic logger';
+
+  @override
+  String get ecuStudioHubSimTool => 'Simulated ECU, no adapter traffic';
+
+  @override
+  String get ecuStudioHubIdentifyFailed =>
+      'The adapter did not identify itself. Reconnect it in normal mode.';
+
+  @override
+  String get ecuStudioHubDemo => 'Demo identity (simulated)';
+
+  @override
+  String get ecuStudioHubReplay => 'Identity from replay';
+
+  @override
+  String get ecuStudioHubImported => 'Imported identity';
+
+  @override
+  String get ecuStudioHubOtherIdentity =>
+      'This profile match belongs to another identity.';
+
+  @override
+  String get ecuStudioHubOldProfile =>
+      'This profile revision is no longer current.';
+
+  @override
+  String get ecuStudioHubMissingCal =>
+      'The expected ECU did not report a matching calibration ID.';
+
+  @override
+  String get ecuStudioHubNone => 'No identified responder reported a valid VIN';
+
+  @override
+  String ecuStudioHubReading(int mv, String date, String time) {
+    return 'Adapter pin 16 measured $mv mV on $date at $time.';
+  }
+
+  @override
+  String ecuStudioHubObservedAge(int seconds) {
+    return 'Measured $seconds s ago';
+  }
+
+  @override
+  String get ecuStudioHubNoRaw => 'No raw bytes retained.';
+
+  @override
+  String get ecuStudioHubPermissionPrompt =>
+      'A USB permission request is pending. Answer the Android permission prompt.';
+
+  @override
+  String get ecuStudioHubPermissionFailed =>
+      'Android could not request USB access. Select the device again.';
+
+  @override
+  String get ecuStudioHubAlreadyOpen =>
+      'The adapter is already open. Close its current session.';
+
+  @override
+  String get ecuStudioHubReleasing =>
+      'The previous session is releasing the USB interface. Wait for it to finish.';
+
+  @override
+  String get ecuStudioHubEvents =>
+      'USB events are unavailable. Reopen ECU Studio.';
+
+  @override
+  String get ecuStudioHubOpenFailed =>
+      'The USB device could not be opened. Reconnect it.';
+
+  @override
+  String get ecuStudioHubClaimFailed =>
+      'The USB interface could not be reserved. Close any app using the adapter.';
+
+  @override
+  String get ecuStudioHubCancelled =>
+      'USB opening was cancelled. Select the device again.';
+
+  @override
+  String get ecuStudioHubPlatform =>
+      'The Android USB service failed. Restart the app.';
+
+  @override
+  String get ecuStudioHubUsbReply =>
+      'The USB service returned an unreadable reply. Restart the app.';
+
+  @override
+  String get ecuStudioHubNotSent =>
+      'The USB command was not sent. Check the adapter connection.';
+
+  @override
+  String get ecuStudioHubRejected =>
+      'The adapter rejected the command. Check its operating mode.';
+
+  @override
+  String get ecuStudioHubAdapterReply =>
+      'The adapter returned an unexpected reply. Check its operating mode.';
+
+  @override
+  String get ecuStudioHubSyncLost =>
+      'The adapter data stream lost synchronization. Reconnect the adapter.';
+
+  @override
+  String get ecuStudioHubStageChanged =>
+      'The command does not apply to this session stage. Start a new session.';
+
+  @override
+  String get ecuStudioHubProfileNotTrusted =>
+      'This profile revision has not been approved for use with a vehicle.';
+
+  @override
+  String get ecuStudioRomTitle => 'ROM workspace';
+
+  @override
+  String get ecuStudioRomIntro =>
+      'Everything on this screen works on files on this device. Nothing is sent to a vehicle, an adapter or the network.';
+
+  @override
+  String get ecuStudioRomFileSection => 'ROM file';
+
+  @override
+  String get ecuStudioRomFileEmptyTitle => 'No ROM file open';
+
+  @override
+  String get ecuStudioRomFileEmptyBody =>
+      'Open a ROM file you own to view its tables. The file is read into memory and is not uploaded. On Android, choosing a file makes a temporary copy of it in this app\'s cache; the app deletes that copy as soon as it is done with the file.';
+
+  @override
+  String get ecuStudioRomOpenFile => 'Open ROM file';
+
+  @override
+  String get ecuStudioRomOpenAnotherFile => 'Open another ROM file';
+
+  @override
+  String get ecuStudioRomFileNameLabel => 'File name';
+
+  @override
+  String get ecuStudioRomFileLengthLabel => 'Length in bytes';
+
+  @override
+  String get ecuStudioRomHashLabel => 'Content hash (SHA-256)';
+
+  @override
+  String get ecuStudioRomCopyHash => 'Copy the full hash';
+
+  @override
+  String get ecuStudioRomHashCopied => 'Hash copied.';
+
+  @override
+  String get ecuStudioRomProvenanceImported =>
+      'Imported file. Which of its bytes were really read from an ECU is not known.';
+
+  @override
+  String ecuStudioRomProvenanceManifest(int read, int total) {
+    return 'The manifest states that $read of $total bytes were read from an ECU. This app cannot check that statement.';
+  }
+
+  @override
+  String get ecuStudioRomOriginDesktopImport =>
+      'Origin recorded in the manifest: imported from a desktop tool.';
+
+  @override
+  String get ecuStudioRomOriginEcuReadback =>
+      'Origin recorded in the manifest: read back from an ECU.';
+
+  @override
+  String get ecuStudioRomOriginSynthetic =>
+      'Origin recorded in the manifest: synthetic test data, not from a vehicle.';
+
+  @override
+  String get ecuStudioRomOriginEditedExport =>
+      'Origin recorded in the manifest: an edited export of another image.';
+
+  @override
+  String get ecuStudioRomOpenManifest => 'Open backup manifest';
+
+  @override
+  String get ecuStudioRomRemoveManifest => 'Remove manifest';
+
+  @override
+  String get ecuStudioRomManifestFileLabel => 'Manifest file';
+
+  @override
+  String get ecuStudioRomManifestNone => 'No manifest is open for this file.';
+
+  @override
+  String get ecuStudioRomManifestValidated =>
+      'The manifest matches this file: same length, same hash, and the fill bytes it declares are present.';
+
+  @override
+  String get ecuStudioRomManifestLengthMismatch =>
+      'The manifest describes a file of a different length than this one.';
+
+  @override
+  String get ecuStudioRomManifestShaMismatch =>
+      'The manifest describes different content: its hash differs from this file\'s.';
+
+  @override
+  String get ecuStudioRomManifestFillMismatch =>
+      'The manifest declares a filled region that this file does not contain.';
+
+  @override
+  String get ecuStudioRomImageEmpty => 'The file is empty.';
+
+  @override
+  String get ecuStudioRomImageOversize =>
+      'The file is larger than the 8 MiB this workspace accepts.';
+
+  @override
+  String get ecuStudioRomImageNonByte =>
+      'The file content is not a sequence of bytes.';
+
+  @override
+  String get ecuStudioRomPickerFailed => 'The file dialog could not be opened.';
+
+  @override
+  String get ecuStudioRomReadFailed => 'The file could not be read.';
+
+  @override
+  String get ecuStudioRomDuplicateFileName =>
+      'Two of the files have the same name. Rename one and import again.';
+
+  @override
+  String get ecuStudioRomManifestTooLarge =>
+      'The manifest is larger than this app accepts.';
+
+  @override
+  String get ecuStudioRomManifestNotJson =>
+      'This is not a manifest written by this app: the file is not a JSON object.';
+
+  @override
+  String get ecuStudioRomManifestUnknownKey =>
+      'The manifest contains a field this app does not know.';
+
+  @override
+  String get ecuStudioRomManifestMissingKey =>
+      'The manifest lacks a required field.';
+
+  @override
+  String get ecuStudioRomManifestWrongType =>
+      'A manifest field has the wrong type.';
+
+  @override
+  String get ecuStudioRomManifestSchemaVersion =>
+      'The manifest uses a schema version this app does not support.';
+
+  @override
+  String get ecuStudioRomManifestUnknownValue =>
+      'A manifest field holds a value this app does not know.';
+
+  @override
+  String get ecuStudioRomManifestInvalidValue =>
+      'A manifest field holds an invalid value.';
+
+  @override
+  String get ecuStudioRomManifestCoverage =>
+      'The manifest\'s coverage list does not describe every byte of the file exactly once.';
+
+  @override
+  String get ecuStudioRomManifestContradiction =>
+      'Fields of the manifest contradict each other.';
+
+  @override
+  String ecuStudioRomDetailCode(String code) {
+    return 'Reason code: $code';
+  }
+
+  @override
+  String ecuStudioRomDetailField(String field) {
+    return 'Field at fault: $field';
+  }
+
+  @override
+  String ecuStudioRomDetailFile(String file) {
+    return 'File at fault: $file';
+  }
+
+  @override
+  String ecuStudioRomDetailSubject(String subject) {
+    return 'Named by the rejection: $subject';
+  }
+
+  @override
+  String get ecuStudioRomProfileSection => 'ECU profile';
+
+  @override
+  String get ecuStudioRomProfileIntro =>
+      'Choose the ECU this file is meant for. The choice is your statement; the app does not detect it from the file or its name.';
+
+  @override
+  String get ecuStudioRomChooseProfile => 'Choose ECU profile';
+
+  @override
+  String get ecuStudioRomProfilePickerTitle => 'Which ECU is this file for?';
+
+  @override
+  String get ecuStudioRomProfileNoneOption => 'No profile';
+
+  @override
+  String ecuStudioRomProfileStatement(String id, int revision) {
+    return 'Your statement: this file is for profile $id, revision $revision.';
+  }
+
+  @override
+  String ecuStudioRomProfileRowDetail(String mcu, int size) {
+    return 'Microcontroller $mcu, ROM size $size bytes';
+  }
+
+  @override
+  String get ecuStudioRomProfilesLoading => 'Loading the bundled ECU profiles';
+
+  @override
+  String get ecuStudioRomProfilesEmpty =>
+      'No ECU profile is bundled with this build, so tables stay view only.';
+
+  @override
+  String get ecuStudioRomProfilesError =>
+      'The bundled ECU profiles could not be loaded, so none can be chosen.';
+
+  @override
+  String get ecuStudioRomProfileSynthetic =>
+      'Synthetic profile for testing. It describes no real ECU.';
+
+  @override
+  String ecuStudioRomProfileSizes(int expected, int actual) {
+    return 'ROM size in the profile: $expected bytes. Length of this file: $actual bytes.';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatNone =>
+      'No profile is chosen, so tables stay view only.';
+
+  @override
+  String get ecuStudioRomProfileCompatMatch =>
+      'The file length equals the profile\'s ROM size. Nothing else about the file was checked against the profile.';
+
+  @override
+  String get ecuStudioRomProfileCompatMismatch =>
+      'The file length differs from the profile\'s ROM size, so tables stay view only.';
+
+  @override
+  String get ecuStudioRomTierSynthetic =>
+      'Evidence behind this profile: a synthetic fixture, with no real ECU behind it.';
+
+  @override
+  String get ecuStudioRomTierNeedsSource =>
+      'Evidence behind this profile: no reviewed source yet.';
+
+  @override
+  String get ecuStudioRomTierNeedsBench =>
+      'Evidence behind this profile: a source was reviewed; nothing was checked on a bench.';
+
+  @override
+  String get ecuStudioRomTierBench =>
+      'Evidence behind this profile: checked on a bench, not on a vehicle.';
+
+  @override
+  String get ecuStudioRomTierVehicle =>
+      'Evidence behind this profile: checked on a vehicle.';
+
+  @override
+  String get ecuStudioRomEditBlockRevoked =>
+      'This profile has been revoked, so editing is off.';
+
+  @override
+  String get ecuStudioRomEditBlockNotCurrent =>
+      'This profile is not a current revision in the bundled set, so editing is off.';
+
+  @override
+  String get ecuStudioRomEditBlockNotGranted =>
+      'This profile does not grant offline editing, so editing is off.';
+
+  @override
+  String get ecuStudioRomEditBlockOther =>
+      'A rule of this profile blocks editing for a reason this screen does not list, so editing is off.';
+
+  @override
+  String get ecuStudioRomDefinitionSection => 'Definition files';
+
+  @override
+  String get ecuStudioRomDefinitionIntro =>
+      'Import the XML definition files for this ROM (RomRaider or EcuFlash style). One definition may need several files.';
+
+  @override
+  String get ecuStudioRomImportDefinitions => 'Import definition files';
+
+  @override
+  String get ecuStudioRomClearDefinitions => 'Remove all definition files';
+
+  @override
+  String get ecuStudioRomDefinitionNone => 'No definition file imported.';
+
+  @override
+  String ecuStudioRomDefinitionIdsFound(int count) {
+    return 'Definitions found in the files: $count';
+  }
+
+  @override
+  String get ecuStudioRomDefinitionChoose =>
+      'Several definitions were found. Choose the one for this file; the app does not choose for you.';
+
+  @override
+  String get ecuStudioRomChooseDefinition => 'Choose definition';
+
+  @override
+  String get ecuStudioRomSearchDefinitions => 'Search definitions by ID';
+
+  @override
+  String get ecuStudioRomNoDefinitionMatches =>
+      'No definition ID matches the search.';
+
+  @override
+  String ecuStudioRomDefinitionChosen(String id) {
+    return 'Chosen definition: $id';
+  }
+
+  @override
+  String ecuStudioRomDefinitionChain(String chain) {
+    return 'Inherits in this order, base first: $chain';
+  }
+
+  @override
+  String get ecuStudioRomWorking => 'Working on the files';
+
+  @override
+  String get ecuStudioRomDefCompatNone =>
+      'No definition is chosen, so no table can be listed.';
+
+  @override
+  String get ecuStudioRomDefCompatMatch =>
+      'The definition matches this file: the size and the internal ID agree.';
+
+  @override
+  String get ecuStudioRomDefCompatSize =>
+      'Size mismatch: the definition is for a file of a different size. Tables are view only.';
+
+  @override
+  String get ecuStudioRomDefCompatId =>
+      'ID mismatch: the internal ID in this file differs from the definition\'s. Tables are view only.';
+
+  @override
+  String get ecuStudioRomDefCompatNotCheckable =>
+      'Not checkable: the definition gives no way to check that it belongs to this file. Tables are view only.';
+
+  @override
+  String get ecuStudioRomDefFailEmptySet => 'No definition file was given.';
+
+  @override
+  String ecuStudioRomDefFailTooManyFiles(int limit) {
+    return 'Too many files: one set holds at most $limit.';
+  }
+
+  @override
+  String ecuStudioRomDefFailSetTooLarge(int limit) {
+    return 'The files together are larger than the $limit MiB limit.';
+  }
+
+  @override
+  String ecuStudioRomDefFailFileTooLarge(int limit) {
+    return 'Too large: a file is over the $limit MiB limit.';
+  }
+
+  @override
+  String get ecuStudioRomDefFailFileEmpty => 'A definition file is empty.';
+
+  @override
+  String get ecuStudioRomDefFailFileName =>
+      'A file name is not acceptable as a definition name.';
+
+  @override
+  String get ecuStudioRomDefFailEncoding =>
+      'The text encoding of a file cannot be read.';
+
+  @override
+  String get ecuStudioRomDefFailDoctype =>
+      'A file contains a DOCTYPE declaration this app does not accept: it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.';
+
+  @override
+  String get ecuStudioRomDefFailEntity =>
+      'A file declares or uses XML entities other than the standard ones. Such files are refused.';
+
+  @override
+  String get ecuStudioRomDefFailMalformedXml =>
+      'A file is not well-formed XML.';
+
+  @override
+  String get ecuStudioRomDefFailXmlLimit =>
+      'A file exceeds a limit of the XML reader.';
+
+  @override
+  String get ecuStudioRomDefFailUnexpectedRoot =>
+      'A file is neither a RomRaider nor an EcuFlash definition.';
+
+  @override
+  String get ecuStudioRomDefFailMixedFormat =>
+      'One inheritance chain mixes RomRaider and EcuFlash definitions.';
+
+  @override
+  String get ecuStudioRomDefFailMissingId => 'A definition has no ID.';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateId =>
+      'Two definitions share the same ID.';
+
+  @override
+  String get ecuStudioRomDefFailBadValue =>
+      'A definition holds a number or a byte order that cannot be read.';
+
+  @override
+  String get ecuStudioRomDefFailDuplicateName =>
+      'A definition names the same scaling or the same base twice.';
+
+  @override
+  String get ecuStudioRomDefFailPathReference =>
+      'A definition refers to another file by a path. Only plain names are accepted.';
+
+  @override
+  String get ecuStudioRomDefFailMissingBase =>
+      'Missing base: a definition inherits from one that is not in the imported files. Import the file that contains it.';
+
+  @override
+  String get ecuStudioRomDefFailCycle =>
+      'Inheritance cycle: the definitions inherit from each other in a circle.';
+
+  @override
+  String get ecuStudioRomDefFailTooDeep =>
+      'The inheritance chain is deeper than 8 levels.';
+
+  @override
+  String get ecuStudioRomDefFailUnknownDefinition =>
+      'The chosen definition is not in the imported files.';
+
+  @override
+  String get ecuStudioRomTablesSection => 'Calibration tables';
+
+  @override
+  String get ecuStudioRomTablesNeedDefinition =>
+      'Choose a definition to list the tables of this file.';
+
+  @override
+  String ecuStudioRomCountEditable(int count) {
+    return 'Can be edited: $count';
+  }
+
+  @override
+  String ecuStudioRomCountViewOnly(int count) {
+    return 'View only: $count';
+  }
+
+  @override
+  String ecuStudioRomCountUnavailable(int count) {
+    return 'Cannot be shown: $count';
+  }
+
+  @override
+  String get ecuStudioRomSearchTables => 'Search tables by name';
+
+  @override
+  String get ecuStudioRomNoTableMatches => 'No table matches the search.';
+
+  @override
+  String get ecuStudioRomUncategorized => 'No category';
+
+  @override
+  String get ecuStudioRomOpenTable => 'Opens the table';
+
+  @override
+  String get ecuStudioRomTierEditable => 'Can be edited';
+
+  @override
+  String get ecuStudioRomTierViewOnly => 'View only';
+
+  @override
+  String get ecuStudioRomTierUnavailable => 'Cannot be shown';
+
+  @override
+  String get ecuStudioRomWhyUnresolved =>
+      'The definition leaves out something needed to read this table (address, storage type, size or byte order).';
+
+  @override
+  String get ecuStudioRomWhyUnsupported =>
+      'The definition uses a feature for this table that this app does not decode.';
+
+  @override
+  String get ecuStudioRomWhyInvalid =>
+      'The definition of this table contradicts itself or cannot be read.';
+
+  @override
+  String get ecuStudioRomWhyOutsideImage =>
+      'The table or one of its axes lies outside this file.';
+
+  @override
+  String get ecuStudioRomWhyDefSize =>
+      'The definition is for a file of a different size.';
+
+  @override
+  String get ecuStudioRomWhyDefId =>
+      'The internal ID in this file differs from the definition\'s.';
+
+  @override
+  String get ecuStudioRomWhyDefNotCheckable =>
+      'It cannot be checked that the definition belongs to this file.';
+
+  @override
+  String get ecuStudioRomWhyNoInverse =>
+      'The definition gives no formula for turning a value back into stored data.';
+
+  @override
+  String get ecuStudioRomWhyInverseInvalid =>
+      'The definition\'s reverse formula cannot be read.';
+
+  @override
+  String get ecuStudioRomWhyInverseInconsistent =>
+      'The definition\'s reverse formula does not undo its forward formula.';
+
+  @override
+  String get ecuStudioRomWhyNothingToEdit =>
+      'This entry holds fixed labels, not values stored in the file.';
+
+  @override
+  String get ecuStudioRomWhyNoProfile => 'No ECU profile is chosen.';
+
+  @override
+  String get ecuStudioRomWhyProfileGeometry =>
+      'The file length differs from the chosen profile\'s ROM size.';
+
+  @override
+  String get ecuStudioRomWhyProtected =>
+      'The table touches a region the profile marks as protected.';
+
+  @override
+  String get ecuStudioRomWhyUnreadable =>
+      'The table touches a region the profile says cannot be read over OBD.';
+
+  @override
+  String get ecuStudioRomWhyChecksumRegion =>
+      'The table touches the region the profile reserves for the checksum table.';
+
+  @override
+  String get ecuStudioRomWhyChecksumTable =>
+      'The table overlaps the checksum table itself.';
+
+  @override
+  String get ecuStudioRomWhyInternalId =>
+      'The table covers the bytes the definition identifies this file by.';
+
+  @override
+  String get ecuStudioRomWhyManifestMismatch =>
+      'The open manifest does not describe this file. Open the right manifest or remove this one.';
+
+  @override
+  String get ecuStudioRomWhyCoverageFill =>
+      'The manifest says these bytes are fill, not content read from an ECU.';
+
+  @override
+  String get ecuStudioRomWhyCoverageNotRead =>
+      'The manifest says these bytes were not read from the ECU.';
+
+  @override
+  String ecuStudioRomTableSize(int columns, int rows) {
+    return '$columns columns by $rows rows';
+  }
+
+  @override
+  String ecuStudioRomTableUnits(String units) {
+    return 'Values are in $units';
+  }
+
+  @override
+  String get ecuStudioRomUnitNotStated => 'unit not stated';
+
+  @override
+  String ecuStudioRomAxisColumns(String name, String units) {
+    return 'Column axis: $name ($units)';
+  }
+
+  @override
+  String ecuStudioRomAxisRows(String name, String units) {
+    return 'Row axis: $name ($units)';
+  }
+
+  @override
+  String ecuStudioRomCellLabel(int row, int column) {
+    return 'Row $row, column $column';
+  }
+
+  @override
+  String ecuStudioRomCellLabelChanged(int row, int column) {
+    return 'Row $row, column $column, changed';
+  }
+
+  @override
+  String get ecuStudioRomChangedMark => 'edited';
+
+  @override
+  String get ecuStudioRomNoScaledValue => 'no value';
+
+  @override
+  String get ecuStudioRomSelectCellHint => 'Select a cell to see its values.';
+
+  @override
+  String ecuStudioRomSelectedCell(int row, int column) {
+    return 'Selected cell: row $row, column $column';
+  }
+
+  @override
+  String ecuStudioRomScaledValue(String value) {
+    return 'Scaled value: $value';
+  }
+
+  @override
+  String get ecuStudioRomScaledValueUnavailable =>
+      'Scaled value: cannot be computed from the definition';
+
+  @override
+  String ecuStudioRomRawValue(String value) {
+    return 'Stored raw value: $value';
+  }
+
+  @override
+  String get ecuStudioRomAdvancedToggle => 'Show addresses and raw bytes';
+
+  @override
+  String ecuStudioRomCellAddress(String address) {
+    return 'Offset in the file: $address';
+  }
+
+  @override
+  String ecuStudioRomCellOriginalBytes(String bytes) {
+    return 'Bytes in the opened file, before any edit: $bytes';
+  }
+
+  @override
+  String get ecuStudioRomViewStatusOk =>
+      'Values shown are those of the working copy, including your edits.';
+
+  @override
+  String get ecuStudioRomViewStatusUnknown =>
+      'This table is not in the chosen definition.';
+
+  @override
+  String get ecuStudioRomViewStatusUnavailable =>
+      'This table cannot be shown, for the reasons below.';
+
+  @override
+  String ecuStudioRomEditFieldLabel(String units) {
+    return 'New value ($units)';
+  }
+
+  @override
+  String get ecuStudioRomEditApply => 'Write to working copy';
+
+  @override
+  String get ecuStudioRomEditNotANumber => 'Enter a number.';
+
+  @override
+  String ecuStudioRomEditStored(String stored, String requested) {
+    return 'Stored after rounding: $stored. You entered $requested.';
+  }
+
+  @override
+  String get ecuStudioRomEditRejectNotEditable =>
+      'Nothing was written: this table is view only.';
+
+  @override
+  String get ecuStudioRomEditRejectCellRange =>
+      'Nothing was written: that cell is outside the table.';
+
+  @override
+  String get ecuStudioRomEditRejectNonFinite =>
+      'Nothing was written: the value is not a finite number.';
+
+  @override
+  String get ecuStudioRomEditRejectDeclaredRange =>
+      'Nothing was written: the value is outside the range the definition declares for this table.';
+
+  @override
+  String get ecuStudioRomEditRejectStorageRange =>
+      'Nothing was written: the value does not fit this table\'s storage type.';
+
+  @override
+  String get ecuStudioRomEditRejectInverse =>
+      'Nothing was written: the definition\'s reverse formula could not convert this value.';
+
+  @override
+  String get ecuStudioRomEditRejectNoChange =>
+      'Nothing changed: the cell already stores that value.';
+
+  @override
+  String get ecuStudioRomEditRejectInconsistent =>
+      'The edit was discarded: it would have changed bytes outside this table.';
+
+  @override
+  String get ecuStudioRomHistoryApplied => 'The edit history moved one step.';
+
+  @override
+  String get ecuStudioRomHistoryNothing =>
+      'There is no step to take in the edit history.';
+
+  @override
+  String get ecuStudioRomHistoryInconsistent =>
+      'The step was discarded: it would have changed bytes outside its table.';
+
+  @override
+  String get ecuStudioRomUndo => 'Undo the last edit';
+
+  @override
+  String get ecuStudioRomRedo => 'Redo the undone edit';
+
+  @override
+  String get ecuStudioRomChangesSection => 'Your edits';
+
+  @override
+  String get ecuStudioRomChangesTitle => 'Review changes';
+
+  @override
+  String ecuStudioRomChangesSummary(int cells, int tables, int bytes) {
+    return 'Changed cells: $cells, in $tables tables. Bytes that differ from the opened file: $bytes.';
+  }
+
+  @override
+  String get ecuStudioRomNoChanges =>
+      'No changes. The working copy equals the opened file.';
+
+  @override
+  String get ecuStudioRomReviewChanges => 'Review changes and export';
+
+  @override
+  String get ecuStudioRomChangedCellsHeading =>
+      'Changed cells, before and after';
+
+  @override
+  String ecuStudioRomCellChange(
+    int row,
+    int column,
+    String before,
+    String after,
+  ) {
+    return 'Row $row, column $column: $before became $after';
+  }
+
+  @override
+  String get ecuStudioRomChangedRangesHeading =>
+      'Byte ranges that differ from the opened file';
+
+  @override
+  String ecuStudioRomByteRange(String start, String end, int count) {
+    return 'From $start up to, not including, $end: $count bytes';
+  }
+
+  @override
+  String ecuStudioRomListFirstOf(int shown, int total) {
+    return 'Showing the first $shown of $total.';
+  }
+
+  @override
+  String get ecuStudioRomListCut =>
+      'The list was cut short; more entries exist than are shown.';
+
+  @override
+  String get ecuStudioRomChecksumHeading => 'Checksum status';
+
+  @override
+  String get ecuStudioRomChecksumUnknownLayout =>
+      'This app does not know where this ROM\'s checksum table is. Checksums are not checked and are not updated.';
+
+  @override
+  String get ecuStudioRomChecksumOutOfBounds =>
+      'The stated location of the checksum table lies outside this file.';
+
+  @override
+  String get ecuStudioRomChecksumReported =>
+      'The checksum table of the working copy was read.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictOk =>
+      'Every active checksum entry agrees with the bytes it covers. This says nothing about what an ECU accepts.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictDisabled =>
+      'Every checksum entry is marked as disabled.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictMismatch =>
+      'At least one checksum entry does not agree with the bytes it covers.';
+
+  @override
+  String get ecuStudioRomChecksumVerdictUncomputable =>
+      'At least one checksum entry cannot be computed.';
+
+  @override
+  String get ecuStudioRomExport => 'Export to a new file';
+
+  @override
+  String get ecuStudioRomExportTitle => 'Before you export';
+
+  @override
+  String ecuStudioRomExportChanged(int cells, int bytes) {
+    return 'What changed: $cells table cells; $bytes bytes differ from the opened file.';
+  }
+
+  @override
+  String get ecuStudioRomExportChecksumsNotUpdated =>
+      'Checksums were not updated: this app does not know where this ROM\'s checksum table is.';
+
+  @override
+  String ecuStudioRomExportChecksumsUpdated(int count) {
+    return 'Checksum entries rewritten in the export: $count.';
+  }
+
+  @override
+  String ecuStudioRomExportHashOriginal(String hash) {
+    return 'Hash of the opened file: $hash';
+  }
+
+  @override
+  String ecuStudioRomExportHashNew(String hash) {
+    return 'Hash of the export: $hash';
+  }
+
+  @override
+  String get ecuStudioRomReviewNotEligible =>
+      'This export is not eligible for programming review.';
+
+  @override
+  String get ecuStudioRomReviewEligible =>
+      'This app found nothing that rules the export out of a programming review. The app itself cannot program an ECU.';
+
+  @override
+  String get ecuStudioRomReviewReasonsHeading => 'Why it is not eligible';
+
+  @override
+  String get ecuStudioRomBlockerNoProfile => 'No ECU profile was chosen.';
+
+  @override
+  String get ecuStudioRomBlockerProfileGeometry =>
+      'The file length differs from the profile\'s ROM size.';
+
+  @override
+  String get ecuStudioRomBlockerNoDefinition => 'No definition was chosen.';
+
+  @override
+  String get ecuStudioRomBlockerNoManifest =>
+      'The file came without a backup manifest, so nothing states where its bytes come from.';
+
+  @override
+  String get ecuStudioRomBlockerManifestNotValidated =>
+      'The manifest does not describe this file.';
+
+  @override
+  String get ecuStudioRomBlockerNoChecksumLayout =>
+      'This app does not know where the checksum table is, so checksums were not updated.';
+
+  @override
+  String get ecuStudioRomBlockerChecksumEntries =>
+      'Not every checksum entry is consistent after recomputing.';
+
+  @override
+  String get ecuStudioRomBlockerUnattributed =>
+      'Some changed bytes belong to no table.';
+
+  @override
+  String get ecuStudioRomBlockerChangedNotEditable =>
+      'An edit also changed a table that shares its bytes and is not editable.';
+
+  @override
+  String get ecuStudioRomExportNewFileNote =>
+      'The export is written as a new file with its own manifest. The opened file is not changed.';
+
+  @override
+  String get ecuStudioRomExportConfirm => 'Write the new files';
+
+  @override
+  String get ecuStudioRomCancel => 'Cancel';
+
+  @override
+  String get ecuStudioRomClose => 'Close';
+
+  @override
+  String get ecuStudioRomRefusedUnattributed =>
+      'Nothing was exported: the working copy differs from the opened file outside any table.';
+
+  @override
+  String get ecuStudioRomRefusedChecksumBounds =>
+      'Nothing was exported: the checksum table location lies outside the file.';
+
+  @override
+  String get ecuStudioRomRefusedChecksumEntry =>
+      'Nothing was exported: a checksum entry cannot be recomputed.';
+
+  @override
+  String get ecuStudioRomRefusedManifest =>
+      'Nothing was exported: the manifest for the export could not be built.';
+
+  @override
+  String get ecuStudioRomRefusedCoverage =>
+      'Nothing was exported: a recomputed checksum would be written into bytes the manifest declares as fill.';
+
+  @override
+  String get ecuStudioRomSaving => 'Writing the export files';
+
+  @override
+  String ecuStudioRomSaved(String image, String manifest) {
+    return 'Written to the app\'s documents folder: $image and $manifest.';
+  }
+
+  @override
+  String get ecuStudioRomSaveFailedTargetIsSource =>
+      'Nothing was written: the target would be the opened file itself.';
+
+  @override
+  String get ecuStudioRomSaveFailedBusy =>
+      'Nothing was written: another recording, export or share is in progress. Try again when it has finished.';
+
+  @override
+  String get ecuStudioRomSaveFailedStorage =>
+      'The export files could not be written. Nothing was kept.';
+
+  @override
+  String get ecuStudioRomDiscardTitle => 'Discard your edits?';
+
+  @override
+  String get ecuStudioRomDiscardBody =>
+      'This step reopens the workspace. Edits that were not exported are lost; files already exported stay where they are.';
+
+  @override
+  String get ecuStudioRomDiscardConfirm => 'Discard edits';
+
+  @override
+  String get ecuStudioRomCompare => 'Compare with another file';
+
+  @override
+  String get ecuStudioRomCompareTitle => 'Compare ROM files';
+
+  @override
+  String get ecuStudioRomCompareNote =>
+      'The comparison uses the file as it was opened, not your edits.';
+
+  @override
+  String get ecuStudioRomComparePick => 'Choose the second file';
+
+  @override
+  String get ecuStudioRomCompareSecondFile => 'Second file';
+
+  @override
+  String get ecuStudioRomCompareIdentical =>
+      'Identical: the two files have the same bytes.';
+
+  @override
+  String get ecuStudioRomCompareDifferent =>
+      'Different: the two files do not have the same bytes.';
+
+  @override
+  String get ecuStudioRomCompareNotComparable =>
+      'Not comparable: the two files cannot be compared byte by byte.';
+
+  @override
+  String get ecuStudioRomCompareReasonLength =>
+      'The two files have different lengths.';
+
+  @override
+  String get ecuStudioRomCompareReasonNothing => 'There is no byte to compare.';
+
+  @override
+  String ecuStudioRomCompareCounts(int differing, int compared) {
+    return 'Bytes that differ: $differing of the $compared compared.';
+  }
+
+  @override
+  String get ecuStudioRomCompareRangesHeading => 'First ranges that differ';
+
+  @override
+  String ecuStudioRomCompareTables(String tables) {
+    return 'Tables that touch this range: $tables';
+  }
+
+  @override
+  String get ecuStudioRomCompareNoTable =>
+      'No table of the chosen definition covers this range.';
+
+  @override
+  String get ecuStudioRomCompareNoDefinition =>
+      'No definition is chosen, so ranges are not matched to tables.';
+
+  @override
+  String get ecuStudioLoggerTitle => 'SSM logger (read-only)';
+
+  @override
+  String get ecuStudioLoggerNoticeStationary =>
+      'Use only while the vehicle is stationary. Do not operate this screen while driving.';
+
+  @override
+  String get ecuStudioLoggerNoticeScreenOnly =>
+      'Logging runs only while this screen is open. It stops when you leave the screen or the app goes to the background.';
+
+  @override
+  String get ecuStudioLoggerNoLinkTitle => 'No adapter session is open';
+
+  @override
+  String get ecuStudioLoggerNoLinkBody =>
+      'Open an adapter session from the ECU Studio hub first. This screen has no demo data.';
+
+  @override
+  String get ecuStudioLoggerBackToHub => 'Back to the ECU Studio hub';
+
+  @override
+  String get ecuStudioLoggerOriginNotVehicle =>
+      'The open session is not a live vehicle. Values come from demo or replayed data.';
+
+  @override
+  String get ecuStudioLoggerDefinitionHeading => 'Logger definition';
+
+  @override
+  String get ecuStudioLoggerDefinitionEmpty =>
+      'No logger definition is imported. The app ships none: import a RomRaider-style logger.xml file that you supply.';
+
+  @override
+  String get ecuStudioLoggerDefinitionImport => 'Import a logger definition';
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerTitle =>
+      'Choose a logger definition file';
+
+  @override
+  String get ecuStudioLoggerDefinitionLoading => 'Reading the file…';
+
+  @override
+  String ecuStudioLoggerDefinitionFile(String name) {
+    return 'Imported file: $name';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionSha(String hash) {
+    return 'SHA-256 (first 12 digits): $hash';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionCounts(
+    int parameters,
+    int switches,
+    int extended,
+  ) {
+    return 'Parsed entries. Parameters: $parameters. Switches: $switches. ECU-specific parameters: $extended.';
+  }
+
+  @override
+  String ecuStudioLoggerDefinitionNotImported(String name, String reason) {
+    return '$name was not imported. $reason';
+  }
+
+  @override
+  String get ecuStudioLoggerDefinitionPickerFailed =>
+      'The file could not be opened or read. Nothing was imported.';
+
+  @override
+  String get ecuStudioLoggerRejectTooLarge =>
+      'The file is larger than the size limit for definition files.';
+
+  @override
+  String get ecuStudioLoggerRejectEmpty => 'The file is empty.';
+
+  @override
+  String get ecuStudioLoggerRejectMalformedEncoding =>
+      'The file is not valid text in its declared encoding.';
+
+  @override
+  String get ecuStudioLoggerRejectUnsupportedEncoding =>
+      'The file uses a text encoding that is not supported.';
+
+  @override
+  String get ecuStudioLoggerRejectDoctype =>
+      'The file contains a DOCTYPE declaration that is refused: it is malformed or declares more than elements and attribute lists. A plain DOCTYPE line is accepted.';
+
+  @override
+  String get ecuStudioLoggerRejectEntity =>
+      'The file declares XML entities, which is refused.';
+
+  @override
+  String get ecuStudioLoggerRejectXmlSyntax =>
+      'The file is not well-formed XML.';
+
+  @override
+  String get ecuStudioLoggerRejectStructureLimit =>
+      'The file exceeds a limit of the XML reader (number of elements, nesting depth, attributes per element, attribute length or text length).';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateAttribute =>
+      'An element in the file repeats the same attribute.';
+
+  @override
+  String get ecuStudioLoggerRejectWrongRoot =>
+      'The root element is not <logger>, so this is not a RomRaider-style logger definition.';
+
+  @override
+  String get ecuStudioLoggerRejectNoSsm =>
+      'The file has no protocol with the id SSM.';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateSsm =>
+      'The file has more than one protocol with the id SSM.';
+
+  @override
+  String get ecuStudioLoggerRejectTooManyEntries =>
+      'The file lists more entries than the limit allows.';
+
+  @override
+  String get ecuStudioLoggerRejectInvalidEntryId =>
+      'An entry in the file has a missing or overlong id.';
+
+  @override
+  String get ecuStudioLoggerRejectDuplicateEntryId =>
+      'Two entries in the file share the same id.';
+
+  @override
+  String get ecuStudioLoggerEcuHeading => 'ECU connection for logging';
+
+  @override
+  String ecuStudioLoggerEcuAddress(String request, String response) {
+    return 'Engine ECU address assumed by this profile: request $request, response $response. It cannot be changed here.';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuConnect => 'Connect to the ECU for logging';
+
+  @override
+  String get ecuStudioLoggerEcuConnectHint =>
+      'Sends one SSM init request through the open adapter session. The logger only reads; it writes nothing to the ECU.';
+
+  @override
+  String get ecuStudioLoggerEcuConnecting => 'Waiting for the ECU answer…';
+
+  @override
+  String get ecuStudioLoggerEcuNeedsDefinition =>
+      'Import a logger definition first.';
+
+  @override
+  String ecuStudioLoggerEcuNotConnected(String reason) {
+    return 'The ECU connection was not established. $reason';
+  }
+
+  @override
+  String ecuStudioLoggerEcuId(String id) {
+    return 'ECU ID returned (hex): $id';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuIdUnknown =>
+      'ECU ID: unknown. The ECU answered, but it supports no entry of this definition, and the ID is not reported in that case.';
+
+  @override
+  String ecuStudioLoggerEcuSupported(int supported, int total) {
+    return 'This ECU supports $supported of the $total entries in the definition.';
+  }
+
+  @override
+  String get ecuStudioLoggerEcuUnavailableHeading =>
+      'Unavailable entries, by reason';
+
+  @override
+  String ecuStudioLoggerEcuUnavailableCount(int count) {
+    return 'Entries with this reason: $count. Tap to list them.';
+  }
+
+  @override
+  String get ecuStudioLoggerUnavailableSelectionError =>
+      'The entry was requested in a way the definition does not allow (unknown id, repeated id or missing conversion number).';
+
+  @override
+  String get ecuStudioLoggerUnavailableDerived =>
+      'Derived parameter: it is calculated from other parameters, which this logger does not support.';
+
+  @override
+  String get ecuStudioLoggerUnavailableDefinitionDefect =>
+      'The entry is defective in the definition file (address, length, bit, capability gate or label).';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoGate =>
+      'The definition names no capability bit for this entry, so nothing shows that the ECU supports it.';
+
+  @override
+  String get ecuStudioLoggerUnavailableGateUnknown =>
+      'The capability byte named by the definition lies outside the ECU answer, so support is unknown.';
+
+  @override
+  String get ecuStudioLoggerUnavailableBitClear =>
+      'The capability bit for this entry is not set in the ECU answer.';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdNotListed =>
+      'The definition does not list this ECU ID for the entry.';
+
+  @override
+  String get ecuStudioLoggerUnavailableEcuIdAmbiguous =>
+      'The definition lists this ECU ID more than once for the entry, or with an address that is refused.';
+
+  @override
+  String get ecuStudioLoggerUnavailableNoConversion =>
+      'The entry has no conversion, so its bytes cannot be turned into a value.';
+
+  @override
+  String get ecuStudioLoggerUnavailableConversionUnsupported =>
+      'The conversion of this entry is not supported (expression, number format, storage type or byte order).';
+
+  @override
+  String get ecuStudioLoggerUnavailableWidthMismatch =>
+      'The storage type of the conversion does not match the number of bytes of the entry.';
+
+  @override
+  String get ecuStudioLoggerStartAlreadyActive =>
+      'Another logger operation is already running.';
+
+  @override
+  String get ecuStudioLoggerStartCapabilityMissing =>
+      'The open adapter session cannot address a single ECU, which this logger needs.';
+
+  @override
+  String get ecuStudioLoggerStartNoSelection => 'No parameter is selected.';
+
+  @override
+  String get ecuStudioLoggerStartLinkBusy =>
+      'An earlier request has not been released by the adapter yet. Wait a moment and try again.';
+
+  @override
+  String get ecuStudioLoggerStartRetired =>
+      'The adapter connection changed before the ECU answered.';
+
+  @override
+  String get ecuStudioLoggerStartStopped =>
+      'It was stopped before the ECU answered.';
+
+  @override
+  String get ecuStudioLoggerStartInitNoAnswer =>
+      'The ECU did not answer the init request.';
+
+  @override
+  String get ecuStudioLoggerStartInitMalformed =>
+      'The ECU answer to the init request could not be read.';
+
+  @override
+  String get ecuStudioLoggerStartInitNegative =>
+      'The ECU refused the init request.';
+
+  @override
+  String get ecuStudioLoggerStartLinkFailure =>
+      'The adapter reported a failure while sending the request.';
+
+  @override
+  String get ecuStudioLoggerStartNothingAvailable =>
+      'This ECU supports none of the selected parameters.';
+
+  @override
+  String get ecuStudioLoggerStartExceedsCap =>
+      'A selected parameter spans more addresses than one request may carry.';
+
+  @override
+  String get ecuStudioLoggerSelectionHeading => 'Parameters to log';
+
+  @override
+  String ecuStudioLoggerSelectionCount(int count, int cap) {
+    return 'Selected: $count of at most $cap';
+  }
+
+  @override
+  String ecuStudioLoggerSelectionRequests(int count) {
+    return 'Read requests per cycle for this selection: $count';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionChoose => 'Choose parameters';
+
+  @override
+  String get ecuStudioLoggerSelectionNeedsEcu =>
+      'Connect to the ECU first. Only parameters it supports can be chosen.';
+
+  @override
+  String get ecuStudioLoggerSelectionSearch => 'Search by name or id';
+
+  @override
+  String get ecuStudioLoggerSelectionNoMatch =>
+      'No supported parameter matches the search.';
+
+  @override
+  String ecuStudioLoggerSelectionCapReached(int cap) {
+    return 'The limit of $cap parameters is reached. Remove one to add another.';
+  }
+
+  @override
+  String get ecuStudioLoggerSelectionLocked =>
+      'The selection cannot change while logging. Stop logging to change it.';
+
+  @override
+  String get ecuStudioLoggerListClose => 'Close the list';
+
+  @override
+  String get ecuStudioLoggerRunHeading => 'Live logging';
+
+  @override
+  String get ecuStudioLoggerRunStart => 'Start logging';
+
+  @override
+  String get ecuStudioLoggerRunStop => 'Stop logging';
+
+  @override
+  String get ecuStudioLoggerRunStarting =>
+      'Starting: waiting for the ECU answer…';
+
+  @override
+  String ecuStudioLoggerRunNotStarted(String reason) {
+    return 'Logging did not start. $reason';
+  }
+
+  @override
+  String ecuStudioLoggerRunStopped(String reason) {
+    return 'Logging stopped. $reason';
+  }
+
+  @override
+  String get ecuStudioLoggerRunWaitingFirst => 'Waiting for the first sample…';
+
+  @override
+  String get ecuStudioLoggerRunNoValue => 'No value';
+
+  @override
+  String ecuStudioLoggerRunAge(String seconds) {
+    return 'Last good reading: $seconds s ago';
+  }
+
+  @override
+  String get ecuStudioLoggerRunAgeNever => 'No good reading yet in this run';
+
+  @override
+  String get ecuStudioLoggerStopRequested => 'You stopped it.';
+
+  @override
+  String get ecuStudioLoggerStopAdapterClosed =>
+      'The adapter session was closed or the adapter was disconnected.';
+
+  @override
+  String get ecuStudioLoggerStopGenerationChanged =>
+      'The adapter connection changed, so the ECU behind it may not be the same one.';
+
+  @override
+  String get ecuStudioLoggerStopTooManyFailures =>
+      'Too many read requests failed in a row.';
+
+  @override
+  String get ecuStudioLoggerStopConsumerFailed =>
+      'The app could not process a sample.';
+
+  @override
+  String get ecuStudioLoggerStopScreenLeft => 'This screen was left.';
+
+  @override
+  String get ecuStudioLoggerStopBackgrounded =>
+      'The app went to the background.';
+
+  @override
+  String get ecuStudioLoggerStopEcuChanged =>
+      'A different ECU answered than the one the parameters were chosen for. Nothing was read. Connect to the ECU again.';
+
+  @override
+  String get ecuStudioLoggerStopGateRefused =>
+      'The adapter session did not open this run\'s addresses for reading. Nothing was read.';
+
+  @override
+  String get ecuStudioLoggerValueOk => 'Read successfully';
+
+  @override
+  String get ecuStudioLoggerValueStale => 'Stale: not read in this cycle';
+
+  @override
+  String get ecuStudioLoggerValueMalformed => 'Answer could not be used';
+
+  @override
+  String get ecuStudioLoggerValueNoAnswer => 'No answer from the ECU';
+
+  @override
+  String get ecuStudioLoggerValueNegative => 'Refused by the ECU';
+
+  @override
+  String get ecuStudioLoggerStatsHeading => 'Measured in this session';
+
+  @override
+  String ecuStudioLoggerStatsRate(String value) {
+    return 'Samples per second (measured): $value';
+  }
+
+  @override
+  String ecuStudioLoggerStatsLatency(String p50, String p95) {
+    return 'Request latency (measured): p50 $p50 ms, p95 $p95 ms';
+  }
+
+  @override
+  String ecuStudioLoggerStatsErrors(int count) {
+    return 'Failed reads: $count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsSkipped(int count) {
+    return 'Skipped cycles: $count';
+  }
+
+  @override
+  String ecuStudioLoggerStatsElapsed(String time) {
+    return 'Elapsed time: $time';
+  }
+
+  @override
+  String get ecuStudioLoggerUnknown => 'unknown';
+
+  @override
+  String get ecuStudioLoggerExportHeading => 'Export this session';
+
+  @override
+  String get ecuStudioLoggerExportNotPersisted =>
+      'Samples are kept in memory only. Nothing is saved unless you export.';
+
+  @override
+  String ecuStudioLoggerExportBuffered(int count) {
+    return 'Samples held in memory: $count';
+  }
+
+  @override
+  String ecuStudioLoggerExportDropped(int count, int cap) {
+    return 'Older samples dropped: $count. Memory holds at most $cap samples, so the export will not contain them.';
+  }
+
+  @override
+  String get ecuStudioLoggerExportIncludeEcuId =>
+      'Include the ECU ID in the file';
+
+  @override
+  String get ecuStudioLoggerExportButton => 'Export a CSV file';
+
+  @override
+  String get ecuStudioLoggerExportWriting => 'Writing the file…';
+
+  @override
+  String ecuStudioLoggerExportDone(int count, String path) {
+    return 'Exported $count samples to: $path';
+  }
+
+  @override
+  String get ecuStudioLoggerExportFailedNoSamples =>
+      'There are no samples to export.';
+
+  @override
+  String get ecuStudioLoggerExportFailedBusy =>
+      'Another file operation is in progress. Try again when it has finished.';
+
+  @override
+  String get ecuStudioLoggerExportFailedStorage =>
+      'The file could not be written. Nothing was exported.';
+
+  @override
+  String get ecuStudioSimTitle => 'Programming workflow simulator';
+
+  @override
+  String get ecuStudioSimBanner =>
+      'Simulation. No adapter or vehicle is involved. Nothing here programs a real ECU.';
+
+  @override
+  String get ecuStudioSimNotAvailable =>
+      'Programming a real ECU is not available in this app. It stays disabled until it has passed bench qualification and human approval.';
+
+  @override
+  String get ecuStudioSimLoading => 'Loading the simulated ECU';
+
+  @override
+  String get ecuStudioSimLoadFailed =>
+      'The synthetic reference profile could not be loaded, so the simulation cannot start.';
+
+  @override
+  String get ecuStudioSimSetupHeading => 'Simulated setup';
+
+  @override
+  String get ecuStudioSimInputsHeading =>
+      'Simulated preflight inputs (switch on to make one fail)';
+
+  @override
+  String get ecuStudioSimFaultHeading =>
+      'Simulated fault for the next programming run';
+
+  @override
+  String get ecuStudioSimRunHeading => 'Simulated run';
+
+  @override
+  String get ecuStudioSimChecksHeading => 'Simulated preflight checks';
+
+  @override
+  String get ecuStudioSimStepsHeading => 'Simulated steps';
+
+  @override
+  String get ecuStudioSimResultHeading => 'Simulated result';
+
+  @override
+  String get ecuStudioSimJournalHeading => 'Simulated journal (read-only)';
+
+  @override
+  String get ecuStudioSimOracleHeading =>
+      'Simulated ECU: what physically happened in the model';
+
+  @override
+  String get ecuStudioSimProfile =>
+      'Profile: synthetic reference ECU (simulated, not a real vehicle)';
+
+  @override
+  String ecuStudioSimImage(String hash) {
+    return 'Simulated image to write, SHA-256: $hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupNone =>
+      'No simulated backup yet. Run the simulated backup read first.';
+
+  @override
+  String ecuStudioSimBackupVerified(String hash) {
+    return 'Simulated backup: read twice by the simulation, both passes identical. SHA-256: $hash';
+  }
+
+  @override
+  String get ecuStudioSimBackupUnverified =>
+      'Simulated backup read completely once only; the second pass did not confirm it.';
+
+  @override
+  String get ecuStudioSimBackupPartial =>
+      'Simulated backup incomplete: some bytes were never read.';
+
+  @override
+  String get ecuStudioSimInputSupplyStale => 'Supply reading too old';
+
+  @override
+  String get ecuStudioSimInputSupplyOutOfRange =>
+      'Supply outside the simulated range';
+
+  @override
+  String get ecuStudioSimInputStorageLow => 'Phone storage too low';
+
+  @override
+  String get ecuStudioSimInputVehicleMoving => 'Vehicle reported as moving';
+
+  @override
+  String get ecuStudioSimInputLinkNotOwned => 'Link not held exclusively';
+
+  @override
+  String get ecuStudioSimInputAdapterNotAllowed =>
+      'Adapter not on the allowed list';
+
+  @override
+  String get ecuStudioSimInputBackupMissing => 'No backup supplied';
+
+  @override
+  String get ecuStudioSimInputChecksumMismatch => 'Image checksum wrong';
+
+  @override
+  String get ecuStudioSimInputImageNotReviewed =>
+      'Image differs from the one reviewed';
+
+  @override
+  String get ecuStudioSimFaultKindLabel => 'Fault to inject (simulated)';
+
+  @override
+  String get ecuStudioSimFaultStepLabel => 'At step (simulated)';
+
+  @override
+  String get ecuStudioSimFaultNone => 'No fault';
+
+  @override
+  String get ecuStudioSimFaultLinkLossBeforeBytes =>
+      'Link lost before any byte left';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterPartialBytes =>
+      'Link lost after part of the request';
+
+  @override
+  String get ecuStudioSimFaultLinkLossAfterAcceptance =>
+      'Link lost after the ECU accepted, before its reply';
+
+  @override
+  String get ecuStudioSimFaultNegativeResponse => 'Negative response';
+
+  @override
+  String get ecuStudioSimFaultMissingResponse =>
+      'No response (the request was lost)';
+
+  @override
+  String get ecuStudioSimFaultTimeout =>
+      'Timeout (the ECU acted, its reply came too late)';
+
+  @override
+  String get ecuStudioSimFaultWatchdogExpiry =>
+      'Watchdog expiry (the ECU leaves programming mode)';
+
+  @override
+  String get ecuStudioSimFaultBusError => 'Bus error';
+
+  @override
+  String get ecuStudioSimFaultIdentityChanged => 'Another ECU answers';
+
+  @override
+  String get ecuStudioSimFaultCompetingRequest =>
+      'A competing request keeps ours off the bus';
+
+  @override
+  String get ecuStudioSimFaultSupplyDrop => 'Supply drop';
+
+  @override
+  String get ecuStudioSimFaultCorruptedImageBlock =>
+      'Written block damaged in transit';
+
+  @override
+  String get ecuStudioSimFaultVerificationMismatch => 'Verification mismatch';
+
+  @override
+  String get ecuStudioSimFaultCorruptedReadBlock =>
+      'Read block damaged in transit';
+
+  @override
+  String get ecuStudioSimFaultAcknowledgedWithoutEffect =>
+      'Acknowledged without effect';
+
+  @override
+  String get ecuStudioSimFaultJournalStorageFailure =>
+      'Journal storage failure';
+
+  @override
+  String get ecuStudioSimFaultProcessDeath => 'App process stopped';
+
+  @override
+  String get ecuStudioSimFaultDuplicateTaps =>
+      'Duplicate consent and start taps';
+
+  @override
+  String get ecuStudioSimStepIdentify => 'Identify the ECU (simulated)';
+
+  @override
+  String get ecuStudioSimStepMeasureSupply => 'Measure the supply (simulated)';
+
+  @override
+  String get ecuStudioSimStepEnterProgramming =>
+      'Enter programming mode (simulated)';
+
+  @override
+  String get ecuStudioSimStepRead => 'Read memory (simulated)';
+
+  @override
+  String get ecuStudioSimStepErase => 'Erase (simulated)';
+
+  @override
+  String get ecuStudioSimStepWrite => 'Write (simulated)';
+
+  @override
+  String get ecuStudioSimStepVerify => 'Verify (simulated)';
+
+  @override
+  String get ecuStudioSimStepLeaveProgramming =>
+      'Leave programming mode (simulated)';
+
+  @override
+  String get ecuStudioSimStepObserve => 'Observe the ECU (simulated)';
+
+  @override
+  String ecuStudioSimStepRequests(int count) {
+    return 'Requests received by the simulated ECU: $count';
+  }
+
+  @override
+  String get ecuStudioSimStateUnsupported => 'Not supported (simulated)';
+
+  @override
+  String get ecuStudioSimStatePreflight => 'Preflight (simulated)';
+
+  @override
+  String get ecuStudioSimStateAwaitingAuthorization =>
+      'Waiting for consent (simulated)';
+
+  @override
+  String get ecuStudioSimStatePrepared => 'Ready to start (simulated)';
+
+  @override
+  String get ecuStudioSimStateBackingUp => 'Reading the ECU (simulated)';
+
+  @override
+  String get ecuStudioSimStateBackupVerified => 'Backup checked (simulated)';
+
+  @override
+  String get ecuStudioSimStateErasing => 'Erasing (simulated)';
+
+  @override
+  String get ecuStudioSimStateWriting => 'Writing (simulated)';
+
+  @override
+  String get ecuStudioSimStateVerifying => 'Verifying (simulated)';
+
+  @override
+  String get ecuStudioSimStateRefused =>
+      'Stopped, nothing destructive done (simulated)';
+
+  @override
+  String get ecuStudioSimStateInterrupted =>
+      'Interrupted, observation needed (simulated)';
+
+  @override
+  String get ecuStudioSimStateOutcomeUnknown => 'Outcome unknown (simulated)';
+
+  @override
+  String get ecuStudioSimStateRecoveryRequired =>
+      'Recovery required (simulated)';
+
+  @override
+  String get ecuStudioSimStateVerified =>
+      'Verified on a device (never reached in a simulation)';
+
+  @override
+  String get ecuStudioSimStateCompletedSimulated => 'Simulation completed';
+
+  @override
+  String get ecuStudioSimNoSession => 'No simulated session yet';
+
+  @override
+  String get ecuStudioSimCertaintyNotSent => 'Not sent (simulated)';
+
+  @override
+  String get ecuStudioSimCertaintyAcknowledged =>
+      'Sent and acknowledged (simulated)';
+
+  @override
+  String get ecuStudioSimCertaintyNoAnswer => 'Sent, no answer (simulated)';
+
+  @override
+  String get ecuStudioSimCertaintyPartial =>
+      'Partially sent or unknown (simulated)';
+
+  @override
+  String get ecuStudioSimCertaintyRefused => 'Refused by the ECU (simulated)';
+
+  @override
+  String get ecuStudioSimCertaintyNone =>
+      'No request of this kind yet (simulated)';
+
+  @override
+  String get ecuStudioSimCheckPassed => 'Passed (simulated)';
+
+  @override
+  String get ecuStudioSimCheckBlocked => 'Blocked (simulated)';
+
+  @override
+  String get ecuStudioSimCheckNotConfirmed => 'Not confirmed (simulated)';
+
+  @override
+  String get ecuStudioSimChecksNote =>
+      'A check is shown as passed only when the whole simulated preflight is clear. Some checks are not evaluated once another one blocks.';
+
+  @override
+  String get ecuStudioSimBlockerEligibility =>
+      'The profile allows this operation';
+
+  @override
+  String get ecuStudioSimBlockerIdentityConnection =>
+      'The identity was read on this connection';
+
+  @override
+  String get ecuStudioSimBlockerOperation => 'The operation fits the job';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsAbsent =>
+      'Programming requirements are declared';
+
+  @override
+  String get ecuStudioSimBlockerRequirementsBinding =>
+      'The requirements belong to this exact profile revision';
+
+  @override
+  String get ecuStudioSimBlockerReadableRegions =>
+      'Readable regions are declared inside the memory';
+
+  @override
+  String get ecuStudioSimBlockerProgrammableRegions =>
+      'Programmable regions are permitted and do not overlap';
+
+  @override
+  String get ecuStudioSimBlockerRecovery =>
+      'A recovery was demonstrated for this profile';
+
+  @override
+  String get ecuStudioSimBlockerImageHash =>
+      'The image is the one that was reviewed';
+
+  @override
+  String get ecuStudioSimBlockerImageLength =>
+      'The image length fits the profile';
+
+  @override
+  String get ecuStudioSimBlockerChecksumLayout =>
+      'The checksum table is declared';
+
+  @override
+  String get ecuStudioSimBlockerChecksum => 'The image checksum is correct';
+
+  @override
+  String get ecuStudioSimBlockerEditOutside =>
+      'Changes stay inside the permitted regions';
+
+  @override
+  String get ecuStudioSimBlockerBackupAbsent => 'A backup is present';
+
+  @override
+  String get ecuStudioSimBlockerBackupInvalid =>
+      'The backup is complete and belongs to this profile';
+
+  @override
+  String get ecuStudioSimBlockerBackupNotVerified =>
+      'The backup was read twice with identical results';
+
+  @override
+  String get ecuStudioSimBlockerSupplyRange => 'A supply range is declared';
+
+  @override
+  String get ecuStudioSimBlockerSupplyMeasured => 'The supply was measured';
+
+  @override
+  String get ecuStudioSimBlockerSupplyFresh => 'The supply reading is recent';
+
+  @override
+  String get ecuStudioSimBlockerSupplyInRange =>
+      'The supply is inside the declared range';
+
+  @override
+  String get ecuStudioSimBlockerStorage => 'Enough free storage';
+
+  @override
+  String get ecuStudioSimBlockerStationary =>
+      'The vehicle was measured as stationary';
+
+  @override
+  String get ecuStudioSimBlockerLinkOwnership => 'The link is held exclusively';
+
+  @override
+  String get ecuStudioSimBlockerCompetingSession =>
+      'No other session is active';
+
+  @override
+  String get ecuStudioSimBlockerCompetingActivity =>
+      'No other diagnostic activity on the link';
+
+  @override
+  String get ecuStudioSimBlockerAdapter => 'The adapter is on the allowed list';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityObserved =>
+      'The ECU identified itself';
+
+  @override
+  String get ecuStudioSimBlockerBackendIdentityMatch =>
+      'The ECU is the one the backup came from';
+
+  @override
+  String get ecuStudioSimBlockerPriorSession =>
+      'No earlier session is left unobserved';
+
+  @override
+  String get ecuStudioSimBlockerJournal => 'The journal can be written';
+
+  @override
+  String get ecuStudioSimInterruptionNotSent =>
+      'Interruption: request proven not sent (simulated)';
+
+  @override
+  String get ecuStudioSimInterruptionAccepted =>
+      'Interruption: request possibly accepted (simulated)';
+
+  @override
+  String get ecuStudioSimInterruptionInProgress =>
+      'Interruption: programming in progress (simulated)';
+
+  @override
+  String get ecuStudioSimInterruptionUnknown =>
+      'Interruption: outcome unknown (simulated)';
+
+  @override
+  String get ecuStudioSimInterruptionNotVerified =>
+      'Interruption: completed but not verified (simulated)';
+
+  @override
+  String get ecuStudioSimInterruptionNonresponsive =>
+      'Interruption: verified but not answering (simulated)';
+
+  @override
+  String ecuStudioSimGuidanceRecipe(String recipes) {
+    return 'Recovery (simulated): the profile declares a recipe demonstrated for this kind of interruption: $recipes';
+  }
+
+  @override
+  String get ecuStudioSimGuidanceExternal =>
+      'Recovery (simulated): no recovery was demonstrated for this kind of interruption. Refer to a qualified technician or the manufacturer.';
+
+  @override
+  String get ecuStudioSimCancelStopped =>
+      'Cancelled: the simulated session stopped cleanly.';
+
+  @override
+  String get ecuStudioSimCancelRequested =>
+      'Cancel requested: the simulated run stops at its next safe point.';
+
+  @override
+  String get ecuStudioSimCancelRefusedDestructive =>
+      'Cancel is not available in the destructive phase (simulated). Nothing was changed.';
+
+  @override
+  String get ecuStudioSimCancelNothing => 'Nothing to cancel (simulated).';
+
+  @override
+  String get ecuStudioSimReentryNothing =>
+      'Restart from the journal (simulated): nothing to recover.';
+
+  @override
+  String get ecuStudioSimReentryRebuilt =>
+      'Restart from the journal (simulated): the earlier session was rebuilt for observation only. It cannot continue.';
+
+  @override
+  String get ecuStudioSimReentryBusy =>
+      'Restart from the journal (simulated): another session holds the slot.';
+
+  @override
+  String get ecuStudioSimReentryOtherBackend =>
+      'Restart from the journal (simulated): the journal was written by another kind of backend.';
+
+  @override
+  String get ecuStudioSimPreflightBackup => 'Preflight: simulated backup read';
+
+  @override
+  String get ecuStudioSimPreflightProgram => 'Preflight: simulated programming';
+
+  @override
+  String get ecuStudioSimConsent => 'Give consent (simulated)';
+
+  @override
+  String get ecuStudioSimDecline => 'Do not consent';
+
+  @override
+  String get ecuStudioSimStart => 'Start simulated run';
+
+  @override
+  String get ecuStudioSimCancel => 'Cancel simulated run';
+
+  @override
+  String get ecuStudioSimObserve => 'Observe simulated ECU';
+
+  @override
+  String get ecuStudioSimRestart => 'Simulate process death and restart';
+
+  @override
+  String get ecuStudioSimReset => 'Reset simulation';
+
+  @override
+  String get ecuStudioSimConsentTitle => 'Consent for this simulated session';
+
+  @override
+  String get ecuStudioSimConsentBackup =>
+      'The simulation will put the simulated ECU into programming mode and read all of its memory twice. Nothing is erased or written. No adapter or vehicle is involved.';
+
+  @override
+  String ecuStudioSimConsentProgram(String regions, String hash) {
+    return 'The simulation will read the simulated ECU to check it against the simulated backup, then erase and write these simulated regions: $regions, with the simulated image (SHA-256 $hash), and verify them. No adapter or vehicle is involved.';
+  }
+
+  @override
+  String get ecuStudioSimRunning => 'Simulated run in progress';
+
+  @override
+  String get ecuStudioSimProcessStopped =>
+      'The simulated app process was stopped. The session object is gone. Only a restart from the journal can go on, and it will only observe.';
+
+  @override
+  String get ecuStudioSimSecondTapRejected =>
+      'A second consent and a second start arrived while the first were in progress and were rejected (simulated).';
+
+  @override
+  String get ecuStudioSimJournalEmpty => 'No simulated journal lines yet.';
+
+  @override
+  String get ecuStudioSimJournalDamaged => 'Damaged line (cannot be read)';
+
+  @override
+  String ecuStudioSimJournalLine(String state, String time, String session) {
+    return '$state at $time, session $session';
+  }
+
+  @override
+  String get ecuStudioSimJournalSimulatedFlag => 'Labelled simulated';
+
+  @override
+  String ecuStudioSimOracleErases(int count) {
+    return 'Erases carried out by the model: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleWrites(int count) {
+    return 'Writes carried out by the model: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleBytesWritten(int count) {
+    return 'Bytes the model wrote: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleRefusals(int count) {
+    return 'Requests the model refused: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleWatchdog(int count) {
+    return 'Watchdog resets in the model: $count';
+  }
+
+  @override
+  String ecuStudioSimOracleBelief(int count) {
+    return 'What the session believes it sent: $count changing requests';
+  }
+
+  @override
+  String ecuStudioSimOracleReceived(int count) {
+    return 'What the simulated ECU received: $count changing requests';
+  }
+
+  @override
+  String get ecuStudioSimOracleInProgramming =>
+      'The model is in programming mode';
+
+  @override
+  String get ecuStudioSimOracleNotInProgramming =>
+      'The model is not in programming mode';
+
+  @override
+  String get ecuStudioSimOracleMemoryImage =>
+      'The model memory now holds the simulated image';
+
+  @override
+  String get ecuStudioSimOracleMemoryOriginal =>
+      'The model memory still holds its original content';
+
+  @override
+  String get ecuStudioSimOracleMemoryNeither =>
+      'The model memory holds neither the original nor the simulated image';
+
+  @override
+  String ecuStudioSimOracleMemoryHash(String hash) {
+    return 'SHA-256 of the model memory now: $hash';
+  }
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMatch =>
+      'The file length equals the profile\'s ROM size, and the manifest names this same profile (ID, revision and hash). That is what the documents state. It does not show which ECU the file came from.';
+
+  @override
+  String get ecuStudioRomProfileCompatReferenceMismatch =>
+      'The manifest names a different profile (ID, revision or hash) than the one chosen, so tables stay view only.';
+
+  @override
+  String get ecuStudioRomWhyProfileReference =>
+      'The manifest names a different ECU profile (ID, revision or hash) than the one chosen.';
+
+  @override
+  String get ecuStudioRomWhyOfflineEditDenied =>
+      'The chosen profile\'s rules do not allow offline editing.';
+
+  @override
+  String get ecuStudioRomEditRejectSharedBytes =>
+      'Nothing was written: these bytes also belong to a table or axis that may not be edited.';
+
+  @override
+  String get ecuStudioRomChecksumLayoutUnconfirmed =>
+      'The checksum table could not be confirmed for this file, definition and profile. Checksums are not updated, and nothing can be exported.';
+
+  @override
+  String get ecuStudioRomChecksumDestinationConflict =>
+      'A checksum value would be written into bytes that must not change, such as protected, unread or fill bytes, the internal ID or another table. Nothing can be exported.';
+
+  @override
+  String get ecuStudioRomBlockerReferenceMissing =>
+      'The manifest does not name the ECU profile the file is for.';
+
+  @override
+  String get ecuStudioRomBlockerSyntheticProfile =>
+      'The chosen profile is a synthetic test profile and describes no real ECU.';
+
+  @override
+  String get ecuStudioRomBlockerAncestry =>
+      'This file is an edited export that this app cannot trace back to an original with a matching manifest. Only an export continued in this session can be traced, and only if its original was opened with its manifest.';
+
+  @override
+  String get ecuStudioRomBlockerNotReadHere =>
+      'This app does not read ROM files from an ECU, so it has not verified any file as an ECU readback. What a manifest states does not count for this.';
+
+  @override
+  String get ecuStudioRomRefusedLayoutUnconfirmed =>
+      'Nothing was exported: the definition and profile do not confirm where the checksum table is, how many entries it has or how it is computed.';
+
+  @override
+  String get ecuStudioRomRefusedDestination =>
+      'Nothing was exported: a checksum value would be written into bytes that must not change.';
+
+  @override
+  String get ecuStudioRomRefusedIdentification =>
+      'Nothing was exported: the edited file would no longer match its definition\'s internal ID.';
+
+  @override
+  String get ecuStudioRomContinueExport => 'Continue editing the saved export';
+
+  @override
+  String get ecuStudioRomContinuedExport =>
+      'Continued from an export saved in this session. The record of that edit is kept only while this screen stays open.';
+
+  @override
+  String get ecuStudioRomOriginRecordedReadback =>
+      'The manifest records this file as read back from an ECU. This app cannot confirm that, so it treats the file as an import.';
 }
