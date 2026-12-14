@@ -124,7 +124,7 @@ are anchored at the start of a line.
 
 **English** — A plausible wrong number is worse than no number.
 
-**Why it is load-bearing.** THE TAGLINE. README.zh-TW.md:14 ↔ README.md:15 (T1), both blockquoted and bold; docs/index.html:113 (zh) ↔ :150 (en) carries the same pair on the published site. CONTRIBUTING.md:165 calls it 'the organising principle'; docs/protocol-deviations.zh-TW.md:12 applies it ('把「看起來合理的錯數字」直接印在錶上'), and lib/obd/addressing.dart:216, lib/obd/polling_engine.dart:1038 and lib/obd/elm327_client.dart:3117 all invoke it in English as a design constraint. Translate as a standalone aphorism — never soften 更糟/'worse' to 'less useful', and never drop the comparison to *no* number.
+**Why it is load-bearing.** THE TAGLINE. README.zh-TW.md:14 ↔ README.md:15 (T1), both blockquoted and bold; docs/index.html:113 (zh) ↔ :150 (en) carries the same pair on the published site. CONTRIBUTING.md:202 calls it 'the organising principle'; docs/protocol-deviations.zh-TW.md:12 applies it ('把「看起來合理的錯數字」直接印在錶上'), and lib/obd/addressing.dart:216, lib/obd/polling_engine.dart:1038 and lib/obd/elm327_client.dart:3117 all invoke it in English as a design constraint. Translate as a standalone aphorism — never soften 更糟/'worse' to 'less useful', and never drop the comparison to *no* number.
 
 ### 2. 這是該組合的實測證據，不代表所有手機、轉接器或車輛都相容。
 

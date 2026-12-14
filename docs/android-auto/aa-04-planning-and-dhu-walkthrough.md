@@ -1,7 +1,7 @@
 # AA-04 規劃與 DHU 實車機走查驗證指引
 
 狀態：DRAFT / PROVISIONAL (AA-03 驗證合入後推進)  
-關聯規範：[AA-00 車載適格性與隔離契約](file:///Users/iml1s/Documents/mine/apps/auto/torque/docs/android-auto/aa-00-eligibility.md)
+關聯規範：[AA-00 車載適格性與隔離契約](aa-00-eligibility.md)
 
 ---
 

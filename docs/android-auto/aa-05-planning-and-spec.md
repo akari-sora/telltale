@@ -3,7 +3,7 @@
 狀態：APPROVED BY GPT-6 Pro  
 基準 Commit：`afab093f4e1901d85409759c13f50353672031ae`（main HEAD）  
 分支：`feat/aa-05-aaos-sensors-alerts`  
-關聯規範：[AA-00 車載適格性與隔離契約](file:///Users/iml1s/Documents/mine/apps/auto/torque/docs/android-auto/aa-00-eligibility.md)、[AA-04 規劃與 DHU 走查指引](file:///Users/iml1s/Documents/mine/apps/auto/torque/docs/android-auto/aa-04-planning-and-dhu-walkthrough.md)
+關聯規範：[AA-00 車載適格性與隔離契約](aa-00-eligibility.md)、[AA-04 規劃與 DHU 走查指引](aa-04-planning-and-dhu-walkthrough.md)
 
 ---
 
