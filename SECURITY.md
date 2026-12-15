@@ -3,13 +3,16 @@
 ## Supported versions
 
 Security fixes target the current `main` branch and, when practical, the latest
-GitHub prerelease. Older builds may remain vulnerable and are not supported.
+[GitLab release](https://gitlab.com/aa22396584/telltale/-/releases). Older
+builds may remain vulnerable and are not supported.
 
 ## Report a vulnerability privately
 
-Use the repository's **Security** tab to submit a private
+Open a
 [confidential GitLab issue](https://gitlab.com/aa22396584/telltale/-/issues/new?issue[confidential]=true)
-when that option is available. If it is unavailable, email the maintainer at
+— the link pre-ticks **This issue is confidential**; check the box is still
+ticked before you submit, because an unticked issue is public. If you cannot
+use GitLab, email the maintainer at
 **aa22306546@hotmail.com** (or via the
 [aa22396584 GitLab profile](https://gitlab.com/aa22396584)) before publishing details.
 
@@ -24,8 +27,10 @@ Never put the following in a public issue, discussion, pull request, or log:
 - signing keys, keystores, passwords, or signing configuration;
 - personal device identifiers that are not needed to reproduce the issue.
 
-For an ordinary bug with no security or privacy impact, use the public issue
-tracker after removing sensitive vehicle and device data.
+For an ordinary bug with no security or privacy impact, use the public
+[issue tracker](https://gitlab.com/aa22396584/telltale/-/issues) after removing
+sensitive vehicle and device data. The Codeberg and GitHub copies are mirrors;
+reports are handled on GitLab.
 
 ## Safety boundary
 

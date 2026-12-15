@@ -186,7 +186,7 @@ Samsung 實體手機到 Mac 的 BLE GATT 無線路徑，已搭配模擬 ELM327 p
 | `test/` | 單元、契約、parser 與 widget 測試 |
 | `integration_test/` | 裝置與隔離 rig 流程 |
 | `tool/` | 可重現的模擬器與驗證工具 |
-| `android/`、`ios/`、`macos/` | 平台整合 |
+| `android/`、`ios/`、`macos/`、`linux/`、`windows/` | 平台整合 |
 | `assets/` | 內附字型、圖示與官方車輛資料快照 |
 
 ## 文件
@@ -195,12 +195,12 @@ Samsung 實體手機到 Mac 的 BLE GATT 無線路徑，已搭配模擬 ELM327 p
 | --- | --- |
 | [文件索引](docs/README.md) | 所有使用、證據與維護者文件 |
 | [免費 APK 的 Android Auto 安裝](docs/android-auto/free-apk-installation.md) | 清單不顯示 FAQ、已實測安裝方法與限制（中英文） |
-| [實車指南](docs/field-guide.zh-TW.md) | 安全的實車流程與故障排除 |
+| [實車指南](docs/field-guide.zh-TW.md)（[English](docs/field-guide.md)） | 安全的實車流程與故障排除 |
 | [協定差異](docs/protocol-deviations.zh-TW.md) | 標準查證與硬體行為註記 |
 | [車輛資料來源](docs/vehicle-data-sources.md) | 官方快照、欄位語意、雜湊與市場邊界 |
 | [大電池車型設定](docs/powertrain-battery-profiles.md) | 目錄數量、安裝閘門、證據、來源與實車限制 |
 | [版本紀錄](CHANGELOG.md) | 各版本可見變更 |
-| [貢獻指南](CONTRIBUTING.md) | 開發與 pull request 要求 |
+| [貢獻指南](CONTRIBUTING.md) | 問題回報的去處、開發與 merge request 要求 |
 
 ## 隱私與安全使用
 
