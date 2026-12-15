@@ -219,7 +219,7 @@ and identified commercial test layers.
 | `test/` | Unit, contract, parser, and widget tests |
 | `integration_test/` | Device and isolated rig flows |
 | `tool/` | Deterministic simulators and verification tooling |
-| `android/`, `ios/`, `macos/` | Platform integration |
+| `android/`, `ios/`, `macos/`, `linux/`, `windows/` | Platform integration |
 | `assets/` | Bundled fonts, icons, and official vehicle-data snapshots |
 
 ## Documentation
@@ -228,12 +228,12 @@ and identified commercial test layers.
 | --- | --- |
 | [Documentation index](docs/README.md) | All user, evidence, and maintainer documents |
 | [Free APK Android Auto installation](docs/android-auto/free-apk-installation.md) | Missing-launcher FAQ, tested installation method, and limits (English / zh-TW) |
-| [Field guide](docs/field-guide.zh-TW.md) | Safe real-car workflow and troubleshooting (zh-TW) |
+| [Field guide](docs/field-guide.md) ([zh-TW](docs/field-guide.zh-TW.md)) | Safe real-car workflow and troubleshooting |
 | [Protocol deviations](docs/protocol-deviations.zh-TW.md) | Standards and hardware-behaviour notes (zh-TW) |
 | [Vehicle data sources](docs/vehicle-data-sources.md) | Official snapshots, field semantics, hashes, and market limits |
 | [Powertrain battery profiles](docs/powertrain-battery-profiles.md) | Catalog counts, install gates, evidence, provenance, and real-vehicle limits |
 | [Changelog](CHANGELOG.md) | User-visible changes by version |
-| [Contributing](CONTRIBUTING.md) | Development and pull-request requirements |
+| [Contributing](CONTRIBUTING.md) | Where issues go, development and merge-request requirements |
 
 ## Privacy and safe use
 

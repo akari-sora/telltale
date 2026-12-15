@@ -1,0 +1,12 @@
+# This GitHub repository is a read-only mirror. Issues are handled on GitLab.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug or request a feature
+    url: https://gitlab.com/aa22396584/telltale/-/issues/new
+    about: Issues live in the GitLab project. Pick the matching template there.
+  - name: Report a vulnerability
+    url: https://gitlab.com/aa22396584/telltale/-/blob/main/SECURITY.md
+    about: Please report security problems privately, as SECURITY.md describes.
+  - name: Download a build
+    url: https://gitlab.com/aa22396584/telltale/-/releases
+    about: Maintainer-signed APKs are published on GitLab Releases.

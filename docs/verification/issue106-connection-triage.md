@@ -42,7 +42,7 @@ Issue #106 使用者回報：在 Android 車機使用廉價藍牙 ELM327 轉接�
 
 ## 4. 驗收矩陣與子情境實測結果 (Verification Matrix)
 
-所有測試實作於 [`test/issue106_disconnect_characterization_test.dart`](test/issue106_disconnect_characterization_test.dart)，規格定義於 [`test/fixtures/issue106/connection_cases.json`](test/fixtures/issue106/connection_cases.json)：
+所有測試實作於 [`test/issue106_disconnect_characterization_test.dart`](../../test/issue106_disconnect_characterization_test.dart)，規格定義於 [`test/fixtures/issue106/connection_cases.json`](../../test/fixtures/issue106/connection_cases.json)：
 
 | 主案例 ID | 子情境 Suffix | 測試行為與驗收重點 | 實測結果 |
 | :--- | :--- | :--- | :--- |

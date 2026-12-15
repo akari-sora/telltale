@@ -1,35 +1,54 @@
 # Contributing
 
 The short version: run `flutter analyze` and `flutter test`, walk the screens
-you touched on a device or an emulator, and say in the pull request what you
+you touched on a device or an emulator, and say in the merge request what you
 checked and what you did not. The rest of this file is the reasoning, and the
 two or three things about this project that are not obvious.
 
 ## Where this repository sits
 
-This repository is a **mirror** of a private source that also holds a
+Development happens in the public GitLab project
+[`aa22396584/telltale`](https://gitlab.com/aa22396584/telltale). Merge
+requests, issues, and the required CI gate (`full-gate` in `.gitlab-ci.yml`)
+all live there. The Codeberg and GitHub copies are mirrors that follow GitLab:
+a change opened on a mirror is not merged from the mirror, so open it on
+GitLab.
+
+| You want to | Where |
+| --- | --- |
+| Report a bug, an adapter or vehicle result, or a translation defect | [New issue](https://gitlab.com/aa22396584/telltale/-/issues/new) — pick the matching template |
+| Propose a change | A [merge request](https://gitlab.com/aa22396584/telltale/-/merge_requests) against `main` |
+| Report a vulnerability | Privately, as [SECURITY.md](SECURITY.md) describes |
+| Download a build | [GitLab Releases](https://gitlab.com/aa22396584/telltale/-/releases) |
+
+The gate runs on the project's own runner. A merge request from a branch of
+this project runs it automatically; one from a fork does not, so run the
+commands in [Toolchain](#toolchain) yourself and say in the merge request what
+you ran. The gate still has to pass before the change is merged.
+
+The public project is itself a **mirror** of a private source that also holds a
 reverse-engineered protocol specification, which is why that source cannot be
-opened. From 2026-09-09, **product pull requests, required CI, and issues land
-here**. Do not open a matching private PR and do not consume the private
-repository's GitHub Actions; public `main` push CI is the merge gate. Spec and
-reference-implementation work stay private. A later maintainer sync still
-copies `lib/`, `test/`, `android/`, `ios/` and `macos/` back to the private
-`app/` tree — that sync is not a second product source, and it is not a reason
-to burn private Actions on every leftover.
+opened. From 2026-09-09, **product merge requests, required CI, and issues land
+in the public project**. Do not open a matching private PR and do not consume
+the private repository's GitHub Actions; the public `main` gate is the merge
+gate. Spec and reference-implementation work stay private. A later maintainer
+sync still copies `lib/`, `test/`, `android/`, `ios/` and `macos/` back to the
+private `app/` tree — that sync is not a second product source, and it is not a
+reason to burn private Actions on every leftover.
 
 A small publish-only set lives here and is maintained on the public side:
-`.github/`, `store/`, and the GitHub Pages shell files `docs/.nojekyll`,
-`docs/index.html`, and `docs/privacy.html`. Product Markdown documentation and
-`PRIVACY.md` come from the private source of truth. CI differs between the two
-sides because the private repository also runs the reference implementations
-and an oracle whose simulator cannot be published.
+`.github/`, `.gitlab/`, `store/`, and the GitHub Pages shell files
+`docs/.nojekyll`, `docs/index.html`, and `docs/privacy.html`. Product Markdown
+documentation and `PRIVACY.md` come from the private source of truth. CI differs
+between the two sides because the private repository also runs the reference
+implementations and an oracle whose simulator cannot be published.
 
-That has one consequence for you: a merged pull request is applied by hand on
-the private side and arrives back here in the next sync, so the commit that
+That has one consequence for you: a merged merge request may be applied by hand
+on the private side and arrive back here in the next sync, so the commit that
 lands may not carry your SHA. Authorship is preserved in the commit message.
 It is not ideal and it is honest.
 
-Issues and pull requests here are read and answered.
+Issues and merge requests on GitLab are read and answered.
 
 ## Toolchain
 
@@ -355,7 +374,7 @@ commands that would break a connection to a real vehicle — one of them
 silently, and only on vehicles that are not 11-bit CAN. Read it before changing
 anything in the AT initialisation sequence.
 
-## Before you open a pull request
+## Before you open a merge request
 
 - `flutter analyze` — no issues.
 - `flutter test` — green, with the skip count where you expect it.
