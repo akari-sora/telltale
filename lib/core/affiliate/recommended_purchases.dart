@@ -42,7 +42,23 @@ class RecommendedPurchase {
   Uri get uri => Uri.parse(url);
 }
 
+/// F-Droid builds pass `--dart-define=TELLTALE_NO_AFFILIATE_LINKS=true`:
+/// the listing says "No ads", so the affiliate catalog must not ship there.
+/// Every other channel keeps the disclosed recommendation.
+const bool affiliateLinksEnabled =
+    !bool.fromEnvironment('TELLTALE_NO_AFFILIATE_LINKS');
+
 abstract final class RecommendedPurchases {
+  /// The catalog for a build with affiliate links on or off. Split out so
+  /// the off case is testable; a `bool.fromEnvironment` cannot be toggled
+  /// inside a test process.
+  static List<RecommendedPurchase> entriesFor({
+    required bool affiliateLinksEnabled,
+  }) => affiliateLinksEnabled ? _catalog : const [];
+
+  static List<RecommendedPurchase> get entries =>
+      entriesFor(affiliateLinksEnabled: affiliateLinksEnabled);
+
   // The disclosure used to be four `const` strings here. Nothing has rendered
   // them since the panel moved onto `recommendedPurchaseDisclosure` and
   // `recommendedPurchaseShortDisclosureLead` in the ARBs; only a test still
@@ -53,7 +69,7 @@ abstract final class RecommendedPurchases {
   // The claims they carried are asserted against the shipped copy, in both
   // languages, in test/recommended_purchases_test.dart.
 
-  static const entries = <RecommendedPurchase>[
+  static const _catalog = <RecommendedPurchase>[
     RecommendedPurchase(
       id: 'shopee-cl-obdii-m25b',
       store: RecommendedStore.shopee,

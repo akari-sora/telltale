@@ -69,6 +69,8 @@ class RecommendedPurchasePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // F-Droid builds ship an empty catalog; no heading, no disclosure.
+    if (RecommendedPurchases.entries.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,6 +143,7 @@ class RecommendedPurchaseLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (RecommendedPurchases.entries.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

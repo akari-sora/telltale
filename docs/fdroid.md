@@ -13,9 +13,14 @@ One build per ABI, each with its own `--target-platform`
 
 ```bash
 flutter build apk --release --flavor field -PallowUnsignedRelease=true \
+  --dart-define=TELLTALE_NO_AFFILIATE_LINKS=true \
   --split-per-abi --target-platform=android-arm64
 ```
 
+- **No affiliate links:** `--dart-define=TELLTALE_NO_AFFILIATE_LINKS=true`
+  empties the recommended-purchase catalog, so the Shopee affiliate link
+  does not ship in the F-Droid build and the listing's "No ads" stays true
+  (fdroiddata !48677 review). Other channels keep the disclosed link.
 - **Flavor:** `field` only (`applicationId` `com.cbstudio.telltale`). Do not
   build `rig` or `wear`.
 - **Unsigned escape hatch:** required when `android/key.properties` is absent
