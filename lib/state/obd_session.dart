@@ -26,6 +26,7 @@ import '../core/field_evidence/evidence_text.dart';
 import '../core/field_evidence/platform_metadata.dart';
 import '../core/network/android_wifi_route_binder.dart';
 import '../core/serial/spp_serial_platform.dart';
+import '../core/sleep_aware_tick.dart';
 import '../obd/dtc/dtc.dart';
 import '../obd/elapsed_clock.dart';
 import '../obd/elm327_client.dart';

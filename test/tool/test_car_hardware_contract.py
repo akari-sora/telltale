@@ -45,6 +45,14 @@ AUTHORIZED_OBD_EXACT_FILES = {
     # to the exact blob so future telemetry changes need a new contract review.
     "lib/obd/telemetry.dart":
         "f80e1dfffa82186b30b460bb288d47bb2a56dcf87757e5e92fc3a625499e3b78",
+    # iOS Bluetooth LE with the screen locked: acknowledged writes, a link
+    # request that can be given up on, and the permission sheet the background
+    # mode stops the package from raising. Every change is behind the iOS
+    # check or an option only iOS sets; the Android path the car surfaces run
+    # on is unchanged. Bound to the exact blob so a later edit needs a new
+    # contract review.
+    "lib/obd/transport/ble_transport.dart":
+        "5e5f7835c2e593bee684198cb2e3dab98c468b55178e78e1e508f7d178433615",
 }
 
 

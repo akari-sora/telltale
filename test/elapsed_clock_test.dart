@@ -9,6 +9,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:torque_obd/core/sleep_aware_tick.dart';
 import 'package:torque_obd/obd/elapsed_clock.dart';
 import 'package:torque_obd/obd/pid/pid.dart';
 import 'package:torque_obd/obd/pid/priority_tier.dart';
