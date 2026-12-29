@@ -4889,6 +4889,34 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Adapter reagiert nicht mehr. Die Verbindung wird automatisch neu aufgebaut…';
 
   @override
+  String get connectActivityWaitingForAdapter =>
+      'Die Bluetooth-Verbindung ist abgebrochen. Es wird auf den Adapter gewartet…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return 'Überwachung im Hintergrund, $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return 'Messwerte: $readings · längste Lücke: $seconds s';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return 'Bluetooth-Abbrüche: $drops · wieder verbunden: $returns';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return 'Das Fahrzeug hat $minutes Minuten lang keine Daten gesendet, daher wurde das Auslesen beendet.';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored =>
+      'Die Verbindung wurde beendet und nicht wiederhergestellt.';
+
+  @override
   String get ecuStudioRomExportFilesHeading =>
       'Exportierte Dateien in dieser App';
 

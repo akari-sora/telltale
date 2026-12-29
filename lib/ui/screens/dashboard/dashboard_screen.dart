@@ -32,6 +32,7 @@ import '../../../state/settings.dart';
 import '../../../state/telemetry_sessions.dart';
 import '../../../state/vehicle_identity.dart';
 import '../../../telemetry/session/derived_estimates.dart';
+import '../../widgets/background_monitoring_notice.dart';
 import '../../widgets/gauges/dial_gauge.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/powertrain_profile_confirm_banner.dart';
@@ -117,6 +118,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             SliverToBoxAdapter(
               child: _StatusStrip(connection: connection, snapshot: snapshot),
             ),
+            const SliverToBoxAdapter(child: BackgroundMonitoringNotice()),
             const SliverToBoxAdapter(child: PowertrainProfileConfirmBanner()),
             SliverToBoxAdapter(
               child: Padding(

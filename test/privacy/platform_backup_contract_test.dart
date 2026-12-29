@@ -146,6 +146,12 @@ void main() {
       );
     });
 
+    test('iOS asks for background time for its Bluetooth link and nothing else', () {
+      // Reading with the screen locked needs this one. Any other mode would be
+      // the app running in the background for a reason nobody has been told.
+      expect(iosInfoPlist['UIBackgroundModes'], ['bluetooth-central']);
+    });
+
     test('S4-A12: iOS Info.plist does not declare proprietary iCloud container keys', () {
       expect(iosInfoPlist.containsKey('NSUbiquitousContainers'), isFalse);
       expect(iosInfoPlist.containsKey('com.apple.developer.ubiquity-container-identifiers'), isFalse);

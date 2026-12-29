@@ -4290,6 +4290,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectActivityReconnectingAutomatically => '轉接器停止回應，正在自動重新連線…';
 
   @override
+  String get connectActivityWaitingForAdapter => '藍牙連線中斷，正在等轉接器回來…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return '背景監看 $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return '讀到 $readings 筆 · 最長間隔 $seconds 秒';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return '藍牙斷線 $drops 次 · 重新連上 $returns 次';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return '車輛連續 $minutes 分鐘沒有回傳資料，已停止讀取。';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored => '連線已結束，沒有重新連上。';
+
+  @override
   String get ecuStudioRomExportFilesHeading => '本 App 內的匯出檔';
 
   @override
@@ -11386,6 +11412,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get connectActivityReconnectingAutomatically => '适配器停止回应，正在自动重新连接…';
 
   @override
+  String get connectActivityWaitingForAdapter => '蓝牙连接中断，正在等待适配器恢复…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return '后台监测 $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return '读到 $readings 条 · 最长间隔 $seconds 秒';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return '蓝牙断开 $drops 次 · 重新连上 $returns 次';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return '车辆连续 $minutes 分钟没有返回数据，已停止读取。';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored => '连接已结束，未能重新连上。';
+
+  @override
   String get ecuStudioRomExportFilesHeading => '本应用中的导出文件';
 
   @override
@@ -18341,6 +18393,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get connectActivityReconnectingAutomatically => '轉接器停止回應，正在自動重新連線…';
+
+  @override
+  String get connectActivityWaitingForAdapter => '藍牙連線中斷，正在等轉接器回來…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return '背景監看 $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return '讀到 $readings 筆 · 最長間隔 $seconds 秒';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return '藍牙斷線 $drops 次 · 重新連上 $returns 次';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return '車輛連續 $minutes 分鐘沒有回傳資料，已停止讀取。';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored => '連線已結束，沒有重新連上。';
 
   @override
   String get ecuStudioRomExportFilesHeading => '本 App 內的匯出檔';

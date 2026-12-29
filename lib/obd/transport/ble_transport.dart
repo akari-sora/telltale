@@ -11,6 +11,8 @@ library;
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
 import 'package:universal_ble/universal_ble.dart';
 
 import 'obd_transport.dart';
@@ -53,9 +55,42 @@ class BleAdapterHandle {
 }
 
 class BleTransport extends BaseObdTransport {
-  BleTransport(this.handle);
+  BleTransport(
+    this.handle, {
+    this.linkTimeout = const Duration(seconds: 15),
+    this.stillWanted,
+  });
 
   final BleAdapterHandle handle;
+
+  /// How long the link itself may take to come up.
+  ///
+  /// Fifteen seconds for a tap: the user is looking at the screen and the
+  /// adapter is either there or it is not. The session's wait for an adapter
+  /// that dropped passes minutes, because on iOS a connection request is held
+  /// by the system and costs nothing until the adapter is back in range.
+  final Duration linkTimeout;
+
+  /// Asked once, the moment the link opens. False hands it straight back.
+  ///
+  /// [linkTimeout] is a Dart timer, and Dart timers do not run while iOS has
+  /// the process suspended. A request made at noon can therefore be answered
+  /// at midnight; this is where a wait that ran out in the meantime is
+  /// noticed, before a single byte goes to the car.
+  final bool Function()? stillWanted;
+
+  /// Whether CoreBluetooth on a phone or tablet is on the other side.
+  ///
+  /// Not `Platform.isIOS`, so a host test can put this file on that path.
+  static bool get _onIos => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Completed by [disconnect] while [connect] is still waiting for the link.
+  ///
+  /// iOS only. Its connection requests have no timeout and the plugin waits
+  /// for a connection event that a cancelled request may never produce, so
+  /// without this a cancelled wait would hold the next connection off for as
+  /// long as the wait had left.
+  Completer<void>? _linkAbort;
 
   BleDevice get _device => BleDevice(deviceId: handle.id, name: handle.name);
 
@@ -163,8 +198,39 @@ class BleTransport extends BaseObdTransport {
 
   /// Current radio state, used before starting a scan so powered-off hosts
   /// fail immediately with a clear reason instead of waiting on a stream.
-  static Future<AvailabilityState> bluetoothAvailability() =>
-      UniversalBle.getBluetoothAvailabilityState();
+  static Future<AvailabilityState> bluetoothAvailability() async {
+    if (_onIos) await _askForBluetoothOnIos();
+    final state = await UniversalBle.getBluetoothAvailabilityState();
+    if (!_onIos || state != AvailabilityState.unknown) return state;
+    // The permission sheet is still up, or CoreBluetooth has not said yet.
+    // Its first answer is the one worth reporting.
+    return UniversalBle.availabilityStream
+        .firstWhere((s) => s != AvailabilityState.unknown)
+        .timeout(iosPermissionPatience, onTimeout: () => state);
+  }
+
+  /// How long a scan waits on the system's Bluetooth permission sheet.
+  @visibleForTesting
+  static Duration iosPermissionPatience = const Duration(seconds: 30);
+
+  /// Raises the system's Bluetooth permission sheet when it has never been
+  /// answered.
+  ///
+  /// The BLE package builds its CoreBluetooth manager, which is what raises
+  /// the sheet, lazily. Once the app declares the `bluetooth-central`
+  /// background mode, asking for the radio state stops building it: the
+  /// package answers `unknown` for as long as permission has not been given.
+  /// The scan preflight would then refuse every first scan on a new iPhone,
+  /// and nothing would ever ask the user the question that unblocks it.
+  static Future<void> _askForBluetoothOnIos() async {
+    try {
+      if (await UniversalBle.hasPermissions()) return;
+      await UniversalBle.requestPermissions();
+    } on Object {
+      // Refused. The state read after this says so in the terms the scan
+      // failure copy already knows.
+    }
+  }
 
   /// The name to show for a scanned peripheral.
   ///
@@ -233,7 +299,7 @@ class BleTransport extends BaseObdTransport {
 
     Future<void> start() async {
       try {
-        final current = await UniversalBle.getBluetoothAvailabilityState();
+        final current = await bluetoothAvailability();
         // User may have cancelled while availability was awaited — do not arm a
         // global radio scan that close() can no longer associate with this start.
         if (cancelled || controller.isClosed) return;
@@ -302,12 +368,23 @@ class BleTransport extends BaseObdTransport {
     _subscriptionKind = null;
     final device = _device;
     try {
-      await device.connect(timeout: const Duration(seconds: 15));
+      if (_onIos) {
+        await _openLinkOnIos(device);
+      } else {
+        await device.connect(timeout: linkTimeout);
+      }
     } on UniversalBleException catch (e) {
       throw TransportException(
         '無法連線到 $displayName。請確認轉接器已通電且在範圍內。',
         cause: e,
         issue: TransportIssue.bleLinkFailed,
+      );
+    }
+    if (stillWanted?.call() == false) {
+      await _releaseLink();
+      throw TransportException(
+        '$displayName 回來得太晚，已不再等待。',
+        issue: TransportIssue.cancelled,
       );
     }
 
@@ -392,6 +469,65 @@ class BleTransport extends BaseObdTransport {
     }
   }
 
+  /// Opens the link in a way [disconnect] can give up on, and, for a wait
+  /// rather than a tap, in a way that survives Bluetooth being switched off.
+  ///
+  /// CoreBluetooth forgets a connection request when the radio goes off, and
+  /// ignores one made while it is off, in both cases without saying so. Left
+  /// alone, a wait would then sit out its whole [linkTimeout] beside an
+  /// adapter that is back. So a wait asks only once the radio is on, and
+  /// fails when it goes off again, for its owner to start over.
+  Future<void> _openLinkOnIos(BleDevice device) async {
+    final abort = _linkAbort = Completer<void>();
+    void refuseIfAborted() {
+      if (!abort.isCompleted) return;
+      throw TransportException(
+        '已取消等待 $displayName。',
+        issue: TransportIssue.cancelled,
+      );
+    }
+
+    final radioOn = Completer<void>();
+    var radioOff = Completer<void>();
+    final radio = stillWanted == null
+        ? null
+        : UniversalBle.availabilityStream.listen((state) {
+            final turned = state == AvailabilityState.poweredOn
+                ? radioOn
+                : radioOff;
+            if (!turned.isCompleted) turned.complete();
+          });
+    try {
+      if (radio != null &&
+          await UniversalBle.getBluetoothAvailabilityState() !=
+              AvailabilityState.poweredOn) {
+        await Future.any([
+          radioOn.future.timeout(linkTimeout),
+          abort.future,
+        ]);
+        radioOff = Completer<void>();
+      }
+      refuseIfAborted();
+      // Whichever is first. A link that fails after being abandoned has
+      // nobody left to tell; `Future.any` keeps that from surfacing.
+      await Future.any([
+        device.connect(timeout: linkTimeout),
+        abort.future,
+        radioOff.future,
+      ]);
+      refuseIfAborted();
+      if (radioOff.isCompleted) {
+        throw TransportException(
+          '藍牙已關閉，無法連線到 $displayName。',
+          issue: TransportIssue.bleLinkFailed,
+        );
+      }
+    } finally {
+      _linkAbort = null;
+      unawaited(radio?.cancel());
+    }
+  }
+
   /// Hands the BLE link and everything attached to it back to the OS.
   ///
   /// Best-effort throughout: this runs while something has already gone wrong,
@@ -410,11 +546,27 @@ class BleTransport extends BaseObdTransport {
     _write = null;
     _notify = null;
     try {
-      await _device.disconnect();
+      await _closeLink();
     } on Object {
       // Already disconnected, which is the state we wanted anyway.
     }
   }
+
+  /// Asks the platform to drop the link, or the request for one.
+  ///
+  /// The package waits up to a minute for the event that confirms it, on the
+  /// same queue as every other command. On iOS neither is acceptable: a
+  /// cancelled connection request may never be confirmed, and a command left
+  /// hanging by the drop itself would be ahead of it in the queue. So it goes
+  /// on a queue of its own and is given [_iosCloseTimeout].
+  Future<void> _closeLink() => _onIos
+      ? _device.disconnect(
+          timeout: _iosCloseTimeout,
+          queueId: 'telltale-ble-close',
+        )
+      : _device.disconnect();
+
+  static const Duration _iosCloseTimeout = Duration(seconds: 3);
 
   /// Returns a (write, notify) characteristic pair, or null if the device has
   /// no usable serial endpoint.
@@ -460,8 +612,10 @@ class BleTransport extends BaseObdTransport {
     _valueSub = null;
     await _stateSub?.cancel();
     _stateSub = null;
+    final waiting = _linkAbort;
+    if (waiting != null && !waiting.isCompleted) waiting.complete();
     try {
-      await _device.disconnect();
+      await _closeLink();
     } on Object {
       // Already gone — the state listener has reported it.
     }
@@ -476,6 +630,7 @@ class BleTransport extends BaseObdTransport {
     if (characteristic == null) {
       throw const WriteRefusedException('BLE 連線尚未建立。');
     }
+    if (_onIos) return _writeOnIos(characteristic, data);
     // Write-without-response avoids an ACK round-trip per command, which
     // roughly doubles achievable PIDs/sec on chatty adapters.
     final withoutResponse = characteristic.properties.contains(
@@ -483,6 +638,50 @@ class BleTransport extends BaseObdTransport {
     );
     await characteristic.write(data, withResponse: !withoutResponse);
   }
+
+  /// Writes in a way that still completes with the screen locked.
+  ///
+  /// The package completes a write-without-response when CoreBluetooth calls
+  /// `peripheralIsReady(toSendWriteWithoutResponse:)`. A few seconds after the
+  /// app leaves the screen iOS stops making that call, by design, while
+  /// everything else keeps arriving (Apple Developer Forums, thread 765444).
+  /// Every command would then look like a write the link would not take, and
+  /// the session would be torn down over an adapter that is answering.
+  ///
+  /// An acknowledged write does not depend on that call, so it is used
+  /// wherever the adapter offers it. The cost is one connection interval,
+  /// which overlaps the time the adapter needs to think anyway.
+  Future<void> _writeOnIos(BleCharacteristic characteristic, List<int> data) {
+    if (characteristic.properties.contains(CharacteristicProperty.write)) {
+      return characteristic.write(data, withResponse: true);
+    }
+    // Only unacknowledged writes on offer. The package hands the bytes over
+    // before it starts waiting for the call that may never come, so this
+    // waits for a refusal, which arrives at once, and not for the rest.
+    //
+    // Its queue would still wait, and hold the next command behind this one.
+    // Each write therefore takes the next of a fixed ring of queues, and
+    // gives up on its own after [_unconfirmedWriteTimeout]: more lanes than
+    // commands that can be outstanding in that time.
+    final lane = _unconfirmedLane = (_unconfirmedLane + 1) % 64;
+    final handedOver = characteristic.write(
+      data,
+      withResponse: false,
+      timeout: _unconfirmedWriteTimeout,
+      queueId: 'telltale-ble-write-$lane',
+    );
+    return Future.any([
+      handedOver,
+      Future<void>.delayed(unconfirmedWriteGrace),
+    ]);
+  }
+
+  static int _unconfirmedLane = 0;
+  static const Duration _unconfirmedWriteTimeout = Duration(seconds: 1);
+
+  /// How long an unacknowledged write is given to be refused.
+  @visibleForTesting
+  static const Duration unconfirmedWriteGrace = Duration(milliseconds: 40);
 }
 
 /// BLE radio is not in a state that can scan or connect.

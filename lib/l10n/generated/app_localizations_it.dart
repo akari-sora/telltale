@@ -4892,6 +4892,34 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'adattatore ha smesso di rispondere. Riconnessione automatica…';
 
   @override
+  String get connectActivityWaitingForAdapter =>
+      'Il collegamento Bluetooth si è interrotto. In attesa che l\'adattatore torni disponibile…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return 'Monitoraggio in background, $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return 'Letture: $readings · intervallo più lungo: $seconds s';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return 'Interruzioni Bluetooth: $drops · riconnessioni: $returns';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return 'Il veicolo non ha inviato dati per $minutes minuti, quindi la lettura è stata interrotta.';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored =>
+      'La connessione è terminata e non è stata ripristinata.';
+
+  @override
   String get ecuStudioRomExportFilesHeading => 'File esportati in questa app';
 
   @override

@@ -3,6 +3,9 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  /// Held while a locked session is deciding whether a quiet adapter is gone.
+  private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -56,5 +59,37 @@ import UIKit
         ))
       }
     }
+
+    let backgroundChannel = FlutterMethodChannel(
+      name: "com.cbstudio.telltale/background_execution",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    backgroundChannel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "begin":
+        self?.beginBackgroundTime()
+        result(nil)
+      case "end":
+        self?.endBackgroundTime()
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func beginBackgroundTime() {
+    guard backgroundTask == .invalid else { return }
+    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "obd-link") {
+      [weak self] in
+      // Time is up. iOS terminates an app that is still holding on.
+      self?.endBackgroundTime()
+    }
+  }
+
+  private func endBackgroundTime() {
+    guard backgroundTask != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(backgroundTask)
+    backgroundTask = .invalid
   }
 }

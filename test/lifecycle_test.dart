@@ -207,6 +207,36 @@ void main() {
       expect(lost, isFalse);
       await client.dispose();
     });
+
+    test('a link that may be frozen forgives only the time it was frozen',
+        () async {
+      // iOS, reading with the screen locked: nobody announces the freeze, so
+      // the watchdog has to notice it from how late its own tick is. The rig
+      // cannot freeze itself, so it stands in for one by blocking the
+      // isolate, which delays the tick in the same way.
+      for (final tolerates in [true, false]) {
+        final transport = _adapter()..silenceFor.add('010C');
+        final client = Elm327Client(
+          transport,
+          watchdogTimeout: const Duration(seconds: 2),
+        )..toleratesFreezes = tolerates;
+        expect(await client.connect(), isTrue);
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        final blocked = Stopwatch()..start();
+        while (blocked.elapsed <
+            Elm327Client.frozenTickGap + const Duration(seconds: 1)) {}
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        final silence = DateTime.now().difference(client.lastRxAt);
+        expect(
+          silence,
+          tolerates
+              ? lessThan(const Duration(seconds: 1))
+              : greaterThan(Elm327Client.frozenTickGap),
+          reason: 'toleratesFreezes: $tolerates',
+        );
+        await client.dispose();
+      }
+    });
   });
 
   group('one poller at a time', () {

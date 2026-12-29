@@ -759,6 +759,13 @@ class Elm327Client {
   bool isInitialized = false;
   DateTime lastRxAt = DateTime.now();
 
+  /// When the adapter last actually sent something, or null if it never has.
+  ///
+  /// [lastRxAt] is the liveness clock, and [markAlive] moves it without a
+  /// byte having arrived. This is the one to ask whether the link was seen
+  /// working.
+  DateTime? lastByteAt;
+
   /// Whether the app has told this client it is no longer running.
   ///
   /// The watchdog is a periodic timer and timers do not run while the OS has
@@ -780,6 +787,21 @@ class Elm327Client {
   /// asynchronous unwinding, because the freeze can begin at any point after
   /// that and the flag has to already be set when it does.
   void suspendLiveness() => _suspended = true;
+
+  /// Whether this session may be frozen by the OS while it is still live.
+  ///
+  /// [suspendLiveness] covers a freeze that was announced: the app stops
+  /// polling first. iOS reading with the screen locked is the other case.
+  /// Polling goes on, and the process is frozen in the middle of it whenever
+  /// the adapter has nothing to say for long enough. Set, a watchdog tick
+  /// that arrives far too late is read as "nothing was running", which is
+  /// what it is, and the silence before it is not held against the adapter.
+  bool toleratesFreezes = false;
+
+  DateTime? _lastWatchdogTick;
+
+  /// Later than this and the watchdog's one-second tick was not merely late.
+  static const Duration frozenTickGap = Duration(seconds: 5);
 
   /// Restarts the liveness clock after time passed with the app suspended.
   ///
@@ -1223,6 +1245,7 @@ class Elm327Client {
 
   void _onBytes(List<int> chunk) {
     lastRxAt = DateTime.now();
+    if (chunk.isNotEmpty) lastByteAt = lastRxAt;
     // Before the NULL filter and before framing. The stray `0x00` the
     // datasheet warns about, a chunk boundary that split a prompt, a reply
     // that arrived with no command outstanding — every one of those is
@@ -6484,8 +6507,24 @@ class Elm327Client {
   /// unplugged adapter just burns battery.
   void _startWatchdog() {
     _watchdog?.cancel();
+    _lastWatchdogTick = null;
     _watchdog = Timer.periodic(const Duration(seconds: 1), (_) {
+      final tickAt = DateTime.now();
+      final previousTick = _lastWatchdogTick;
+      _lastWatchdogTick = tickAt;
       if (!isInitialized) return;
+      if (toleratesFreezes &&
+          !_suspended &&
+          previousTick != null &&
+          tickAt.difference(previousTick) > frozenTickGap) {
+        transcript.recordNote(
+          'The app was suspended for '
+          '${tickAt.difference(previousTick).inSeconds} s; the silence is '
+          'not counted against the adapter',
+        );
+        markAlive();
+        return;
+      }
       // Nothing was running to receive bytes, so their absence proves nothing.
       // See [_suspended]: this tick is very likely one that came due *during*
       // the freeze and is only now being delivered.

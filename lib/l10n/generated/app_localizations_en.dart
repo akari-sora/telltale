@@ -4804,6 +4804,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'The adapter stopped answering. Reconnecting automatically…';
 
   @override
+  String get connectActivityWaitingForAdapter =>
+      'The Bluetooth link dropped. Waiting for the adapter to come back…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return 'Background monitoring, $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return 'Readings: $readings · longest gap: $seconds s';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return 'Bluetooth drops: $drops · reconnected: $returns';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return 'The car sent no data for $minutes minutes, so reading stopped.';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored =>
+      'The connection ended and was not restored.';
+
+  @override
   String get ecuStudioRomExportFilesHeading => 'Exported files in this app';
 
   @override

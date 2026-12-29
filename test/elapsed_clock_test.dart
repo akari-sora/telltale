@@ -169,4 +169,61 @@ void main() {
       reason: 'unknown continuity must not use the stamp as its own age',
     );
   });
+
+  group('process uptime that notices a suspension', () {
+    test('adds the time the process slept through, once', () {
+      var uptime = Duration.zero;
+      var now = wall;
+      final tick = SleepAwareTick(uptime: () => uptime, wall: () => now);
+      uptime += const Duration(seconds: 1);
+      now = now.add(const Duration(seconds: 1));
+      expect(tick(), const Duration(seconds: 1));
+
+      now = now.add(const Duration(hours: 1));
+      uptime += const Duration(seconds: 1);
+      final woken = tick();
+      expect(woken, greaterThanOrEqualTo(const Duration(minutes: 59)));
+
+      uptime += const Duration(seconds: 2);
+      now = now.add(const Duration(seconds: 2));
+      expect(tick() - woken, const Duration(seconds: 2));
+    });
+
+    test('never goes back, and never makes a value look younger, when the '
+        'clock is corrected', () {
+      var uptime = Duration.zero;
+      var now = wall;
+      final tick = SleepAwareTick(uptime: () => uptime, wall: () => now);
+      uptime += const Duration(seconds: 5);
+      now = now.subtract(const Duration(hours: 2));
+      expect(tick(), const Duration(seconds: 5));
+      uptime += const Duration(seconds: 1);
+      now = now.add(const Duration(seconds: 3));
+      expect(tick(), const Duration(seconds: 6), reason: 'inside tolerance');
+    });
+
+    test('ages a reading across a suspension', () {
+      var uptime = Duration.zero;
+      var now = wall;
+      final clock = NativeElapsedCache(
+        tick: SleepAwareTick(uptime: () => uptime, wall: () => now).call,
+      );
+      final reading = Reading(
+        pid: _rpm,
+        value: 800,
+        rawBytes: const [0x0c, 0x80],
+        timestamp: wall,
+        receivedElapsed: clock.elapsed,
+      );
+      now = now.add(const Duration(minutes: 10));
+      uptime += const Duration(milliseconds: 100);
+      expect(
+        reading.isStaleAt(
+          wall.add(const Duration(seconds: 1)),
+          elapsed: clock.agingElapsed,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

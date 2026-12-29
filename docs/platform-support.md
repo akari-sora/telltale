@@ -78,6 +78,33 @@ Automated coverage: `test/ble_transport_test.dart` (poweredOff, unauthorized,
 BlueZ string mapping) plus empty-scan guidance tests. Do not treat green CI as
 a field BLE pass.
 
+### Reading with the screen locked (iOS)
+
+**Wired, no field proof yet.** On iPhone and iPad, over BLE only, a live
+session goes on reading after the screen locks or the user switches away
+(`UIBackgroundModes: bluetooth-central`), and a dropped link is asked for
+again until the adapter is back. What was read meanwhile is shown on the
+dashboard at the next unlock and written into the session transcript.
+
+- Only the periodic reader keeps the bus. Recording, diagnostics, fault-code
+  clears and everything else stay foreground-only, as under Android Auto.
+- Reading stops after 30 minutes without data from the car, and a dropped
+  adapter is waited for up to 30 minutes. Opening the app starts it again.
+- Nothing is picked up again after a fault-code clear, after the adapter
+  reported a reset or a dead bus, or in a session younger than ten seconds.
+- An app that iOS terminated, or the user swiped away, does not come back by
+  itself.
+- Commands use acknowledged writes where the adapter offers them:
+  CoreBluetooth stops confirming the other kind in the background.
+- Every other host still stops reading when the app leaves the screen; Android
+  Auto keeps its own exception.
+
+`test/background_monitoring_test.dart` and the iOS group in
+`test/ble_transport_test.dart` hold the logic. Whether iOS wakes the process,
+for how long, and what a given adapter does about it can only be seen on a
+phone beside a car: lock the phone for a few minutes, take the adapter out of
+range and back, unlock, and read the notice.
+
 ### When an adapter arrives (field verify)
 
 Power the dongle (ignition ON), then from the Flutter app root:

@@ -4549,6 +4549,33 @@ class AppLocalizationsKo extends AppLocalizations {
       '어댑터 응답이 중단되어 자동으로 다시 연결하는 중입니다…';
 
   @override
+  String get connectActivityWaitingForAdapter =>
+      '블루투스 연결이 끊어졌습니다. 어댑터가 돌아오기를 기다리는 중입니다…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return '백그라운드 모니터링 $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return '읽은 값 $readings개 · 최장 간격 $seconds초';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return '블루투스 끊김 $drops회 · 재연결 $returns회';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return '차량이 $minutes분 동안 데이터를 보내지 않아 읽기를 중지했습니다.';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored => '연결이 종료되었고 복구되지 않았습니다.';
+
+  @override
   String get ecuStudioRomExportFilesHeading => '이 앱에 저장된 내보낸 파일';
 
   @override

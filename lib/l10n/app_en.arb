@@ -4151,6 +4151,56 @@
   "@connectActivityReconnectingAutomatically": {
     "description": "ObdConnectionActivity.reconnectingAutomatically. The link dropped after the adapter stopped answering and the app is trying the same adapter once more without being asked; says why a connection started by itself."
   },
+  "connectActivityWaitingForAdapter": "The Bluetooth link dropped. Waiting for the adapter to come back…",
+  "@connectActivityWaitingForAdapter": {
+    "description": "ObdConnectionActivity.waitingForAdapter. iPhone, Bluetooth LE: the link dropped and the app is waiting for the same adapter to be back in range, for up to half an hour, without being asked."
+  },
+  "backgroundMonitoringTitle": "Background monitoring, {duration}",
+  "@backgroundMonitoringTitle": {
+    "description": "Dashboard notice after the phone was locked or the app was away and the app went on reading. {duration} is h:mm:ss or m:ss.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "backgroundMonitoringReadings": "Readings: {readings} · longest gap: {seconds} s",
+  "@backgroundMonitoringReadings": {
+    "description": "Second line of the background monitoring notice. {readings} counts the values the car returned meanwhile; {seconds} is the longest stretch without one.",
+    "placeholders": {
+      "readings": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "backgroundMonitoringLinks": "Bluetooth drops: {drops} · reconnected: {returns}",
+  "@backgroundMonitoringLinks": {
+    "description": "Third line of the background monitoring notice: how often the Bluetooth link went, and how often it came back and finished its handshake.",
+    "placeholders": {
+      "drops": {
+        "type": "int"
+      },
+      "returns": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundMonitoringNoVehicleData": "The car sent no data for {minutes} minutes, so reading stopped.",
+  "@backgroundMonitoringNoVehicleData": {
+    "description": "Background monitoring notice: the reading stopped by itself. {minutes} comes from BackgroundMonitoringLimits.noVehicleData. Says nothing about why the car did not answer.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundMonitoringNotRestored": "The connection ended and was not restored.",
+  "@backgroundMonitoringNotRestored": {
+    "description": "Background monitoring notice: the connection ended while the app was away and was not picked up again."
+  },
   "ecuStudioRomExportFilesHeading": "Exported files in this app",
   "@ecuStudioRomExportFilesHeading": {
     "description": "ROM workspace and its review page: heading of the panel that lists the files this workspace exported into the app's private storage."

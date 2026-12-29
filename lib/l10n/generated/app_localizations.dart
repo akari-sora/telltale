@@ -7533,6 +7533,42 @@ abstract class AppLocalizations {
   /// **'The adapter stopped answering. Reconnecting automatically…'**
   String get connectActivityReconnectingAutomatically;
 
+  /// ObdConnectionActivity.waitingForAdapter. iPhone, Bluetooth LE: the link dropped and the app is waiting for the same adapter to be back in range, for up to half an hour, without being asked.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bluetooth link dropped. Waiting for the adapter to come back…'**
+  String get connectActivityWaitingForAdapter;
+
+  /// Dashboard notice after the phone was locked or the app was away and the app went on reading. {duration} is h:mm:ss or m:ss.
+  ///
+  /// In en, this message translates to:
+  /// **'Background monitoring, {duration}'**
+  String backgroundMonitoringTitle(String duration);
+
+  /// Second line of the background monitoring notice. {readings} counts the values the car returned meanwhile; {seconds} is the longest stretch without one.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings: {readings} · longest gap: {seconds} s'**
+  String backgroundMonitoringReadings(int readings, String seconds);
+
+  /// Third line of the background monitoring notice: how often the Bluetooth link went, and how often it came back and finished its handshake.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth drops: {drops} · reconnected: {returns}'**
+  String backgroundMonitoringLinks(int drops, int returns);
+
+  /// Background monitoring notice: the reading stopped by itself. {minutes} comes from BackgroundMonitoringLimits.noVehicleData. Says nothing about why the car did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The car sent no data for {minutes} minutes, so reading stopped.'**
+  String backgroundMonitoringNoVehicleData(int minutes);
+
+  /// Background monitoring notice: the connection ended while the app was away and was not picked up again.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection ended and was not restored.'**
+  String get backgroundMonitoringNotRestored;
+
   /// ROM workspace and its review page: heading of the panel that lists the files this workspace exported into the app's private storage.
   ///
   /// In en, this message translates to:

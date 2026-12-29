@@ -4555,6 +4555,33 @@ class AppLocalizationsJa extends AppLocalizations {
       'アダプターの応答が停止しました。自動的に再接続しています…';
 
   @override
+  String get connectActivityWaitingForAdapter =>
+      'Bluetooth 接続が切れました。アダプターが戻るのを待っています…';
+
+  @override
+  String backgroundMonitoringTitle(String duration) {
+    return 'バックグラウンド監視 $duration';
+  }
+
+  @override
+  String backgroundMonitoringReadings(int readings, String seconds) {
+    return '取得した値 $readings 件 · 最長の間隔 $seconds 秒';
+  }
+
+  @override
+  String backgroundMonitoringLinks(int drops, int returns) {
+    return 'Bluetooth 切断 $drops 回 · 再接続 $returns 回';
+  }
+
+  @override
+  String backgroundMonitoringNoVehicleData(int minutes) {
+    return '車両から $minutes 分間データが届かなかったため、読み取りを停止しました。';
+  }
+
+  @override
+  String get backgroundMonitoringNotRestored => '接続が終了し、復旧しませんでした。';
+
+  @override
   String get ecuStudioRomExportFilesHeading => 'このアプリ内のエクスポートファイル';
 
   @override

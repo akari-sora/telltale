@@ -15,8 +15,10 @@
 /// drops the link halfway through service discovery.
 library;
 
+import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torque_obd/obd/transport/ble_transport.dart';
 import 'package:torque_obd/obd/transport/obd_transport.dart';
@@ -89,6 +91,36 @@ class _FakeBlePlatform extends UniversalBlePlatform {
   final List<({Uint8List value, BleOutputProperty property})> writes = [];
   final Map<String, bool> _connected = {};
 
+  /// The peripheral is out of range: a connection request stays with the
+  /// system until [comeBack].
+  bool outOfRange = false;
+  int connectCalls = 0;
+
+  /// Whether the user has answered the Bluetooth permission sheet.
+  bool permitted = true;
+  int permissionRequests = 0;
+
+  /// Never completes a write, as `peripheralIsReady` never arriving does.
+  bool writesNeverConfirmed = false;
+  Object? writeError;
+
+  void comeBack([String deviceId = _deviceId]) {
+    outOfRange = false;
+    _connected[deviceId] = true;
+    updateConnection(deviceId, true);
+  }
+
+  @override
+  Future<bool> hasPermissions({bool withAndroidFineLocation = false}) async =>
+      permitted;
+
+  @override
+  Future<void> requestPermissions({
+    bool withAndroidFineLocation = false,
+  }) async {
+    permissionRequests++;
+  }
+
   /// Pretend the peripheral went away on its own.
   void dropLink([String deviceId = _deviceId]) {
     _connected[deviceId] = false;
@@ -138,7 +170,9 @@ class _FakeBlePlatform extends UniversalBlePlatform {
     bool autoConnect = false,
     ConnectionPlatformConfig? platformConfig,
   }) async {
+    connectCalls++;
     if (connectError != null) throw connectError!;
+    if (outOfRange) return;
     _connected[deviceId] = true;
     updateConnection(deviceId, true);
   }
@@ -196,6 +230,8 @@ class _FakeBlePlatform extends UniversalBlePlatform {
     BleOutputProperty bleOutputProperty,
   ) async {
     writes.add((value: value, property: bleOutputProperty));
+    if (writeError != null) throw writeError!;
+    if (writesNeverConfirmed) await Completer<void>().future;
   }
 
   @override
@@ -469,6 +505,187 @@ void main() {
 
       expect(fake.writes.single.property, BleOutputProperty.withResponse);
     });
+  });
+
+  group('on iOS', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    List<BleService> profile(List<CharacteristicProperty> writeProperties) => [
+      _service(_nordicService, [
+        (_nordicWrite, writeProperties),
+        (_nordicNotify, [CharacteristicProperty.notify]),
+      ]),
+    ];
+
+    test('an adapter that offers acknowledged writes is given them', () async {
+      // The other kind completes on a callback iOS stops making a few seconds
+      // after the screen locks.
+      fake.services = profile([
+        CharacteristicProperty.writeWithoutResponse,
+        CharacteristicProperty.write,
+      ]);
+      final transport = BleTransport(handle);
+      await transport.connect();
+      await transport.write([0x41, 0x54]);
+      expect(fake.writes.single.property, BleOutputProperty.withResponse);
+    });
+
+    test('unacknowledged writes do not wait for a confirmation that never '
+        'comes', () async {
+      fake.services = profile([CharacteristicProperty.writeWithoutResponse]);
+      final transport = BleTransport(handle);
+      await transport.connect();
+      fake.writesNeverConfirmed = true;
+      final clock = Stopwatch()..start();
+      for (var i = 0; i < 5; i++) {
+        await transport.write([i]);
+      }
+      expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(fake.writes, hasLength(5));
+      expect([for (final w in fake.writes) w.value.single], [0, 1, 2, 3, 4]);
+      expect(
+        fake.writes.map((w) => w.property).toSet(),
+        {BleOutputProperty.withoutResponse},
+      );
+    });
+
+    test('a write the link refuses is still a refused write', () async {
+      fake.services = profile([CharacteristicProperty.writeWithoutResponse]);
+      final transport = BleTransport(handle);
+      await transport.connect();
+      fake.writeError = Exception('not connected');
+      await expectLater(transport.write([1]), throwsA(anything));
+    });
+
+    test('a wait for an adapter out of range ends when it is back', () async {
+      fake.outOfRange = true;
+      final transport = BleTransport(
+        handle,
+        linkTimeout: const Duration(minutes: 30),
+        stillWanted: () => true,
+      );
+      final opening = transport.connect();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(transport.isConnected, isFalse);
+      fake.comeBack();
+      await opening;
+      expect(transport.isConnected, isTrue);
+    });
+
+    test('a disconnect ends the wait at once', () async {
+      fake.outOfRange = true;
+      final transport = BleTransport(
+        handle,
+        linkTimeout: const Duration(minutes: 30),
+        stillWanted: () => true,
+      );
+      final opening = expectLater(
+        transport.connect(),
+        throwsA(
+          isA<TransportException>().having(
+            (e) => e.issue,
+            'issue',
+            TransportIssue.cancelled,
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await transport.disconnect();
+      await opening;
+      expect(fake.disconnectCalls, greaterThan(0));
+    });
+
+    test('a link that opens after the wait was given up is handed back',
+        () async {
+      var wanted = true;
+      fake.outOfRange = true;
+      final transport = BleTransport(
+        handle,
+        linkTimeout: const Duration(minutes: 30),
+        stillWanted: () => wanted,
+      );
+      final opening = expectLater(
+        transport.connect(),
+        throwsA(isA<TransportException>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      wanted = false;
+      fake.comeBack();
+      await opening;
+      expect(transport.isConnected, isFalse);
+      expect(fake.disconnectCalls, greaterThan(0));
+      expect(fake.writes, isEmpty);
+    });
+
+    test('a wait asks only once Bluetooth is on', () async {
+      fake.availability = AvailabilityState.poweredOff;
+      final transport = BleTransport(
+        handle,
+        linkTimeout: const Duration(minutes: 30),
+        stillWanted: () => true,
+      );
+      final opening = transport.connect();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(fake.connectCalls, 0, reason: 'iOS drops a request made now');
+      fake.updateAvailability(AvailabilityState.poweredOn);
+      await opening;
+      expect(transport.isConnected, isTrue);
+    });
+
+    test('Bluetooth going off ends the wait, so that it can start over',
+        () async {
+      fake.outOfRange = true;
+      final transport = BleTransport(
+        handle,
+        linkTimeout: const Duration(minutes: 30),
+        stillWanted: () => true,
+      );
+      final opening = expectLater(
+        transport.connect(),
+        throwsA(
+          isA<TransportException>().having(
+            (e) => e.issue,
+            'issue',
+            TransportIssue.bleLinkFailed,
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      fake.updateAvailability(AvailabilityState.poweredOff);
+      await opening;
+    });
+
+    test('the first scan on a new phone asks for Bluetooth and waits for the '
+        'answer', () async {
+      fake
+        ..permitted = false
+        ..availability = AvailabilityState.unknown;
+      final asking = BleTransport.bluetoothAvailability();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(fake.permissionRequests, 1);
+      fake.updateAvailability(AvailabilityState.poweredOn);
+      expect(await asking, AvailabilityState.poweredOn);
+    });
+
+    test('a phone that has answered is not asked again', () async {
+      expect(
+        await BleTransport.bluetoothAvailability(),
+        AvailabilityState.poweredOn,
+      );
+      expect(fake.permissionRequests, 0);
+    });
+  });
+
+  test('elsewhere the scan preflight asks for nothing', () async {
+    fake
+      ..permitted = false
+      ..availability = AvailabilityState.unknown;
+    expect(
+      await BleTransport.bluetoothAvailability(),
+      AvailabilityState.unknown,
+    );
+    expect(fake.permissionRequests, 0);
   });
 
   group('scanEntries', () {

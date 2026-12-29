@@ -486,6 +486,11 @@ class PollingEngine {
 
   bool get isRunning => _running;
 
+  /// Whether there is anything to ask for. A running loop with nothing
+  /// scheduled sends nothing at all.
+  bool get hasScheduledWork =>
+      _active.isNotEmpty || _leasedDefinitions.isNotEmpty;
+
   /// PIDs the ECU reported as supported, or null before discovery has run.
   Set<String>? get supportedPids => _supported;
 
@@ -4168,6 +4173,12 @@ class PollingEngine {
   /// a figure frozen at whatever it was during the handshake would never show
   /// it. Rare enough not to cost measurable throughput.
   static const Duration voltageInterval = Duration(seconds: 15);
+
+  /// The interval in force. [voltageInterval] unless something needs the link
+  /// to carry a reply more often than the gauges ask for one: iOS suspends a
+  /// locked app whose adapter has been quiet for around ten seconds, and this
+  /// is the one command that asks the car nothing.
+  Duration voltageRefreshInterval = voltageInterval;
   DateTime? _lastVoltageAt;
 
   /// Backoff after a failed voltage read, so a refusing adapter is retried
@@ -4186,7 +4197,8 @@ class PollingEngine {
     // applied and the command went out on every single cycle. Roughly half the
     // link's throughput, spent on a figure that was never going to arrive.
     final due =
-        lastSuccess == null || now.difference(lastSuccess) >= voltageInterval;
+        lastSuccess == null ||
+        now.difference(lastSuccess) >= voltageRefreshInterval;
     if (!due) return;
     if (lastFailure != null &&
         now.difference(lastFailure) < voltageRetryInterval) {

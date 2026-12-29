@@ -27,6 +27,13 @@ Dates are the date the build was made, not the date it reached anyone.
   claimed. See the [user guide](docs/ecu-studio/user-guide.md) and
   [qualification matrix](docs/ecu-studio/qualification-matrix.md). The
   [third-party notices](THIRD_PARTY_NOTICES_ECU_STUDIO.md) list the four upstream projects.
+- On iPhone and iPad, over Bluetooth LE, reading goes on with the screen
+  locked, and a dropped adapter is waited for and reconnected, for up to
+  30 minutes. The dashboard says afterwards how much was read, the longest gap
+  and how often the link dropped. Not yet tried on a phone beside a car.
+  Recording and diagnostics still need the app on screen.
+- Fix gauges that stayed still after reconnecting by hand, when the link had
+  been found dead on returning to the app.
 
 ### 繁體中文
 
@@ -43,6 +50,10 @@ Dates are the date the build was made, not the date it reached anyone.
   App 無法讀取、燒錄或復原真實 ECU 的韌體，也不承諾紀錄速率。詳見
   [使用說明](docs/ecu-studio/user-guide.zh-TW.md)與[驗證矩陣](docs/ecu-studio/qualification-matrix.md)。
   [第三方授權聲明](THIRD_PARTY_NOTICES_ECU_STUDIO.md)列出四個上游專案。
+- 在 iPhone 與 iPad 上以藍牙低功耗連線時，螢幕鎖定後會繼續讀取；轉接器斷線會自動等它回來
+  並重新連線，最多 30 分鐘。解鎖後儀表板會顯示這段期間讀到幾筆、最長間隔與斷線次數。
+  尚未在實機與實車上試過。錄製與診斷仍需要 App 在畫面上。
+- 修正回到 App 時發現連線已斷、手動重新連線後儀表不再更新的問題。
 
 ## 1.0.27 — 2026-11-02
 

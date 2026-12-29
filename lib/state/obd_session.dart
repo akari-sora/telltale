@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart'
     show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/background_execution.dart';
 import '../core/elapsed_realtime.dart';
 import '../diagnostics/diagnostic_link.dart';
 import '../diagnostics/diagnostic_link_ownership.dart';
@@ -46,6 +47,7 @@ import '../obd/transport/demo_transport.dart';
 import '../obd/transport/obd_transport.dart';
 import '../obd/transport/serial_transport.dart';
 import '../obd/transport/wifi_transport.dart';
+import 'background_monitoring.dart';
 import 'manual_command_refusal.dart';
 import 'pid_registry.dart';
 import 'powertrain_battery_profiles.dart';
@@ -116,6 +118,12 @@ enum ObdConnectionActivity {
   /// trying the same adapter once more without being asked. Said on screen
   /// because a connection that starts by itself is otherwise a mystery.
   reconnectingAutomatically,
+
+  /// The Bluetooth link went, and the app is waiting for the same adapter to
+  /// be back in range. Not [reconnectingAutomatically]: that is one attempt
+  /// that ends by itself in seconds, and this can go on for as long as
+  /// [BackgroundMonitoringLimits.adapterReturn].
+  waitingForAdapter,
 }
 
 enum FieldEventRecordResult { persisted, memoryOnly, unavailable }
@@ -292,12 +300,44 @@ final class _AutomaticReconnect {
     required this.failure,
     required this.lostRecord,
     required this.lostHeader,
+    required this.activity,
+    required this.detail,
+    required this.unconnectedNotes,
   }) : screenGeneration = generation;
 
   final int generation;
 
-  /// Which of the window's attempts this is, counting from 1.
+  /// Which attempt this is, counting from 1: of the window's for the one-shot
+  /// reconnect, of the wait's for an adapter being waited for.
   final int ordinal;
+
+  /// What the screen says while this runs, as an identifier and a sentence.
+  final ObdConnectionActivity activity;
+  final String detail;
+
+  /// Whether this waits for the adapter rather than trying it once. Such an
+  /// attempt outlives the app leaving the screen; see
+  /// [ObdSession._standDownAutomaticReconnect].
+  bool get waitsForAdapter =>
+      activity == ObdConnectionActivity.waitingForAdapter;
+
+  /// What the dropped record is told if this never connects, given the
+  /// attempt itself.
+  final List<String> Function(_AutomaticReconnect attempt) unconnectedNotes;
+
+  /// The link came up and the adapter or the car then failed the handshake,
+  /// as opposed to the link never opening or going again.
+  bool handshakeFailed = false;
+
+  /// What the screen shows while this has not connected.
+  ObdConnectionState get pendingState => ObdConnectionState(
+    phase: ConnectionPhase.connecting,
+    kind: failure.kind,
+    deviceName: failure.deviceName,
+    simulatedEvidence: failure.simulatedEvidence,
+    detail: detail,
+    activity: activity,
+  );
 
   /// Written into the new attempt's transcript right after its first line.
   final List<String> notes;
@@ -325,6 +365,33 @@ final class _AutomaticReconnect {
   /// down. Both move this with it, so the attempt still puts the drop's
   /// failure back; a tap after either moves the generation past it.
   int screenGeneration;
+}
+
+/// A dropped Bluetooth link whose adapter the session is waiting for.
+///
+/// One per drop, holding what has to survive from one attempt to the next.
+final class _LinkReturn {
+  _LinkReturn({required this.adapter, required this.since});
+
+  final LastAdapter adapter;
+
+  /// When the adapter first went. Kept across a link that came back and went
+  /// again before it had settled, so an adapter at the edge of range cannot
+  /// extend the wait for ever by touching it.
+  final DateTime since;
+
+  DateTime get deadline => since.add(BackgroundMonitoringLimits.adapterReturn);
+
+  int attempts = 0;
+  int failedHandshakes = 0;
+
+  /// When the current attempt was handed to the transport. Null between
+  /// attempts.
+  DateTime? requestedAt;
+
+  /// Between attempts. Short, because a locked phone only has seconds in
+  /// which a timer still fires.
+  Duration get pause => Duration(seconds: attempts < 3 ? attempts : 4);
 }
 
 /// Turns an exception thrown while connecting into a sentence for a driver.
@@ -467,8 +534,9 @@ class ObdSession extends Notifier<ObdConnectionState> {
     });
 
     // Phone UI, recording and diagnostic authority remain foreground-only.
-    // A separately armed Android Auto projection may retain only the periodic
-    // read poller while those user-facing and destructive paths stay closed.
+    // A separately armed Android Auto projection, or an iPhone reading over
+    // Bluetooth LE with its screen locked, may retain only the periodic read
+    // poller while those user-facing and destructive paths stay closed.
     _lifecycle = AppLifecycleListener(
       onHide: _onAppPaused,
       onPause: _onAppPaused,
@@ -488,6 +556,9 @@ class ObdSession extends Notifier<ObdConnectionState> {
       _generation++;
       _lifecycle?.dispose();
       _lifecycle = null;
+      _monitorTimer?.cancel();
+      _monitorTimer = null;
+      _releaseBackgroundTime();
       unawaited(_teardown());
       unawaited(_telemetry.close());
       unawaited(_sessionBoundaries.close());
@@ -652,7 +723,172 @@ class ObdSession extends Notifier<ObdConnectionState> {
       state.isConnected;
 
   bool get _vehiclePollingAuthorized =>
-      _foreground || hasArmedProjectionContinuity;
+      _foreground || hasArmedProjectionContinuity || _monitoringInBackground;
+
+  /// Whether this host may go on reading with the screen locked. iOS only;
+  /// see `background_monitoring.dart`. Overridable so a host test can reach a
+  /// path that no host it runs on has.
+  @visibleForTesting
+  bool monitorsInBackground = backgroundMonitoringHost;
+
+  /// Wall time, for the waits a suspended process sleeps through. Every other
+  /// clock in this file stands still with the process.
+  @visibleForTesting
+  DateTime Function() wallClock = DateTime.now;
+
+  /// Non-null from the screen locking until somebody looks again, whether or
+  /// not the reading lasted that long.
+  BackgroundMonitoringTracker? _monitor;
+  Timer? _monitorTimer;
+  bool _holdingBackgroundTime = false;
+
+  /// The dropped adapter being waited for, if any.
+  _LinkReturn? _linkReturn;
+
+  /// When an adapter that came back but has not settled first dropped.
+  DateTime? _unsettledSince;
+
+  /// The current session is the kind iOS lets run while locked.
+  bool get _outlivesTheScreen =>
+      monitorsInBackground && _sessionTransport == TransportKind.bluetoothLe;
+
+  bool get _monitoringInBackground {
+    final monitor = _monitor;
+    return monitor != null &&
+        monitor.stop == null &&
+        !_foreground &&
+        !_awaitingResumeValidation;
+  }
+
+  /// Keeps the periodic reader going as the app leaves the screen.
+  ///
+  /// False means the ordinary pause applies. Called after the pause epoch has
+  /// moved, so every leased operation is already retired: what goes on is the
+  /// periodic reader and nothing else, the same terms as Android Auto.
+  bool _beginBackgroundMonitoring() {
+    if (!_outlivesTheScreen || _pausedByLifecycle) return false;
+    final engine = _engine;
+    final reading =
+        state.isConnected &&
+        engine != null &&
+        engine.hasScheduledWork &&
+        (engine.isRunning || (_linkOwnership?.hasDisplacedPolling ?? false));
+    // Locking the phone while it connects, or while it waits for an adapter
+    // that dropped, is the same request made a few seconds earlier.
+    final opening = state.isBusy || _linkReturn != null;
+    if (!reading && !opening) return false;
+
+    final monitor = _monitor = BackgroundMonitoringTracker(
+      startedAt: wallClock(),
+    );
+    if (reading) {
+      monitor.prime(engine.current);
+      engine.voltageRefreshInterval = BackgroundMonitoringLimits.keepAlive;
+    }
+    if (_linkReturn != null) monitor.linkDropped();
+    (_client?.transcript ?? _attemptTranscript)?.recordNote(
+      'Reading continues while the app is off screen',
+    );
+    _monitorTimer?.cancel();
+    _monitorTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => superviseBackgroundMonitoring(),
+    );
+    return true;
+  }
+
+  /// Once a second while iOS lets the process run, and never otherwise.
+  @visibleForTesting
+  void superviseBackgroundMonitoring() {
+    final monitor = _monitor;
+    if (monitor == null || monitor.stop != null) return;
+    final now = wallClock();
+    if (state.isConnected && monitor.noVehicleDataAt(now)) {
+      _stopBackgroundMonitoring(BackgroundMonitoringStop.noVehicleData);
+      return;
+    }
+    // Two moments when the process must not be suspended half way: deciding
+    // whether a quiet adapter is gone, and asking iOS to bring a dropped one
+    // back. After either, being suspended is the plan.
+    final client = _client;
+    final decidingOnSilence =
+        client != null &&
+        client.transport.isConnected &&
+        DateTime.now().difference(client.lastRxAt) >
+            BackgroundMonitoringLimits.quietBeforeAskingForTime;
+    final wait = _linkReturn;
+    final requested = wait?.requestedAt;
+    final askingForTheAdapter =
+        wait != null &&
+        (requested == null ||
+            now.difference(requested) < const Duration(seconds: 2));
+    if (decidingOnSilence || askingForTheAdapter) {
+      _requestBackgroundTime();
+    } else {
+      _releaseBackgroundTime();
+    }
+  }
+
+  void _requestBackgroundTime() {
+    if (_holdingBackgroundTime) return;
+    _holdingBackgroundTime = true;
+    unawaited(BackgroundExecutionPlatform.begin());
+  }
+
+  void _releaseBackgroundTime() {
+    if (!_holdingBackgroundTime) return;
+    _holdingBackgroundTime = false;
+    unawaited(BackgroundExecutionPlatform.end());
+  }
+
+  /// Ends the reading while the phone stays locked.
+  ///
+  /// Opening the app starts it again, after the same link check as any other
+  /// resume, if there is still a session to check.
+  void _stopBackgroundMonitoring(BackgroundMonitoringStop reason) {
+    final monitor = _monitor;
+    if (monitor == null || monitor.stop != null) return;
+    monitor.stopped(reason);
+    _releaseBackgroundTime();
+    _monitorTimer?.cancel();
+    _monitorTimer = null;
+    final client = _client;
+    final engine = _engine;
+    if (client == null || engine == null) return;
+    client.transcript.recordNote(
+      'Reading stopped while the app is off screen: ${reason.name}',
+    );
+    engine.voltageRefreshInterval = PollingEngine.voltageInterval;
+    client.suspendLiveness();
+    _pausedByLifecycle = true;
+    _lifecycleChain = _lifecycleChain.then((_) => _pauseNow(engine));
+  }
+
+  /// Closes the account of a locked stretch, now that somebody is looking.
+  void _finishBackgroundMonitoring() {
+    final monitor = _monitor;
+    if (monitor == null) return;
+    final now = wallClock();
+    final wait = _linkReturn;
+    // The timer that ends the wait may be one of those iOS is only now
+    // delivering.
+    if (wait != null && !now.isBefore(wait.deadline)) {
+      monitor.stopped(BackgroundMonitoringStop.connectionNotRestored);
+    }
+    _monitor = null;
+    _monitorTimer?.cancel();
+    _monitorTimer = null;
+    _releaseBackgroundTime();
+    _engine?.voltageRefreshInterval = PollingEngine.voltageInterval;
+    final report = monitor.finish(now);
+    if (report.readings == 0 && report.drops == 0) return;
+    exportableRecord?.transcript.recordNote(report.transcriptNote);
+    ref.read(backgroundMonitoringReportProvider.notifier).show(report);
+  }
+
+  /// Longer than this without a byte and the link is checked before its
+  /// values are believed again.
+  static const Duration _heardRecently = Duration(seconds: 5);
 
   /// Accepts only a projection armed while this exact connected session is
   /// visible. Native performs the matching Activity/CarConnection checks.
@@ -781,6 +1017,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // flag has to be set now, not by whatever the lifecycle chain gets round
     // to.
     if (hasArmedProjectionContinuity) return;
+    if (_beginBackgroundMonitoring()) return;
     _client?.suspendLiveness();
     final engine = _engine;
     if (engine == null) return;
@@ -826,6 +1063,26 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // among them; `_resumeNow` is queued behind the pause still unwinding and
     // is far too late to beat it.
     _client?.markAlive();
+    final wasReading = _monitoringInBackground;
+    _finishBackgroundMonitoring();
+    final engine = _engine;
+    if (wasReading && engine != null) {
+      final heardAt = _client?.lastByteAt;
+      if (heardAt != null &&
+          DateTime.now().difference(heardAt) <= _heardRecently) {
+        _openForegroundAfterResumeValidation();
+        // A link that came back while locked was never asked who is on the
+        // bus or what it supports: neither is the periodic reader's to ask.
+        if (!engine.supportDiscoveryComplete && _censusInFlight == null) {
+          _startInitialCensus(engine, _generation);
+        }
+        return Future<void>.value();
+      }
+      // iOS suspended the process while the adapter had nothing to say. What
+      // the gauges hold is from before that, so this is an ordinary resume.
+      _pausedByLifecycle = true;
+      _lifecycleChain = _lifecycleChain.then((_) => _pauseNow(engine));
+    }
     if (!_pausedByLifecycle) {
       _openForegroundAfterResumeValidation();
       return Future<void>.value();
@@ -862,6 +1119,11 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // adapter into a different car, or drove out of Bluetooth range while the
     // app was backgrounded, should not see the old vehicle's values resume.
     final generation = _generation;
+    // Only where the session waits for its adapter. Elsewhere a link found
+    // dead on resume is reported and left to the user, as it always was.
+    final silence = _outlivesTheScreen
+        ? ConnectionLossCause.adapterSilent
+        : null;
     final validationOwner = Object();
     _resumeValidationOwner = validationOwner;
     try {
@@ -871,21 +1133,21 @@ class ObdSession extends Notifier<ObdConnectionState> {
         owner: validationOwner,
       );
       if (_superseded(generation)) {
-        _awaitingResumeValidation = false;
+        _abandonResumeValidation();
         return;
       }
       if (!probe.isSuccess) {
         _openForegroundAfterResumeValidation();
-        _handleConnectionLost(generation);
+        _handleConnectionLost(generation, cause: silence);
         return;
       }
     } on Object {
       if (_superseded(generation)) {
-        _awaitingResumeValidation = false;
+        _abandonResumeValidation();
         return;
       }
       _openForegroundAfterResumeValidation();
-      _handleConnectionLost(generation);
+      _handleConnectionLost(generation, cause: silence);
       return;
     } finally {
       if (identical(_resumeValidationOwner, validationOwner)) {
@@ -894,7 +1156,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
     }
 
     if (_superseded(generation)) {
-      _awaitingResumeValidation = false;
+      _abandonResumeValidation();
       return;
     }
     // Backgrounded again while the probe was in flight. Starting here would
@@ -926,6 +1188,19 @@ class ObdSession extends Notifier<ObdConnectionState> {
         ),
       );
     }
+  }
+
+  /// Ends a resume validation whose session went away underneath it.
+  ///
+  /// Where the session waits for its adapter, the next one may already be on
+  /// its way in, and it has to find the app in front: nothing else would open
+  /// the gate until the phone was locked and unlocked again.
+  void _abandonResumeValidation() {
+    if (_awaitingResumeValidation && _outlivesTheScreen) {
+      _openForegroundAfterResumeValidation();
+      _pausedByLifecycle = false;
+    }
+    _awaitingResumeValidation = false;
   }
 
   /// Opens the foreground/safety gate only after resume validation completes
@@ -1307,6 +1582,25 @@ class ObdSession extends Notifier<ObdConnectionState> {
     ),
   );
 
+  /// Connects to [adapter] whenever it is back in range, for up to
+  /// [linkTimeout]. Bluetooth LE on iOS only: the system holds the request,
+  /// and wakes the app when the adapter answers it.
+  ///
+  /// [stillWanted] is asked as the link opens; see [BleTransport.stillWanted].
+  Future<bool> reconnectWhenAdapterReturns(
+    LastAdapter adapter, {
+    required Duration linkTimeout,
+    required bool Function() stillWanted,
+  }) => _connect(
+    BleTransport(
+      BleAdapterHandle(id: adapter.id, name: adapter.name),
+      linkTimeout: linkTimeout,
+      stillWanted: stillWanted,
+    ),
+    TransportKind.bluetoothLe,
+    adapter: adapter,
+  );
+
   /// Recreates a transport that the user selected and persisted on the phone.
   /// Used by the visible reconnect shortcut and by a live projected Android
   /// Auto generation after a cold process start. Demo is never eligible.
@@ -1601,6 +1895,11 @@ class ObdSession extends Notifier<ObdConnectionState> {
     LastAdapter? adapter,
   ) async {
     final automatic = _isAutomaticReconnect(generation);
+    if (!automatic) {
+      // Somebody chose an adapter. Whatever was being waited for is over.
+      _linkReturn = null;
+      _unsettledSince = null;
+    }
     await _teardown();
     if (_superseded(generation)) {
       await transport.disconnect();
@@ -1664,10 +1963,8 @@ class ObdSession extends Notifier<ObdConnectionState> {
       kind: kind,
       deviceName: transport.displayName,
       simulatedEvidence: _simulatedEvidenceFor(kind),
-      detail: automatic ? _reconnectingAutomaticallyDetail : '',
-      activity: automatic
-          ? ObdConnectionActivity.reconnectingAutomatically
-          : null,
+      detail: automatic ? _automaticReconnect!.detail : '',
+      activity: automatic ? _automaticReconnect!.activity : null,
     );
 
     // The transcript is the *attempt's*, not the client's.
@@ -1682,6 +1979,9 @@ class ObdSession extends Notifier<ObdConnectionState> {
       readMs: Platform.isAndroid
           ? ElapsedRealtimePlatform.elapsedRealtimeMs
           : null,
+      // Android's clock counts sleep. iOS has no such clock here, and is the
+      // host that can be suspended while a session is live.
+      tick: _outlivesTheScreen ? SleepAwareTick().call : null,
     );
     await elapsedCache.sync();
     // A disconnect, another connect, or an automatic attempt standing down
@@ -1697,7 +1997,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
       transcript: _attemptTranscript!,
       elapsed: () => elapsedCache.elapsed,
       agingElapsed: () => elapsedCache.agingElapsed,
-    );
+    )..toleratesFreezes = _outlivesTheScreen;
     _client = client;
 
     final steps = <InitProgress>[];
@@ -1729,8 +2029,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // by then.
     client.onConnectionLost = () => _handleConnectionLost(
       generation,
-      adapterWentSilent:
-          client.connectionLossCause == ConnectionLossCause.adapterSilent,
+      cause: client.connectionLossCause,
     );
 
     try {
@@ -1743,6 +2042,9 @@ class ObdSession extends Notifier<ObdConnectionState> {
         return false;
       }
       if (!ok) {
+        if (automatic && client.transport.isConnected) {
+          _automaticReconnect?.handshakeFailed = true;
+        }
         final failure = _describeHandshakeFailure(steps);
         return await _failAttempt(
           generation,
@@ -1811,7 +2113,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
             identical(owner, _resumeValidationOwner);
       }
       if (!_foreground) {
-        return (hasArmedProjectionContinuity &&
+        return ((hasArmedProjectionContinuity || _monitoringInBackground) &&
                 identical(owner, _periodicPollingOwner)) ||
             (_projectionValidationOwner != null &&
                 identical(owner, _projectionValidationOwner));
@@ -1837,8 +2139,12 @@ class ObdSession extends Notifier<ObdConnectionState> {
     engine.lifecycleEpoch = () => _pauseEpoch;
     _engine = engine;
     _snapshotSub = engine.snapshots.listen((snapshot) {
+      if (_monitoringInBackground) _monitor?.observe(snapshot);
       if (!_telemetry.isClosed) _telemetry.add(snapshot);
     });
+    if (_monitoringInBackground) {
+      engine.voltageRefreshInterval = BackgroundMonitoringLimits.keepAlive;
+    }
 
     _linkOwnership?.dispose();
     final authorityGeneration = generation;
@@ -1896,6 +2202,11 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // rude and unsafe — an OS freeze mid-command splits a request from its
     // reply — so the session is left parked for the next resume to recover.
     if (_vehiclePollingAuthorized) {
+      // Left over when the previous session failed its resume check: that
+      // link was given up on with its poller still parked. This one is
+      // running, and the census below only hands the bus back to a session
+      // that is not paused.
+      _pausedByLifecycle = false;
       engine.start();
       if (!_telemetry.isClosed) _telemetry.add(engine.current);
     } else {
@@ -1921,8 +2232,22 @@ class ObdSession extends Notifier<ObdConnectionState> {
     );
     _connectedGeneration = generation;
     _connectedAt = automaticReconnectClock();
+    final returned = _linkReturn;
+    if (returned != null) {
+      _linkReturn = null;
+      _unsettledSince = returned.since;
+      _monitor?.linkReturned(wallClock());
+    }
     _startPeriodicSnapshots();
 
+    // Neither question is the periodic reader's, so neither may go out while
+    // the phone is locked. The resume asks them.
+    if (!_monitoringInBackground) _startInitialCensus(engine, generation);
+
+    return true;
+  }
+
+  void _startInitialCensus(PollingEngine engine, int generation) {
     // Who is on this bus, asked once against the vehicle actually attached.
     // A fault-code scan establishes who answered and never who should have,
     // so a controller that stays silent appears in no count and the engine's
@@ -1951,8 +2276,6 @@ class ObdSession extends Notifier<ObdConnectionState> {
         }
       },
     );
-
-    return true;
   }
 
   String _nextEvidenceSessionId(DateTime startedAt) {
@@ -2037,12 +2360,19 @@ class ObdSession extends Notifier<ObdConnectionState> {
   /// starts after this one's teardown, exactly as the user's own tap on the
   /// remembered-adapter shortcut would be — see [_reconnectAutomatically].
   ///
-  /// [adapterWentSilent] is true only when the client gave up on an adapter
-  /// that stopped answering; nothing else earns an automatic reconnect.
-  void _handleConnectionLost(int generation, {bool adapterWentSilent = false}) {
+  /// [cause] is why the client gave up, or null when something other than the
+  /// client did. Only an adapter that stopped answering earns the one
+  /// automatic reconnect. A Bluetooth LE session on iOS waits for its adapter
+  /// instead, whichever way the link went; see [_linkReturnFor].
+  void _handleConnectionLost(int generation, {ConnectionLossCause? cause}) {
     if (_superseded(generation)) return;
+    // The link went while the app, already in front again, was still checking
+    // it. What comes next has to find the app in front.
+    if (_outlivesTheScreen) _abandonResumeValidation();
     // Decided before anything below changes the facts it reads.
-    final retryTo = adapterWentSilent
+    final wait = _linkReturnFor(generation, cause);
+    final retryTo =
+        cause == ConnectionLossCause.adapterSilent && !_outlivesTheScreen
         ? _automaticReconnectTarget(generation)
         : null;
     // An automatic reconnect whose own link went before it connected — an
@@ -2062,7 +2392,10 @@ class ObdSession extends Notifier<ObdConnectionState> {
     _generation++;
     if (attemptLostItself) {
       attempt.screenGeneration = _generation;
+      attempt.handshakeFailed = cause == ConnectionLossCause.adapterError;
       _stopInitListener();
+    } else if (_monitoringInBackground) {
+      _monitor?.linkDropped();
     }
     unawaited(
       ref.read(vehicleProfileProvider.notifier).invalidateForVehicleBoundary(),
@@ -2079,7 +2412,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // numeric ATDPN must too, or the Connect panel falls back to the ATDP
     // description once the client is gone.
     if (attemptLostItself) {
-      state = attempt.failure;
+      state = attempt.waitsForAdapter ? attempt.pendingState : attempt.failure;
     } else {
       state = state.copyWith(
         phase: ConnectionPhase.failed,
@@ -2092,6 +2425,23 @@ class ObdSession extends Notifier<ObdConnectionState> {
     }
     final teardown = _teardown();
     unawaited(teardown);
+    if (wait != null) {
+      _linkReturn = wait;
+      unawaited(
+        _waitForAdapter(
+          wait: wait,
+          owner: _generation,
+          afterTeardown: teardown,
+          failure: state,
+          lostTranscript: lostTranscript,
+          lostSessionId: lostSessionId,
+        ),
+      );
+      return;
+    }
+    if (!attemptLostItself) {
+      _stopBackgroundMonitoring(BackgroundMonitoringStop.connectionNotRestored);
+    }
     if (retryTo == null) return;
     unawaited(
       _reconnectAutomatically(
@@ -2104,6 +2454,187 @@ class ObdSession extends Notifier<ObdConnectionState> {
         lostSessionId: lostSessionId,
       ),
     );
+  }
+
+  /// The wait the session just lost has earned, or null when it has none.
+  ///
+  /// iOS, Bluetooth LE. A phone in a pocket loses the link by being carried
+  /// out of range, and gets it back by being carried in again; nobody is
+  /// there to tap anything. iOS holds the connection request itself, so unlike
+  /// [_reconnectAutomatically] this costs nothing against an adapter that is
+  /// not there, and may be asked for with the screen locked.
+  ///
+  /// What the two share is every reason a reconnect would be wrong whoever
+  /// asked: another adapter remembered since, a session that never settled,
+  /// one that has sent a fault-code clear, and an adapter that reported a
+  /// reset or a dead bus, which a new handshake would only meet again.
+  _LinkReturn? _linkReturnFor(int generation, ConnectionLossCause? cause) {
+    if (!_outlivesTheScreen || !_vehiclePollingAuthorized) return null;
+    switch (cause) {
+      case ConnectionLossCause.transportClosed ||
+          ConnectionLossCause.adapterSilent ||
+          ConnectionLossCause.writeStalled:
+        break;
+      case ConnectionLossCause.adapterError || null:
+        return null;
+    }
+    final lost = _sessionAdapter;
+    final connectedAt = _connectedAt;
+    if (lost == null ||
+        connectedAt == null ||
+        _connectedGeneration != generation ||
+        _clearAttemptedGeneration == generation) {
+      return null;
+    }
+    final remembered = ref.read(lastAdapterProvider);
+    if (remembered == null || !_sameAdapter(remembered, lost)) return null;
+    final settled =
+        automaticReconnectClock() - connectedAt >=
+        automaticReconnectMinimumConnected;
+    final since = settled ? wallClock() : _unsettledSince;
+    if (since == null) return null;
+    return _LinkReturn(adapter: remembered, since: since);
+  }
+
+  /// Keeps asking for the dropped adapter until it answers, the wait runs
+  /// out, or somebody else takes the screen.
+  ///
+  /// [owner] and [failure] mean what they do in [_reconnectAutomatically].
+  /// One attempt is normally the whole of it: the request stays with iOS
+  /// until the adapter is back. The loop is for a link that opens and goes
+  /// again, which at the edge of range is what happens first.
+  Future<void> _waitForAdapter({
+    required _LinkReturn wait,
+    required int owner,
+    required Future<void> afterTeardown,
+    required ObdConnectionState failure,
+    required ObdTranscript? lostTranscript,
+    required String? lostSessionId,
+  }) async {
+    try {
+      await afterTeardown;
+    } on Object {
+      // The attempt's own `_teardown()` waits for this chain again, bounded.
+    }
+    // As the drop's teardown just filed them.
+    final lostRecord = _lastTranscript;
+    final lostHeader = _lastTranscriptHeader;
+    var owned = owner;
+    while (_generation == owned) {
+      final now = wallClock();
+      if (!now.isBefore(wait.deadline) ||
+          wait.failedHandshakes >=
+              BackgroundMonitoringLimits.failedHandshakes) {
+        break;
+      }
+      final ordinal = ++wait.attempts;
+      final attempt = _AutomaticReconnect(
+        generation: owned + 1,
+        ordinal: ordinal,
+        notes: _linkReturnNotes(
+          ordinal: ordinal,
+          lostSessionId: lostSessionId,
+          lostTranscript: lostTranscript,
+        ),
+        failure: failure,
+        lostRecord: lostRecord,
+        lostHeader: lostHeader,
+        activity: ObdConnectionActivity.waitingForAdapter,
+        detail: _waitingForAdapterDetail,
+        unconnectedNotes: _unansweredWaitNotes,
+      );
+      _automaticReconnect = attempt;
+      // In the same synchronous step as the call, as in
+      // [_reconnectAutomatically].
+      state = attempt.pendingState;
+      wait.requestedAt = now;
+      final (:started, :connected) = await _runAutomaticAttempt(
+        attempt,
+        () => reconnectWhenAdapterReturns(
+          wait.adapter,
+          linkTimeout: wait.deadline.difference(now),
+          stillWanted: () =>
+              _foreground || wallClock().isBefore(wait.deadline),
+        ),
+      );
+      if (connected) return;
+      if (_generation != (started ? attempt.screenGeneration : owned)) break;
+      owned = _generation;
+      wait.requestedAt = null;
+      if (attempt.handshakeFailed) wait.failedHandshakes++;
+      state = attempt.pendingState;
+      await Future<void>.delayed(wait.pause);
+    }
+    // Replaced by a connect, which has cleared it, or by a later drop's wait.
+    if (!identical(_linkReturn, wait)) return;
+    _linkReturn = null;
+    if (_generation != owned) return;
+    state = failure;
+    _stopBackgroundMonitoring(BackgroundMonitoringStop.connectionNotRestored);
+  }
+
+  static const _waitingForAdapterDetail =
+      'The Bluetooth link dropped. Waiting for the adapter to come back…';
+
+  List<String> _linkReturnNotes({
+    required int ordinal,
+    required String? lostSessionId,
+    required ObdTranscript? lostTranscript,
+  }) => [
+    'Waiting for the adapter, attempt $ordinal: the previous '
+        'session${lostSessionId == null ? '' : ' ($lostSessionId)'} lost its '
+        'Bluetooth link. Nobody tapped reconnect; the app asked for the '
+        'remembered adapter and waits up to '
+        '${BackgroundMonitoringLimits.adapterReturn.inMinutes} minutes.',
+    if (lostTranscript != null && !lostTranscript.isEmpty)
+      ..._quotedTail('Previous session', lostTranscript),
+  ];
+
+  /// A handshake that failed is quoted. A link that did not open is one line,
+  /// and only the first few: they say nothing the first did not, and the
+  /// dropped session's last bytes are what the record is kept for.
+  static List<String> _unansweredWaitNotes(_AutomaticReconnect attempt) {
+    final own = attempt.record;
+    if (!attempt.handshakeFailed && attempt.ordinal > 5) return const [];
+    return [
+      'Waiting for the adapter, attempt ${attempt.ordinal} did not connect',
+      if (attempt.handshakeFailed && own != null && !own.isEmpty)
+        ..._quotedTail('Reconnect attempt', own),
+    ];
+  }
+
+  /// Runs [connect] as [attempt] and files its record if it does not connect.
+  ///
+  /// `started` is false when [connect] never claimed the generation it was
+  /// expected to, which means nothing was connected.
+  Future<({bool started, bool connected})> _runAutomaticAttempt(
+    _AutomaticReconnect attempt,
+    Future<bool> Function() connect,
+  ) async {
+    Future<bool> pending;
+    try {
+      pending = connect();
+    } on Object {
+      pending = Future<bool>.value(false);
+    }
+    // `_connect` takes its generation before its first await. If it did not
+    // here, nothing started, and nothing else can have run in between.
+    final started = _generation == attempt.generation;
+    var connected = false;
+    if (started) {
+      try {
+        connected = await pending;
+      } on Object {
+        connected = false;
+      }
+    } else {
+      unawaited(pending.then<void>((_) {}, onError: (_) {}));
+    }
+    if (identical(_automaticReconnect, attempt)) _automaticReconnect = null;
+    // However it ended — refused, stood down, cancelled, or replaced by a
+    // connect — the dropped session stays the record.
+    if (started && !connected) _fileUnconnectedAttempt(attempt);
+    return (started: started, connected: connected);
   }
 
   /// The adapter the session just lost may be reconnected to without asking,
@@ -2227,6 +2758,9 @@ class ObdSession extends Notifier<ObdConnectionState> {
       // As the drop's teardown just filed them.
       lostRecord: _lastTranscript,
       lostHeader: _lastTranscriptHeader,
+      activity: ObdConnectionActivity.reconnectingAutomatically,
+      detail: _reconnectingAutomaticallyDetail,
+      unconnectedNotes: _unconnectedAttemptNotes,
     );
     _automaticReconnect = attempt;
     // Before the call, and in the same synchronous step: the drop left the
@@ -2236,39 +2770,13 @@ class ObdSession extends Notifier<ObdConnectionState> {
     // stands down the screen is the drop's failure again, and a lease may
     // start Android Auto's own reconnect, which `_connect` holds until this
     // attempt has unwound.
-    state = ObdConnectionState(
-      phase: ConnectionPhase.connecting,
-      kind: failure.kind,
-      deviceName: failure.deviceName,
-      simulatedEvidence: failure.simulatedEvidence,
-      detail: _reconnectingAutomaticallyDetail,
-      activity: ObdConnectionActivity.reconnectingAutomatically,
-    );
+    state = attempt.pendingState;
 
-    Future<bool> pending;
-    try {
-      pending = reconnectRememberedAdapter(adapter);
-    } on Object {
-      pending = Future<bool>.value(false);
-    }
-    // `_connect` takes its generation before its first await. If it did not
-    // here, nothing started, and nothing else can have run in between.
-    final started = _generation == attempt.generation;
-    var connected = false;
-    if (started) {
-      try {
-        connected = await pending;
-      } on Object {
-        connected = false;
-      }
-    } else {
-      unawaited(pending.then<void>((_) {}, onError: (_) {}));
-    }
-    if (identical(_automaticReconnect, attempt)) _automaticReconnect = null;
+    final (:started, :connected) = await _runAutomaticAttempt(
+      attempt,
+      () => reconnectRememberedAdapter(adapter),
+    );
     if (connected) return;
-    // However it ended — refused, stood down, cancelled, or replaced by a
-    // connect — the dropped session stays the record.
-    if (started) _fileUnconnectedAttempt(attempt);
     // A tap on 中斷連線 or connect while the attempt ran owns the screen now.
     if (_generation != (started ? attempt.screenGeneration : owner)) return;
     state = failure;
@@ -2286,14 +2794,8 @@ class ObdSession extends Notifier<ObdConnectionState> {
     final lost = attempt.lostRecord;
     if (lost == null) return;
     final own = attempt.record;
-    lost.recordNote(
-      'Automatic reconnect ${attempt.ordinal} of $automaticReconnectLimit did '
-      'not connect',
-    );
-    if (own != null && !identical(own, lost) && !own.isEmpty) {
-      for (final note in _quotedTail('Reconnect attempt', own)) {
-        lost.recordNote(note);
-      }
+    for (final note in attempt.unconnectedNotes(attempt)) {
+      lost.recordNote(note);
     }
     // The attempt's record, or the dropped one itself if the attempt ended
     // before making its own: either way the captured header goes back with
@@ -2310,6 +2812,16 @@ class ObdSession extends Notifier<ObdConnectionState> {
       _lastTranscriptHeader = attempt.lostHeader;
     }
     unawaited(_saveTranscriptSnapshot());
+  }
+
+  static List<String> _unconnectedAttemptNotes(_AutomaticReconnect attempt) {
+    final own = attempt.record;
+    return [
+      'Automatic reconnect ${attempt.ordinal} of $automaticReconnectLimit did '
+          'not connect',
+      if (own != null && !identical(own, attempt.lostRecord) && !own.isEmpty)
+        ..._quotedTail('Reconnect attempt', own),
+    ];
   }
 
   /// The last lines of [record], as notes for another record.
@@ -2366,6 +2878,7 @@ class ObdSession extends Notifier<ObdConnectionState> {
     final attempt = _automaticReconnect;
     // Still the generation it claimed: not taken over, not already ending.
     if (attempt == null ||
+        attempt.waitsForAdapter ||
         _generation != attempt.generation ||
         _connectedGeneration == attempt.generation) {
       return;
@@ -2914,6 +3427,8 @@ class ObdSession extends Notifier<ObdConnectionState> {
     _publishSessionBoundary(ObdSessionBoundaryReason.userDisconnect);
     _userDisconnectEpoch++;
     _generation++;
+    _linkReturn = null;
+    _unsettledSince = null;
     await _teardown();
     await ref
         .read(vehicleProfileProvider.notifier)
@@ -3069,7 +3584,10 @@ class ObdSession extends Notifier<ObdConnectionState> {
   Future<bool> _savePeriodicSnapshotIfNeeded() {
     // The background is the pause handler's job, and it has already written
     // once. A backgrounded session is also not adding anything.
-    if (!_foreground) return Future<bool>.value(false);
+    // One that iOS keeps reading is, and nothing announces its end.
+    if (!_foreground && !_monitoringInBackground) {
+      return Future<bool>.value(false);
+    }
     final record = exportableRecord;
     if (record == null) return Future<bool>.value(false);
     if (identical(record.transcript, _lastSavedTranscript) &&

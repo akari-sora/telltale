@@ -288,5 +288,7 @@ String? connectionActivityText(
     l10n.connectActivityAbortingPreviousConnection,
   ObdConnectionActivity.reconnectingAutomatically =>
     l10n.connectActivityReconnectingAutomatically,
+  ObdConnectionActivity.waitingForAdapter =>
+    l10n.connectActivityWaitingForAdapter,
   null => null,
 };
