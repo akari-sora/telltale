@@ -26,6 +26,7 @@ import 'package:torque_obd/obd/transport/demo_transport.dart';
 import 'package:torque_obd/obd/transport/obd_transport.dart';
 import 'package:torque_obd/state/background_monitoring.dart';
 import 'package:torque_obd/state/obd_session.dart';
+import 'package:torque_obd/state/pid_registry.dart';
 import 'package:torque_obd/state/settings.dart';
 
 const _adapter = LastAdapter(
@@ -430,8 +431,9 @@ void main() {
       _lock(binding);
 
       link.drop();
-      await _eventually(() => rig.state.isConnected);
-      expect(rig.session.waits, hasLength(3));
+      await _eventually(
+        () => rig.session.waits.length == 3 && rig.state.isConnected,
+      );
       expect(
         rig.states
             .skipWhile((s) => s.phase != ConnectionPhase.failed)
