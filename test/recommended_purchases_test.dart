@@ -36,6 +36,20 @@ void main() {
     expect(purchase.uri.host, 's.shopee.tw');
   });
 
+  test('affiliate links off means an empty catalog (F-Droid build)', () {
+    expect(
+      RecommendedPurchases.entriesFor(affiliateLinksEnabled: false),
+      isEmpty,
+    );
+    expect(
+      RecommendedPurchases.entriesFor(affiliateLinksEnabled: true),
+      hasLength(1),
+    );
+    // This test process builds without the dart-define, so the shipped
+    // default stays on; only the F-Droid recipe turns it off.
+    expect(affiliateLinksEnabled, isTrue);
+  });
+
   test('the disclosure discloses, in both languages', () {
     // These four claims are the reason the panel is allowed to exist at all:
     // it names a commission, refuses to read as certification, and says where
